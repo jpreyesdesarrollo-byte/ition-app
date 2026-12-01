@@ -2,7 +2,7 @@
 @import '@fontsource-variable/inter';
 
 /*
- * Tokens visuales de Personal Trainers.
+ * Tokens visuales de la app del socio (marca ITION).
  *
  * Toda la interfaz cuelga de estas variables (misma estructura que
  * automatia-app: tokens en :root expuestos a Tailwind con @theme inline).
@@ -29,9 +29,9 @@
   --linea: #ececec;
   --linea-fuerte: #cfcfcf;
 
-  /* Acción */
-  --accion: #111111;
-  --accion-hover: #2a2a2a;
+  /* Acción principal: el color del gimnasio (ITION, turquesa). Solo para la acción principal. */
+  --accion: #087f91;
+  --accion-hover: #07566d;
   --accion-texto: #ffffff;
 
   /* Estados (discretos) */
@@ -39,23 +39,23 @@
   --aviso: #8a5a14;
   --peligro: #9b2c2c;
 
-  /* Tarjetas gris muy claro (series, controles) */
-  --tarjeta: #f5f5f4;
-  --tarjeta-fuerte: #ececeb;
+  /* Superficies de tarjeta: blancas, separadas por una línea fina (sin grises). */
+  --tarjeta: #ffffff;
+  --tarjeta-fuerte: #ffffff;
 
-  /* Progreso y actividad: verde suave */
-  --activo: #3f9a50;
-  --activo-suave: #eef6ec;
-  --activo-borde: #a9d6a6;
+  /* Progreso y actividad: en negro, sin bloques de color. */
+  --activo: #111111;
+  --activo-suave: transparent;
+  --activo-borde: #111111;
   --activo-texto: #ffffff;
 
   /* Gráficas: la línea y las barras (validado contra el fondo, claro y oscuro). */
-  --grafico: #3f9a50;
+  --grafico: #111111;
 
   /* Acento azul discreto: solo para jerarquía (bloque clave, foco del constructor). */
-  --acento: #1f62b8;
-  --acento-suave: #f1f7fe;
-  --acento-borde: #bcd7f3;
+  --acento: #111111;
+  --acento-suave: transparent;
+  --acento-borde: #cfcfcf;
 
   /* Mientras carga una foto */
   --foto-a: #2a2a2a;
@@ -66,7 +66,7 @@
   --radio-md: 12px;
   --radio-lg: 18px;
   --radio-boton: 999px;
-  --alto-boton: 3.25rem;
+  --alto-boton: 2.75rem;
 
   /* Movimiento */
   --curva: cubic-bezier(0.22, 1, 0.36, 1);
@@ -104,27 +104,27 @@
   --linea-fuerte: #3a3a3a;
 
   /* En oscuro, la acción principal es clara para mantener el contraste. */
-  --accion: #f2f2f2;
-  --accion-hover: #dcdcdc;
+  --accion: #2bb3c6;
+  --accion-hover: #5cc8d6;
   --accion-texto: #0e0e0e;
 
   --hecho: #74c486;
   --aviso: #e0b35c;
   --peligro: #f08a8a;
 
-  --tarjeta: #1a1a1a;
-  --tarjeta-fuerte: #262626;
+  --tarjeta: #0e0e0e;
+  --tarjeta-fuerte: #0e0e0e;
 
-  --activo: #6cc47c;
-  --activo-suave: #14231a;
-  --activo-borde: #2f5c39;
+  --activo: #f2f2f2;
+  --activo-suave: transparent;
+  --activo-borde: #f2f2f2;
   --activo-texto: #0e0e0e;
 
-  --grafico: #48a75a;
+  --grafico: #f2f2f2;
 
-  --acento: #8ab9f0;
-  --acento-suave: #122033;
-  --acento-borde: #24456b;
+  --acento: #f2f2f2;
+  --acento-suave: transparent;
+  --acento-borde: #3a3a3a;
 
   --foto-a: #1a1a1a;
   --foto-b: #262626;
@@ -276,5 +276,16 @@
   }
   .pb-nav {
     padding-bottom: calc(var(--alto-nav) + var(--relleno-nav) + 1.5rem);
+  }
+}
+
+/*
+ * Las tarjetas ya no tienen relleno gris: donde una pantalla usa `bg-tarjeta`
+ * queda blanca con una línea fina alrededor, para que siga separada del fondo.
+ */
+@layer utilities {
+  .bg-tarjeta,
+  .bg-tarjeta-fuerte {
+    box-shadow: inset 0 0 0 1px var(--linea);
   }
 }

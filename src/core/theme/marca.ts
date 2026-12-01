@@ -5,7 +5,8 @@ import { recurso } from '@/lib/recursos'
  * marca se cambian este archivo y el bloque :root de estilos.css.
  */
 export const MARCA = {
-  nombre: 'Personal Trainers',
+  nombre: 'ITION',
+  nombreCompleto: 'ITION Fitness Club',
   colorTema: '#ffffff',
   /** Foto genérica para cuando una rutina todavía no tiene la suya. */
   fotoRespaldo: recurso('/media/respaldo.webp'),
