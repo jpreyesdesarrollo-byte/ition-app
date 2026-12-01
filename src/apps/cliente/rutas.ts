@@ -59,3 +59,8 @@ export function rutaEntrenarHibrido(asignacionId: Id): string {
 export function rutaResultadoHibrido(ejecucionId: Id): string {
   return `/cliente/hibrido/resultado/${encodeURIComponent(ejecucionId)}`
 }
+
+/** Acceso al club con el QR. */
+export function rutaAcceso(): string {
+  return '/cliente/acceso'
+}

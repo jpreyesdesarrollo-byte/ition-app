@@ -20,6 +20,7 @@ import { NoEncontrada, RedireccionInicio } from './pantallas-sistema'
 const LayoutCliente = React.lazy(() => import('./cliente/layout-cliente'))
 const InicioCliente = React.lazy(() => import('./cliente/pantallas/inicio'))
 const PerfilCliente = React.lazy(() => import('./cliente/pantallas/perfil'))
+const AccesoCliente = React.lazy(() => import('./cliente/pantallas/acceso'))
 const DetalleRutina = React.lazy(() => import('./cliente/pantallas/detalle-rutina'))
 const EntrenamientoActivo = React.lazy(() => import('./cliente/pantallas/entrenamiento-activo'))
 const ResumenEntrenamiento = React.lazy(() => import('./cliente/pantallas/resumen-entrenamiento'))
@@ -73,6 +74,7 @@ function crearRouter(config: ConfigApp) {
             { path: 'entrenamientos', element: <Entrenamientos /> },
             { path: 'entrenamientos/historial', element: <Historial /> },
             { path: 'progreso', element: <Progreso /> },
+            { path: 'acceso', element: <AccesoCliente /> },
             { path: 'perfil', element: <PerfilCliente /> },
           ],
         },

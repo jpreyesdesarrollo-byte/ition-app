@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { Outlet, useLocation } from 'react-router'
-import { ChartNoAxesColumnIncreasing, Dumbbell, House, UserRound } from 'lucide-react'
+import { ChartNoAxesColumnIncreasing, Dumbbell, House, QrCode, UserRound } from 'lucide-react'
 import { BarraInferior, type ItemNavegacion } from '@/core/ui/barra-inferior'
 import { AvisoSinConexion, EstadoCarga } from '@/core/ui/estados'
 import { LimiteErrores } from '@/core/ui/limite-errores'
@@ -8,7 +8,8 @@ import { useEnLinea } from '@/core/ui/usar-en-linea'
 
 const NAVEGACION: ItemNavegacion[] = [
   { a: '/cliente', etiqueta: 'Inicio', icono: House, exacta: true, rellenoActivo: true },
-  { a: '/cliente/entrenamientos', etiqueta: 'Entrenamientos', icono: Dumbbell, claseIcono: 'rotate-45' },
+  { a: '/cliente/entrenamientos', etiqueta: 'Rutina', icono: Dumbbell, claseIcono: 'rotate-45' },
+  { a: '/cliente/acceso', etiqueta: 'Acceso', icono: QrCode },
   { a: '/cliente/progreso', etiqueta: 'Progreso', icono: ChartNoAxesColumnIncreasing },
   { a: '/cliente/perfil', etiqueta: 'Perfil', icono: UserRound },
 ]

@@ -7,7 +7,7 @@ test.describe('Entrenamientos (modo demostración)', () => {
     page.on('pageerror', (e) => errores.push(e.message))
     page.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
     await page.goto('/cliente')
-    await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Entrenamientos' }).click()
+    await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Rutina' }).click()
     await expect(page).toHaveURL(/\/cliente\/entrenamientos$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Entrenamientos' })).toBeVisible()
   })
@@ -59,7 +59,7 @@ test.describe('Entrenamientos (modo demostración)', () => {
     await expect(page).toHaveURL(/\/cliente\/entrenamientos\/historial$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Historial' })).toBeVisible()
     await expect(
-      page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Entrenamientos' }),
+      page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Rutina' }),
     ).toHaveAttribute('aria-current', 'page')
     await page.getByRole('button', { name: 'Volver' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Entrenamientos' })).toBeVisible()
