@@ -26,7 +26,7 @@ export function MiniaturaEjercicio({ claveFoto, nombre, className }: { claveFoto
     <span
       role="img"
       aria-label={`${nombre}: foto del ejercicio pendiente`}
-      className={cn('flex flex-col items-center justify-center gap-0.5 bg-superficie-hundida text-tinta-tenue', className)}
+      className={cn('flex flex-col items-center justify-center gap-0.5 border border-linea bg-fondo text-tinta-tenue', className)}
     >
       <Dumbbell aria-hidden className="size-[18px] rotate-45" strokeWidth={1.6} />
       <span aria-hidden className="text-[10px] leading-none">

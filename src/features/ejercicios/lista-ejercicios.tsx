@@ -12,13 +12,13 @@ interface Props {
 export function ListaEjercicios({ ejercicios, alElegir }: Props) {
   const ordenados = [...ejercicios].sort((a, b) => a.orden - b.orden)
   return (
-    <ul aria-label="Ejercicios" className="space-y-2">
+    <ul aria-label="Ejercicios" className="border-t border-linea">
       {ordenados.map((e) => (
         <li key={e.id}>
           <button
             type="button"
             onClick={() => alElegir(e)}
-            className="flex w-full items-center gap-3 rounded-[14px] border border-linea bg-superficie p-1.5 pr-3 text-left transition-colors duration-200 active:bg-superficie-hundida"
+            className="flex w-full items-center gap-3 border-b border-linea py-3 text-left transition-opacity duration-200 active:opacity-70"
           >
             <MiniaturaEjercicio claveFoto={e.ejercicio.claveFoto} nombre={e.ejercicio.nombre} className="h-[52px] w-[84px] shrink-0 rounded-[10px]" />
             <span className="min-w-0 flex-1">

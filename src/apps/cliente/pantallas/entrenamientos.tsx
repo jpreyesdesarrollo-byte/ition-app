@@ -17,11 +17,10 @@ import { estadoDelPrograma, programasEnCurso } from '@/domain/vigencia'
 import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { Acceso, FilaPrograma, FilaProximo, SinDestacado, TarjetaDestacada } from '@/features/entrenamientos/componentes'
-import { SeccionSesionesHibridas } from '@/features/hibrido/lista-alumno'
 import { ETIQUETA_ESTADO_PROGRAMA } from '@/features/programa/componentes'
 import { useSesionesDelAlumno } from '@/features/sesiones/usar-sesiones-del-alumno'
 import { aFechaISO } from '@/lib/fechas'
-import { rutaDetalleRutina, rutaEntrenamientoActivo, rutaHistorial, rutaPrograma, rutaResumen, rutaSesionHibrida } from '../rutas'
+import { rutaDetalleRutina, rutaEntrenamientoActivo, rutaHistorial, rutaPrograma, rutaResumen } from '../rutas'
 
 const SIN_DESTACADO: Record<Exclude<SituacionEntrenamientos, 'con_entrenamientos'>, { titulo: string; texto: string }> = {
   sin_programa: {
@@ -128,7 +127,7 @@ export default function Entrenamientos() {
             datos.situacion !== 'con_entrenamientos' && <SinDestacado {...SIN_DESTACADO[datos.situacion]} />
           )}
 
-          <nav aria-label="Accesos" className="grid grid-cols-2 gap-3">
+          <nav aria-label="Accesos" className="divide-y divide-linea border-y border-linea">
             <Acceso
               icono={CalendarDays}
               titulo="Mi programa"
@@ -143,15 +142,13 @@ export default function Entrenamientos() {
             />
           </nav>
 
-          <SeccionSesionesHibridas clienteId={cliente.data?.id} hoy={hoyISO} alAbrir={(s) => navegar(rutaSesionHibrida(s.asignacion.id))} />
-
           {(datos.destacado || datos.proximos.length > 0) && (
             <section aria-labelledby="titulo-proximos" className="pt-1">
               <h2 id="titulo-proximos" className="text-[22px] font-semibold tracking-[-0.02em]">
                 Próximos entrenamientos
               </h2>
               {datos.proximos.length > 0 ? (
-                <ul className="mt-3 space-y-2.5" aria-labelledby="titulo-proximos">
+                <ul className="mt-3 border-t border-linea" aria-labelledby="titulo-proximos">
                   {datos.proximos.map((e) => (
                     <FilaProximo key={e.id} entrenamiento={e} hoy={hoyISO} conPrograma={datos.conPrograma} alAbrir={() => abrirFila(e)} />
                   ))}
@@ -166,7 +163,7 @@ export default function Entrenamientos() {
 
       {eligiendo && (
         <Hoja titulo="Mis programas" idTitulo="titulo-mis-programas" alCerrar={cerrarHoja}>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 border-t border-linea">
             {programas.map((a: AsignacionRutina) => (
               <FilaPrograma
                 key={a.id}

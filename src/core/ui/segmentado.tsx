@@ -8,14 +8,13 @@ interface Props<T extends string> {
   alCambiar: (v: T) => void
 }
 
-/** Control segmentado: una opción elegida entre pocas (preferencias). */
+/** Una opción elegida entre pocas (preferencias): texto con una raya abajo en la elegida, sin pastillas. */
 export function Segmentado<T extends string>({ etiquetadoPor, opciones, valor, alCambiar }: Props<T>) {
   return (
     <div
       role="radiogroup"
       aria-labelledby={etiquetadoPor}
-      className="grid gap-1 rounded-boton bg-superficie-hundida p-1"
-      style={{ gridTemplateColumns: `repeat(${opciones.length}, minmax(0, 1fr))` }}
+      className="flex gap-6 border-b border-linea"
     >
       {opciones.map((o) => (
         <button
@@ -25,8 +24,8 @@ export function Segmentado<T extends string>({ etiquetadoPor, opciones, valor, a
           aria-checked={valor === o.valor}
           onClick={() => alCambiar(o.valor)}
           className={cn(
-            'h-10 rounded-boton text-[14px] transition-colors duration-200',
-            valor === o.valor ? 'bg-tinta font-semibold text-tinta-invertida' : 'text-tinta',
+            '-mb-px h-11 border-b-2 text-[15px] transition-colors duration-200',
+            valor === o.valor ? 'border-tinta font-semibold text-tinta' : 'border-transparent font-medium text-tinta-tenue',
           )}
         >
           {o.etiqueta}

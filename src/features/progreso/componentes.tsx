@@ -98,8 +98,8 @@ const VISTAS: { valor: Vista; etiqueta: string; icono: typeof TrendingUp }[] = [
 export function PestanasProgreso({ vista, alCambiar }: { vista: Vista; alCambiar: (v: Vista) => void }) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([])
   return (
-    <div role="tablist" aria-label="Categorías de progreso" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
-      {VISTAS.map(({ valor, etiqueta, icono: Icono }, i) => {
+    <div role="tablist" aria-label="Categorías de progreso" className="flex gap-6 overflow-x-auto border-b border-linea [scrollbar-width:none]">
+      {VISTAS.map(({ valor, etiqueta }, i) => {
         const activa = vista === valor
         return (
           <button
@@ -122,11 +122,10 @@ export function PestanasProgreso({ vista, alCambiar }: { vista: Vista; alCambiar
               refs.current[(i + paso + VISTAS.length) % VISTAS.length]?.focus()
             }}
             className={cn(
-              'flex h-10 shrink-0 grow items-center justify-center gap-1.5 rounded-full px-3 text-[13.5px] font-medium whitespace-nowrap transition-colors duration-200',
-              activa ? 'bg-tinta text-tinta-invertida' : 'bg-tarjeta text-tinta',
+              '-mb-px flex h-11 shrink-0 items-center border-b-2 text-[15px] whitespace-nowrap transition-colors duration-200',
+              activa ? 'border-tinta font-semibold text-tinta' : 'border-transparent font-medium text-tinta-tenue',
             )}
           >
-            <Icono aria-hidden className="size-[15px]" strokeWidth={2} />
             {etiqueta}
           </button>
         )
@@ -135,7 +134,7 @@ export function PestanasProgreso({ vista, alCambiar }: { vista: Vista; alCambiar
   )
 }
 
-/** Pastilla de variación: verde si sube, neutra si baja o se mantiene. Nunca sin base válida. */
+/** Variación con flecha: en negro si sube, más suave si baja o se mantiene. Nunca sin base válida. */
 export function InsigniaVariacion({ porcentaje, className }: { porcentaje: number; className?: string }) {
   const sube = porcentaje > 0.05
   const baja = porcentaje < -0.05
@@ -143,8 +142,8 @@ export function InsigniaVariacion({ porcentaje, className }: { porcentaje: numbe
   return (
     <span
       className={cn(
-        'inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[13px] font-semibold tabular-nums',
-        sube ? 'bg-activo-suave text-activo' : 'bg-tarjeta text-tinta-suave',
+        'inline-flex h-7 shrink-0 items-center gap-0.5 text-[14px] font-semibold tabular-nums',
+        sube ? 'text-tinta' : 'text-tinta-suave',
         className,
       )}
     >
@@ -157,7 +156,6 @@ export function InsigniaVariacion({ porcentaje, className }: { porcentaje: numbe
 
 /** Tarjeta de un indicador: ícono, valor y qué es. Sin dato válido, lo dice en vez de inventar un número. */
 export function Indicador({
-  icono: Icono,
   valor,
   etiqueta,
   sinDato,
@@ -169,12 +167,11 @@ export function Indicador({
 }) {
   const tamano = !valor ? '' : valor.length <= 5 ? 'text-[25px]' : valor.length <= 7 ? 'text-[21px]' : 'text-[17px]'
   return (
-    <div className="flex min-w-0 flex-col rounded-[16px] bg-tarjeta px-2.5 pt-3 pb-2.5">
-      <Icono aria-hidden className="size-5 text-activo" strokeWidth={2} />
+    <div className="flex min-w-0 flex-col border-l border-linea px-3 first:border-l-0 first:pl-0">
       {valor ? (
-        <p className={cn('mt-2 truncate leading-none font-bold tracking-[-0.02em] tabular-nums', tamano)}>{valor}</p>
+        <p className={cn('truncate leading-none font-bold tracking-[-0.02em] tabular-nums', tamano)}>{valor}</p>
       ) : (
-        <p className="mt-2 text-[13px] leading-tight font-medium text-tinta-suave">{sinDato ?? 'Sin datos todavía'}</p>
+        <p className="text-[13px] leading-tight font-medium text-tinta-suave">{sinDato ?? 'Sin datos todavía'}</p>
       )}
       <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-tight text-tinta-suave">{etiqueta}</p>
     </div>
@@ -196,8 +193,8 @@ export function TarjetaGrafica({
   idTitulo: string
 }) {
   return (
-    <section aria-labelledby={idTitulo} className="rounded-[20px] border border-linea bg-superficie px-3.5 pt-4 pb-3">
-      <div className="flex items-start justify-between gap-3 px-1">
+    <section aria-labelledby={idTitulo} className="pt-1">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id={idTitulo} className="text-[18px] leading-tight font-bold tracking-[-0.01em]">
             {titulo}
@@ -225,10 +222,8 @@ export function SinDatosGrafica({ titulo, texto, accion }: { titulo: string; tex
 /** Primer uso: todavía no hay entrenamientos registrados. */
 export function EstadoInicialProgreso() {
   return (
-    <section className="flex flex-col items-center rounded-[20px] bg-tarjeta px-6 py-8 text-center">
-      <span className="flex size-12 items-center justify-center rounded-full bg-activo-suave text-activo">
-        <ChartNoAxesColumnIncreasing aria-hidden className="size-6" strokeWidth={2} />
-      </span>
+    <section className="flex flex-col items-center border-y border-linea px-6 py-10 text-center">
+      <ChartNoAxesColumnIncreasing aria-hidden className="size-6 text-tinta-suave" strokeWidth={1.75} />
       <h2 className="mt-4 text-[18px] leading-snug font-semibold tracking-[-0.01em]">Tu evolución empieza con cada entrenamiento</h2>
       <p className="mt-1.5 max-w-[290px] text-[14.5px] leading-snug text-tinta-suave">
         Cuando registres más sesiones, vas a poder comparar tus resultados acá.
@@ -252,10 +247,10 @@ export function BotonTexto({ children, onClick }: { children: React.ReactNode; o
   )
 }
 
-/** Pastilla verde para un dato destacado (por ejemplo, el cumplimiento). */
+/** Dato destacado (por ejemplo, el cumplimiento), en negrita, sin relleno. */
 export function InsigniaNeutra({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-flex h-7 shrink-0 items-center rounded-full bg-activo-suave px-2.5 text-[13px] font-semibold text-activo tabular-nums">
+    <span className="inline-flex h-7 shrink-0 items-center text-[14px] font-semibold text-tinta tabular-nums">
       {children}
     </span>
   )

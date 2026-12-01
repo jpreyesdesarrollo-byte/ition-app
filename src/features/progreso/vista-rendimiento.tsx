@@ -156,7 +156,7 @@ export function VistaRendimiento({
         )}
       </TarjetaGrafica>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 border-y border-linea py-4">
         <Indicador
           icono={Dumbbell}
           valor={totales.volumen === null ? null : textoVolumen(totales.volumen)}

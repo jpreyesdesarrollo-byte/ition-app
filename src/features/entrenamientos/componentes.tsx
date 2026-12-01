@@ -1,5 +1,5 @@
 import type * as React from 'react'
-import { CalendarDays, Check, ChevronRight, Clock, Layers, Play, type LucideIcon } from 'lucide-react'
+import { Check, ChevronRight, Clock, Layers, Play, type LucideIcon } from 'lucide-react'
 import type { EntrenamientoAgendado } from '@/domain/agenda'
 import { cantidadEjercicios, estimarDuracionMinutos } from '@/domain/entrenamiento'
 import { FotoDeEntrenamiento } from '@/features/imagenes/foto-de-entrenamiento'
@@ -77,7 +77,7 @@ export function TarjetaDestacada({ entrenamiento: e, hoy, conPrograma, alAccion 
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#111_38%,rgb(17_17_17/0.8)_56%,rgb(17_17_17/0)_84%)]" />
 
       <div className="flex min-h-[186px] w-[68%] flex-col justify-center px-[18px] py-[18px]">
-        <span className="self-start rounded-full bg-[#a6dc96] px-2.5 py-[3px] text-[12px] font-semibold text-[#18431c]">
+        <span className="self-start text-[13px] font-medium text-white/85">
           {etiquetaDestacado(e, hoy)}
         </span>
         <h2 id="titulo-destacado" className="mt-2.5 text-[24px] leading-[1.05] font-bold tracking-[-0.02em] text-balance">
@@ -102,7 +102,7 @@ export function TarjetaDestacada({ entrenamiento: e, hoy, conPrograma, alAccion 
         <button
           type="button"
           onClick={alAccion}
-          className="mt-3.5 inline-flex h-10 items-center justify-center gap-2 self-start rounded-[10px] bg-white px-4 text-[14.5px] font-semibold text-[#111] transition-transform duration-200 active:scale-[0.98]"
+          className="mt-3.5 inline-flex h-10 items-center justify-center gap-2 self-start rounded-full bg-white px-4 text-[14px] font-semibold whitespace-nowrap text-[#111] transition-opacity duration-200 active:opacity-80"
         >
           {e.estado !== 'programado' && <Play aria-hidden className="size-4" strokeWidth={2.2} />}
           {accion}
@@ -115,7 +115,7 @@ export function TarjetaDestacada({ entrenamiento: e, hoy, conPrograma, alAccion 
 /** En el lugar del destacado, cuando no hay nada para entrenar: lo dice, sin inventar. */
 export function SinDestacado({ titulo, texto }: { titulo: string; texto: string }) {
   return (
-    <section aria-label="Entrenamiento destacado" className="rounded-[20px] bg-tarjeta px-5 py-6">
+    <section aria-label="Entrenamiento destacado" className="border-y border-linea py-6">
       <h2 id="titulo-destacado" className="text-[18px] leading-tight font-semibold tracking-[-0.01em]">
         {titulo}
       </h2>
@@ -135,11 +135,11 @@ interface PropsAcceso {
   claseIcono?: string
 }
 
-/** Acceso compacto: ícono verde, título, una línea y la flecha. */
+/** Acceso en una fila: ícono, título, una línea y la flecha; separado por líneas finas. */
 export function Acceso({ icono: Icono, titulo, texto, alTocar, claseIcono }: PropsAcceso) {
   const contenido = (
     <>
-      <Icono aria-hidden className={cn('size-[22px] shrink-0 text-activo', claseIcono)} strokeWidth={2} />
+      <Icono aria-hidden className={cn('size-[20px] shrink-0 text-tinta-suave', claseIcono)} strokeWidth={1.75} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] leading-tight font-semibold tracking-[-0.01em]">{titulo}</span>
         <span className="mt-0.5 line-clamp-2 block text-[12px] leading-snug text-tinta-suave">{texto}</span>
@@ -147,9 +147,9 @@ export function Acceso({ icono: Icono, titulo, texto, alTocar, claseIcono }: Pro
       {alTocar && <ChevronRight aria-hidden className="-mr-0.5 size-4 shrink-0 text-tinta" strokeWidth={2.2} />}
     </>
   )
-  const clase = 'flex min-h-[64px] w-full items-center gap-2 rounded-[16px] bg-tarjeta py-3 pr-2.5 pl-3 text-left'
+  const clase = 'flex min-h-[60px] w-full items-center gap-3 py-3 text-left'
   return alTocar ? (
-    <button type="button" onClick={alTocar} className={cn(clase, 'transition-transform duration-200 active:scale-[0.98]')}>
+    <button type="button" onClick={alTocar} className={cn(clase, 'transition-opacity duration-200 active:opacity-70')}>
       {contenido}
     </button>
   ) : (
@@ -191,20 +191,18 @@ export function FilaProximo({ entrenamiento: e, hoy, conPrograma, alAbrir }: Pro
         onClick={alAbrir}
         aria-label={`${dia}: ${e.dia.nombre}${conPrograma ? `, programa ${e.asignacion.plantilla.nombre}` : ''}. ${ESTADO_TEXTO[e.estado]}`}
         className={cn(
-          'flex min-h-[64px] w-full items-stretch overflow-hidden rounded-[14px] text-left transition-transform duration-200 active:scale-[0.99]',
-          resaltada ? 'bg-activo-suave' : 'bg-tarjeta',
+          'flex min-h-[64px] w-full items-center border-b border-linea text-left transition-opacity duration-200 active:opacity-70',
         )}
       >
         <span
           className={cn(
-            'flex w-[100px] shrink-0 items-center gap-1.5 px-3 text-[14.5px] font-medium whitespace-nowrap',
-            resaltada ? 'bg-activo/10 text-activo' : 'bg-tarjeta-fuerte/60 text-tinta-suave',
+            'w-[68px] shrink-0 text-[14px] whitespace-nowrap',
+            resaltada ? 'font-semibold text-tinta' : 'font-medium text-tinta-suave',
           )}
         >
-          <CalendarDays aria-hidden className="size-[19px] shrink-0" strokeWidth={1.8} />
           {dia}
         </span>
-        <span className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pr-3 pl-3.5">
+        <span className="flex min-w-0 flex-1 items-center gap-3 py-2.5">
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[16px] leading-tight font-semibold tracking-[-0.01em]">{e.dia.nombre}</span>
             {detalle && <span className="mt-0.5 block truncate text-[13px] text-tinta-suave">{detalle}</span>}
@@ -219,15 +217,13 @@ export function FilaProximo({ entrenamiento: e, hoy, conPrograma, alAbrir }: Pro
 function IconoFila({ estado, esHoy }: { estado: EntrenamientoAgendado['estado']; esHoy: boolean }): React.ReactNode {
   if (estado === 'completado') {
     return (
-      <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-hecho/15 text-hecho">
-        <Check className="size-4" strokeWidth={2.5} />
-      </span>
+      <Check aria-hidden className="size-[18px] shrink-0 text-tinta-suave" strokeWidth={2} />
     )
   }
   if (esHoy) {
     return (
-      <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-activo text-activo-texto">
-        <Play className="ml-0.5 size-3.5 fill-current" strokeWidth={2} />
+      <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full border border-tinta">
+        <Play className="ml-0.5 size-3 fill-current" strokeWidth={2} />
       </span>
     )
   }
@@ -243,7 +239,7 @@ export function FilaPrograma({ nombre, estado, alAbrir }: { nombre: string; esta
       <button
         type="button"
         onClick={alAbrir}
-        className="flex min-h-[56px] w-full items-center gap-3 rounded-[14px] bg-tarjeta px-4 text-left"
+        className="flex min-h-[56px] w-full items-center gap-3 border-b border-linea text-left"
       >
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[16px] font-semibold">{nombre}</span>

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ChevronLeft, ChevronRight, Clock, Dumbbell, Ellipsis, Info, List, Pause, Play, RotateCw } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Clock, Dumbbell, Ellipsis, List, Pause, Play, RotateCw } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
 import { useAvisos } from '@/core/notifications/avisos'
@@ -234,15 +234,14 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
             type="button"
             disabled={!asignado}
             onClick={() => asignado && setHoja({ tecnica: asignado })}
-            className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-linea px-3 text-[12.5px] font-medium"
+            className="flex h-11 shrink-0 items-center gap-1.5 text-[14px] font-medium underline underline-offset-4"
           >
-            <Info aria-hidden className="size-3.5" strokeWidth={2} />
             Ver técnica
           </button>
         </div>
         <Objetivo ejercicio={ejercicio} />
 
-        <ol aria-label={`Series de ${ejercicio.nombre}`} className="mt-3.5 space-y-2">
+        <ol aria-label={`Series de ${ejercicio.nombre}`} className="mt-3 border-t border-linea">
           {ejercicio.series.map((s) => {
             const estadoFila: EstadoFila = s.estado === 'completada' ? 'completada' : s.numero === enCurso ? 'en_curso' : 'pendiente'
             return (
@@ -450,13 +449,13 @@ function BarraAcciones({ pausada, esUltimo, alEjercicios, alPausa, alSiguiente }
     <nav
       aria-label="Acciones del entrenamiento"
       data-ocultar-con-teclado
-      className="fixed inset-x-0 bottom-0 z-40 bg-[linear-gradient(to_top,var(--fondo)_72%,transparent)] pt-5 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-fondo pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
     >
       <div className="mx-auto flex max-w-[480px] items-center justify-between gap-2 px-4">
         <button
           type="button"
           onClick={alEjercicios}
-          className="flex h-12 items-center justify-center gap-1.5 rounded-full bg-tarjeta px-3.5 text-[13.5px] font-medium"
+          className="flex h-11 items-center justify-center gap-1.5 rounded-full px-2 text-[14px] font-medium"
         >
           <List aria-hidden className="size-[18px]" strokeWidth={2} />
           Ejercicios
@@ -466,14 +465,14 @@ function BarraAcciones({ pausada, esUltimo, alEjercicios, alPausa, alSiguiente }
           onClick={alPausa}
           aria-label={pausada ? 'Reanudar entrenamiento' : 'Pausar entrenamiento'}
           aria-pressed={pausada}
-          className="flex size-14 shrink-0 items-center justify-center rounded-full bg-accion text-accion-texto"
+          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-linea-fuerte text-tinta"
         >
-          {pausada ? <Play aria-hidden className="ml-0.5 size-5 fill-current" /> : <Pause aria-hidden className="size-5 fill-current" />}
+          {pausada ? <Play aria-hidden className="ml-0.5 size-4 fill-current" /> : <Pause aria-hidden className="size-4 fill-current" />}
         </button>
         <button
           type="button"
           onClick={alSiguiente}
-          className="flex h-12 items-center justify-center gap-0.5 rounded-full bg-tarjeta pr-2.5 pl-3.5 text-[13.5px] font-medium whitespace-nowrap"
+          className="flex h-11 items-center justify-center gap-0.5 rounded-full bg-accion pr-3.5 pl-5 text-[14px] font-medium whitespace-nowrap text-accion-texto"
         >
           {esUltimo ? 'Finalizar' : 'Siguiente ejercicio'}
           <ChevronRight aria-hidden className="size-[18px]" strokeWidth={2} />

@@ -116,7 +116,7 @@ export function GraficoLinea({ puntos, formatoValor, formatoEje, etiqueta, alto 
         >
           <defs>
             <linearGradient id={ID_DEGRADADO} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--grafico)" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="var(--grafico)" stopOpacity="0.06" />
               <stop offset="100%" stopColor="var(--grafico)" stopOpacity="0" />
             </linearGradient>
           </defs>

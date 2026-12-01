@@ -85,7 +85,7 @@ export function EntrenamientoDelDia({ dia, hoyISO, alAccion }: Props) {
       </div>
 
       {accion && (
-        <Boton ancho className="mt-4 h-[3.25rem] text-[16px]" onClick={() => alAccion(dia)}>
+        <Boton className="mt-4 pr-5 pl-6" onClick={() => alAccion(dia)}>
           {accion}
           <ArrowRight className="size-[18px]" strokeWidth={2} aria-hidden />
         </Boton>

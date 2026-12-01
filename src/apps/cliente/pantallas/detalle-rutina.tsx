@@ -157,16 +157,16 @@ function Contenido() {
 
       <div
         data-ocultar-con-teclado
-        className="fixed inset-x-0 bottom-0 z-40 bg-[linear-gradient(to_top,var(--fondo)_70%,transparent)] pt-6 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-fondo pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
       >
         <div className="mx-auto max-w-[480px] px-4">
           {disponible ? (
-            <Boton ancho className="h-14 text-[17px]" onClick={alAccion}>
+            <Boton ancho onClick={alAccion}>
               {estado === 'programado' && <Play aria-hidden className="size-4 fill-current" />}
               {accion}
             </Boton>
           ) : (
-            <Boton ancho disabled variante="secundario" className="h-14 border-linea text-[16px] text-tinta-suave disabled:opacity-100">
+            <Boton ancho disabled variante="texto" className="h-11 text-[15px] text-tinta-suave disabled:opacity-100">
               <CalendarClock aria-hidden strokeWidth={1.75} />
               {textoDisponibleEl(fecha ?? hoyISO)}
             </Boton>

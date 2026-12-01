@@ -3,7 +3,6 @@ import { Boton } from '@/core/ui/boton'
 import { EstadoVacio } from '@/core/ui/estados'
 import { SelectorTema } from '@/core/theme/selector-tema'
 import { SelectorPreferenciaFotos } from '@/features/imagenes/selector-preferencia'
-import { recargarEn } from '@/lib/recarga'
 import { iniciales } from '@/lib/saludo'
 
 export default function PerfilCliente() {
@@ -24,12 +23,6 @@ export default function PerfilCliente() {
       <SelectorPreferenciaFotos />
       <SelectorTema />
       <EstadoVacio titulo="Tus datos" texto="La edición del perfil y las mediciones llegan en una próxima etapa." />
-      {sesion.demo && (
-        // Demostración: se recarga la app en el panel del entrenador (otro perfil de ejemplo).
-        <button type="button" onClick={() => recargarEn('/entrenador')} className="block text-[14px] text-tinta-suave underline underline-offset-4">
-          Ver el panel del entrenador (demo)
-        </button>
-      )}
       {!sesion.demo && (
         <Boton variante="secundario" ancho onClick={() => void salir()}>
           Cerrar sesión

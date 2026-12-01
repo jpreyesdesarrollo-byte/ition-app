@@ -33,16 +33,13 @@ export function FilaSerie({ ejercicio: e, serie: s, estado, bloqueada, alCambiar
       aria-label={`Serie ${s.numero}, ${ETIQUETA[estado].toLowerCase()}`}
       data-estado={estado}
       className={cn(
-        'flex min-h-[54px] items-center gap-2 rounded-[14px] border pr-1.5 pl-3 transition-colors duration-200',
-        estado === 'en_curso' ? 'border-activo-borde bg-activo-suave' : 'border-transparent bg-tarjeta',
+        'flex min-h-[64px] items-center gap-2 border-b border-linea transition-colors duration-200',
+        estado === 'completada' && 'text-tinta-suave',
       )}
     >
       <div className="w-[74px] shrink-0">
-        <p className="text-[15px] leading-tight font-semibold">Serie {s.numero}</p>
-        <p className={cn('mt-0.5 flex items-center gap-1 text-[11.5px]', estado === 'pendiente' ? 'text-tinta-tenue' : 'text-activo')}>
-          <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', estado === 'pendiente' ? 'bg-tinta-tenue' : 'bg-activo')} />
-          {ETIQUETA[estado]}
-        </p>
+        <p className={cn('text-[15px] leading-tight', estado === 'en_curso' ? 'font-semibold' : 'font-medium')}>Serie {s.numero}</p>
+        <p className={cn('mt-0.5 text-[12px]', estado === 'en_curso' ? 'font-medium text-tinta' : 'text-tinta-tenue')}>{ETIQUETA[estado]}</p>
       </div>
 
       <div className="flex flex-1 items-center justify-center gap-1">
@@ -129,9 +126,9 @@ function BotonPaso({ etiqueta, disabled, onClick, children }: { etiqueta: string
       aria-label={etiqueta}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-8 shrink-0 items-center justify-center rounded-full bg-tarjeta-fuerte text-tinta transition-colors active:bg-linea-fuerte disabled:opacity-35"
+      className="group flex size-11 shrink-0 items-center justify-center text-tinta disabled:opacity-35"
     >
-      {children}
+      <span className="flex size-8 items-center justify-center rounded-full border border-linea-fuerte transition-colors group-active:bg-linea">{children}</span>
     </button>
   )
 }

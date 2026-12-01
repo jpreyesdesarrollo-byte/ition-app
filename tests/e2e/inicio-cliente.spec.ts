@@ -68,7 +68,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
 
   test('la navegación inferior lleva a cada sección y no tapa el contenido', async ({ page }) => {
     const nav = page.getByRole('navigation', { name: 'Navegación principal' })
-    await expect(nav.getByRole('link')).toHaveCount(4)
+    await expect(nav.getByRole('link')).toHaveCount(5)
 
     // El final del programa queda por encima de la barra al bajar del todo.
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))

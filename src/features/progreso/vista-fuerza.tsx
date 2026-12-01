@@ -112,7 +112,7 @@ export function VistaFuerza({ sesiones, asignaciones, rango, hoy, ejercicio, alE
         </TarjetaGrafica>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 border-y border-linea py-4">
         <Indicador
           icono={Dumbbell}
           valor={v ? textoDiferencia(v.diferencia, elegida.unidad) : null}

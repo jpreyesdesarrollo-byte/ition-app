@@ -60,7 +60,7 @@ export function VistaConstancia({ sesiones, asignaciones, rango, hoy, alVerTodo 
         />
       </TarjetaGrafica>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 border-y border-linea py-4">
         <Indicador icono={CalendarCheck} valor={String(c.realizadas)} etiqueta={c.realizadas === 1 ? 'Realizado' : 'Realizados'} />
         <Indicador icono={CalendarDays} valor={String(c.programadas)} etiqueta={c.programadas === 1 ? 'Programado' : 'Programados'} />
         <Indicador

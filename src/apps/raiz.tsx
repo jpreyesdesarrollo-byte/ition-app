@@ -28,18 +28,6 @@ const Programa = React.lazy(() => import('./cliente/pantallas/programa'))
 const Entrenamientos = React.lazy(() => import('./cliente/pantallas/entrenamientos'))
 const Historial = React.lazy(() => import('./cliente/pantallas/historial'))
 const Progreso = React.lazy(() => import('./cliente/pantallas/progreso'))
-const SesionHibrida = React.lazy(() => import('./cliente/pantallas/sesion-hibrida'))
-const EntrenarHibrido = React.lazy(() => import('./cliente/pantallas/entrenar-hibrido'))
-const ResultadoHibrido = React.lazy(() => import('./cliente/pantallas/resultado-hibrido'))
-const LayoutEntrenador = React.lazy(() => import('./entrenador/layout-entrenador'))
-const SesionesEntrenador = React.lazy(() => import('./entrenador/pantallas/sesiones'))
-const NuevaSesion = React.lazy(() => import('./entrenador/pantallas/nueva-sesion'))
-const Constructor = React.lazy(() => import('./entrenador/pantallas/constructor'))
-const Plantillas = React.lazy(() => import('./entrenador/pantallas/plantillas'))
-const BibliotecaHibrida = React.lazy(() => import('./entrenador/pantallas/biblioteca'))
-const Alumnos = React.lazy(() => import('./entrenador/pantallas/alumnos'))
-const FichaAlumno = React.lazy(() => import('./entrenador/pantallas/ficha-alumno'))
-const RevisionEjecucion = React.lazy(() => import('./entrenador/pantallas/revision'))
 const PaginaIngreso = React.lazy(() => import('@/core/auth/pagina-ingreso').then((m) => ({ default: m.PaginaIngreso })))
 const GaleriaEstados = React.lazy(() => import('./galeria-estados'))
 
@@ -83,29 +71,6 @@ function crearRouter(config: ConfigApp) {
         { path: '/cliente/entrenar/:asignacionId/:diaId', element: conCarga(<EntrenamientoActivo />) },
         { path: '/cliente/resumen/:sesionId', element: conCarga(<ResumenEntrenamiento />) },
         { path: '/cliente/programa/:asignacionId', element: conCarga(<Programa />) },
-        { path: '/cliente/hibrido/resultado/:ejecucionId', element: conCarga(<ResultadoHibrido />) },
-        { path: '/cliente/hibrido/:asignacionId', element: conCarga(<SesionHibrida />) },
-        { path: '/cliente/hibrido/:asignacionId/entrenar', element: conCarga(<EntrenarHibrido />) },
-      ],
-    },
-    {
-      element: <RutaProtegida roles={['entrenador']} />,
-      children: [
-        {
-          path: '/entrenador',
-          element: conCarga(<LayoutEntrenador />),
-          children: [
-            { index: true, element: <SesionesEntrenador /> },
-            { path: 'sesiones/nueva', element: <NuevaSesion /> },
-            { path: 'plantillas', element: <Plantillas /> },
-            { path: 'biblioteca', element: <BibliotecaHibrida /> },
-            { path: 'alumnos', element: <Alumnos /> },
-            { path: 'alumnos/:clienteId', element: <FichaAlumno /> },
-            { path: 'ejecuciones/:ejecucionId', element: <RevisionEjecucion /> },
-          ],
-        },
-        // El constructor usa todo el ancho: sin la barra lateral.
-        { path: '/entrenador/sesiones/:planId', element: conCarga(<Constructor />) },
       ],
     },
     // Galería de estados de interfaz: solo existe en modo demostración.
