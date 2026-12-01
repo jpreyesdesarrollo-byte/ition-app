@@ -1,0 +1,61 @@
+import type { Id } from '@/domain/modelos'
+import type { FechaISO } from '@/lib/fechas'
+
+/**
+ * Rutas de la experiencia del cliente que reciben datos. Desde cualquier
+ * pantalla (Inicio, Entrenamientos) se llega con estas funciones, nunca
+ * armando la dirección a mano.
+ */
+
+/**
+ * Detalle de un día de entrenamiento de una rutina asignada. Con `fecha`,
+ * muestra el estado de la sesión de ese día; sin fecha, la rutina como
+ * plantilla (por ejemplo, desde Entrenamientos).
+ */
+export function rutaDetalleRutina(asignacionId: Id, diaId: Id, fecha?: FechaISO): string {
+  const base = `/cliente/rutina/${encodeURIComponent(asignacionId)}/${encodeURIComponent(diaId)}`
+  return fecha ? `${base}?fecha=${fecha}` : base
+}
+
+/**
+ * Entrenamiento activo de ese día en esa fecha: abre la sesión en curso o
+ * crea una nueva.
+ */
+export function rutaEntrenamientoActivo(asignacionId: Id, diaId: Id, fecha: FechaISO): string {
+  return `/cliente/entrenar/${encodeURIComponent(asignacionId)}/${encodeURIComponent(diaId)}?fecha=${fecha}`
+}
+
+/** Resumen de una sesión terminada. */
+export function rutaResumen(sesionId: Id): string {
+  return `/cliente/resumen/${encodeURIComponent(sesionId)}`
+}
+
+/** Mi programa: la planificación de una asignación. */
+export function rutaPrograma(asignacionId: Id): string {
+  return `/cliente/programa/${encodeURIComponent(asignacionId)}`
+}
+
+/** Entrenamientos: el entrenamiento que toca y los próximos. */
+export function rutaEntrenamientos(): string {
+  return '/cliente/entrenamientos'
+}
+
+/** Historial de entrenamientos (por ahora, la ruta y su lugar en la navegación). */
+export function rutaHistorial(): string {
+  return '/cliente/entrenamientos/historial'
+}
+
+/** Sesión por bloques (híbrida) asignada: el resumen de sus bloques. */
+export function rutaSesionHibrida(asignacionId: Id): string {
+  return `/cliente/hibrido/${encodeURIComponent(asignacionId)}`
+}
+
+/** Ejecución de una sesión por bloques: la abre o la retoma. */
+export function rutaEntrenarHibrido(asignacionId: Id): string {
+  return `/cliente/hibrido/${encodeURIComponent(asignacionId)}/entrenar`
+}
+
+/** Resultado de una sesión por bloques terminada. */
+export function rutaResultadoHibrido(ejecucionId: Id): string {
+  return `/cliente/hibrido/resultado/${encodeURIComponent(ejecucionId)}`
+}

@@ -1,0 +1,108 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { ASIGNACIONES_DEMO } from '@/demo/datos'
+import { crearRepositoriosDemo } from '@/demo/repositorios'
+import { aFechaISO, sumarDias } from '@/lib/fechas'
+import { montarCliente } from '@/test/montar'
+import { rutaDetalleRutina } from '../rutas'
+
+const fuerza = ASIGNACIONES_DEMO[0]!
+const torso = fuerza.plantilla.dias.find((d) => d.nombre === 'Torso')!
+const hoy = aFechaISO(new Date())
+const ayer = aFechaISO(sumarDias(new Date(), -1))
+const manana = aFechaISO(sumarDias(new Date(), 1))
+
+function conSesiones(completadas: string[], enCurso: string[]) {
+  const repos = crearRepositoriosDemo()
+  return {
+    ...repos,
+    sesiones: {
+      fechasCompletadas: async (_c: string, desde: string) => completadas.filter((f) => f === desde),
+      fechasEnCurso: async (_c: string, desde: string) => enCurso.filter((f) => f === desde),
+      historial: async () => [],
+    },
+  }
+}
+
+describe('Detalle de rutina', () => {
+  it('muestra los ejercicios reales del día, en orden, con series y repeticiones', async () => {
+    montarCliente(crearRepositoriosDemo(), rutaDetalleRutina(fuerza.id, torso.id, manana))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Torso' })).toBeInTheDocument()
+    const filas = within(screen.getByRole('list', { name: 'Ejercicios' })).getAllByRole('button')
+    expect(filas).toHaveLength(torso.ejercicios.length)
+    const primero = [...torso.ejercicios].sort((a, b) => a.orden - b.orden)[0]!
+    expect(filas[0]).toHaveTextContent(primero.ejercicio.nombre)
+    expect(filas[0]).toHaveTextContent(`${primero.series} series · ${primero.repeticionesMin}–${primero.repeticionesMax} repeticiones`)
+    // Con foto propia (press de banca) se muestra la suya.
+    expect(within(filas[0]!).getByRole('img', { name: 'Demostración: Press de banca' })).toBeInTheDocument()
+    // Los que tienen video usan un cuadro de su propio video (remo).
+    expect(within(filas[1]!).getByRole('img', { name: 'Demostración: Remo con mancuerna' })).toBeInTheDocument()
+    // El press militar ya tiene su video: usa su propio cuadro, no la foto de otro ejercicio.
+    expect(within(filas[2]!).getByRole('img', { name: 'Demostración: Press militar' })).toBeInTheDocument()
+  })
+
+  it('el botón sigue el estado de la sesión de esa fecha, no el de la rutina', async () => {
+    const { unmount } = montarCliente(conSesiones([ayer], []), rutaDetalleRutina(fuerza.id, torso.id, ayer))
+    expect(await screen.findByRole('button', { name: 'Ver resumen' })).toBeInTheDocument()
+    expect(screen.getByText('Completado')).toBeInTheDocument()
+    unmount()
+
+    // La misma rutina otro día sigue pendiente: completar una sesión no completa la rutina.
+    const otra = montarCliente(conSesiones([ayer], []), rutaDetalleRutina(fuerza.id, torso.id, hoy))
+    expect(await screen.findByRole('button', { name: 'Comenzar entrenamiento' })).toBeInTheDocument()
+    otra.unmount()
+
+    montarCliente(conSesiones([], [hoy]), rutaDetalleRutina(fuerza.id, torso.id, hoy))
+    expect(await screen.findByRole('button', { name: 'Continuar entrenamiento' })).toBeInTheDocument()
+  })
+
+  it('un día que todavía no llegó se consulta, pero no se empieza', async () => {
+    const { router } = montarCliente(conSesiones([], []), rutaDetalleRutina(fuerza.id, torso.id, manana))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Torso' })).toBeInTheDocument()
+    // Los ejercicios se ven igual.
+    expect(within(screen.getByRole('list', { name: 'Ejercicios' })).getAllByRole('button')).toHaveLength(torso.ejercicios.length)
+    expect(screen.queryByRole('button', { name: 'Comenzar entrenamiento' })).not.toBeInTheDocument()
+    const aviso = screen.getByRole('button', { name: /^Disponible el \p{L}+ \d{1,2} de \p{L}+$/u })
+    expect(aviso).toBeDisabled()
+    expect(router.state.location.pathname).toBe(`/cliente/rutina/${fuerza.id}/${torso.id}`)
+  })
+
+  it('sin fecha es la rutina como plantilla: comenzar, sin estado de sesión', async () => {
+    montarCliente(crearRepositoriosDemo(), rutaDetalleRutina(fuerza.id, torso.id))
+    expect(await screen.findByRole('button', { name: 'Comenzar entrenamiento' })).toBeInTheDocument()
+    expect(screen.queryByText(/Completado|Pendiente|En curso/)).not.toBeInTheDocument()
+  })
+
+  it('comenzar abre el entrenamiento activo de esa fecha', async () => {
+    const usuario = userEvent.setup()
+    const { router } = montarCliente(conSesiones([], []), rutaDetalleRutina(fuerza.id, torso.id, hoy))
+    await usuario.click(await screen.findByRole('button', { name: 'Comenzar entrenamiento' }))
+    expect(router.state.location.pathname).toBe(`/cliente/entrenar/${fuerza.id}/${torso.id}`)
+    expect(router.state.location.search).toBe(`?fecha=${hoy}`)
+    expect(await screen.findByRole('heading', { name: 'Press de banca' })).toBeInTheDocument()
+  })
+
+  it('tocar un ejercicio muestra lo que indicó el entrenador y no lo marca como hecho', async () => {
+    const usuario = userEvent.setup()
+    montarCliente(crearRepositoriosDemo(), rutaDetalleRutina(fuerza.id, torso.id, manana))
+    const filas = within(await screen.findByRole('list', { name: 'Ejercicios' })).getAllByRole('button')
+    await usuario.click(filas[0]!)
+    const ficha = await screen.findByRole('dialog')
+    expect(within(ficha).getByText('Descanso')).toBeInTheDocument()
+    await usuario.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByText(/hecho|completad/i)).not.toBeInTheDocument()
+  })
+
+  it('volver lleva al inicio aunque se haya entrado directo', async () => {
+    const usuario = userEvent.setup()
+    const { router } = montarCliente(crearRepositoriosDemo(), rutaDetalleRutina(fuerza.id, torso.id, manana))
+    await usuario.click(await screen.findByRole('button', { name: 'Volver' }))
+    expect(router.state.location.pathname).toBe('/cliente')
+  })
+
+  it('una rutina que no existe lo dice', async () => {
+    montarCliente(crearRepositoriosDemo(), rutaDetalleRutina('no-existe', 'tampoco'))
+    expect(await screen.findByText('No encontramos esta rutina')).toBeInTheDocument()
+  })
+})

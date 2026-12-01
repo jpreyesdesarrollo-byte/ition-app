@@ -1,0 +1,280 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/*
+ * Tokens visuales de Personal Trainers.
+ *
+ * Toda la interfaz cuelga de estas variables (misma estructura que
+ * automatia-app: tokens en :root expuestos a Tailwind con @theme inline).
+ * Para otra marca o para un futuro tema oscuro se cambia SOLO este bloque:
+ * ninguna pantalla define colores propios.
+ *
+ * Dirección (referencia aprobada por Juan Pablo, 14/11): fondo blanco,
+ * tipografía sans serif moderna, detalles negros, fotografía protagonista con
+ * texto encima, botón blanco sobre foto y proporciones compactas.
+ */
+:root {
+  /* Superficies */
+  --fondo: #ffffff;
+  --superficie: #ffffff;
+  --superficie-hundida: #f3f3f3; /* solo para estados de carga y marcas de días */
+
+  /* Tinta */
+  --tinta: #111111;
+  --tinta-suave: #5c5c5c;
+  --tinta-tenue: #8a8a8a;
+  --tinta-invertida: #ffffff;
+
+  /* Líneas */
+  --linea: #ececec;
+  --linea-fuerte: #cfcfcf;
+
+  /* Acción */
+  --accion: #111111;
+  --accion-hover: #2a2a2a;
+  --accion-texto: #ffffff;
+
+  /* Estados (discretos) */
+  --hecho: #2e5e46;
+  --aviso: #8a5a14;
+  --peligro: #9b2c2c;
+
+  /* Tarjetas gris muy claro (series, controles) */
+  --tarjeta: #f5f5f4;
+  --tarjeta-fuerte: #ececeb;
+
+  /* Progreso y actividad: verde suave */
+  --activo: #3f9a50;
+  --activo-suave: #eef6ec;
+  --activo-borde: #a9d6a6;
+  --activo-texto: #ffffff;
+
+  /* Gráficas: la línea y las barras (validado contra el fondo, claro y oscuro). */
+  --grafico: #3f9a50;
+
+  /* Acento azul discreto: solo para jerarquía (bloque clave, foco del constructor). */
+  --acento: #1f62b8;
+  --acento-suave: #f1f7fe;
+  --acento-borde: #bcd7f3;
+
+  /* Mientras carga una foto */
+  --foto-a: #2a2a2a;
+  --foto-b: #3a3a3a;
+
+  /* Forma */
+  --radio-sm: 6px;
+  --radio-md: 12px;
+  --radio-lg: 18px;
+  --radio-boton: 999px;
+  --alto-boton: 3.25rem;
+
+  /* Movimiento */
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --duracion: 320ms;
+
+  /*
+   * Navegación inferior: alto de la fila de accesos y relleno debajo de ella.
+   * El relleno sale del área segura (indicador de inicio en iPhone, barra de
+   * gestos en Android). El indicador ocupa solo el borde de abajo de esa
+   * área, así que se descuentan 0.5rem y los accesos siguen lejos de él; sin
+   * área segura queda un mínimo de 0.5rem. Se aplica una sola vez, en la barra.
+   */
+  --alto-nav: 3rem;
+  --relleno-nav: max(calc(env(safe-area-inset-bottom, 0px) - 0.5rem), 0.5rem);
+
+  color-scheme: light;
+}
+
+/*
+ * Tema oscuro: los mismos nombres, otros valores. Ninguna pantalla define
+ * colores propios: alcanza con cambiar este bloque. `data-tema` lo pone
+ * core/theme/tema.ts (y el script de index.html, antes de pintar).
+ */
+:root[data-tema='oscuro'] {
+  --fondo: #0e0e0e;
+  --superficie: #161616;
+  --superficie-hundida: #222222;
+
+  --tinta: #f2f2f2;
+  --tinta-suave: #a6a6a6;
+  --tinta-tenue: #767676;
+  --tinta-invertida: #0e0e0e;
+
+  --linea: #262626;
+  --linea-fuerte: #3a3a3a;
+
+  /* En oscuro, la acción principal es clara para mantener el contraste. */
+  --accion: #f2f2f2;
+  --accion-hover: #dcdcdc;
+  --accion-texto: #0e0e0e;
+
+  --hecho: #74c486;
+  --aviso: #e0b35c;
+  --peligro: #f08a8a;
+
+  --tarjeta: #1a1a1a;
+  --tarjeta-fuerte: #262626;
+
+  --activo: #6cc47c;
+  --activo-suave: #14231a;
+  --activo-borde: #2f5c39;
+  --activo-texto: #0e0e0e;
+
+  --grafico: #48a75a;
+
+  --acento: #8ab9f0;
+  --acento-suave: #122033;
+  --acento-borde: #24456b;
+
+  --foto-a: #1a1a1a;
+  --foto-b: #262626;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-hundida: var(--superficie-hundida);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-tinta-tenue: var(--tinta-tenue);
+  --color-tinta-invertida: var(--tinta-invertida);
+  --color-linea: var(--linea);
+  --color-linea-fuerte: var(--linea-fuerte);
+  --color-accion: var(--accion);
+  --color-accion-hover: var(--accion-hover);
+  --color-accion-texto: var(--accion-texto);
+  --color-hecho: var(--hecho);
+  --color-aviso: var(--aviso);
+  --color-peligro: var(--peligro);
+  --color-tarjeta: var(--tarjeta);
+  --color-tarjeta-fuerte: var(--tarjeta-fuerte);
+  --color-activo: var(--activo);
+  --color-activo-suave: var(--activo-suave);
+  --color-activo-borde: var(--activo-borde);
+  --color-activo-texto: var(--activo-texto);
+  --color-grafico: var(--grafico);
+  --color-acento: var(--acento);
+  --color-acento-suave: var(--acento-suave);
+  --color-acento-borde: var(--acento-borde);
+
+  --radius-sm: var(--radio-sm);
+  --radius-md: var(--radio-md);
+  --radius-lg: var(--radio-lg);
+  --radius-boton: var(--radio-boton);
+
+  --ease-suave: var(--curva);
+
+  --animate-aparecer: aparecer 520ms var(--curva) both;
+  --animate-deslizar: deslizar 360ms var(--curva) both;
+  /* Logro al terminar un entrenamiento: aparece el círculo y se dibuja el check (~1 s en total). */
+  --animate-logro-circulo: logro-circulo 420ms var(--curva) both;
+  --animate-logro-halo: logro-halo 700ms var(--curva) 120ms both;
+  --animate-logro-check: logro-check 380ms ease-out 330ms both;
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes logro-circulo {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes logro-halo {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes logro-check {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes deslizar {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+  }
+  body {
+    background-color: var(--fondo);
+    color: var(--tinta);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--tinta);
+    outline-offset: 3px;
+  }
+  @media (pointer: coarse) {
+    /* 16 px como mínimo para que iOS no haga zoom; los campos grandes ya lo superan. */
+    input:not([data-campo-grande]),
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+    /* Con el teclado abierto, la barra inferior se esconde (patrón de automatia-app). */
+    body:has(input:focus, textarea:focus, select:focus) [data-ocultar-con-teclado] {
+      display: none !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .sin-barra {
+    scrollbar-width: none;
+  }
+  .sin-barra::-webkit-scrollbar {
+    display: none;
+  }
+  .pb-nav {
+    padding-bottom: calc(var(--alto-nav) + var(--relleno-nav) + 1.5rem);
+  }
+}

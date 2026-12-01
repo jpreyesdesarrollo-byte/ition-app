@@ -1,1 +1,30 @@
+# Dependencias y builds
+node_modules
+dist
+*.tsbuildinfo
+
+# Variables de entorno: nunca se suben (solo .env.example)
+.env
+.env.*
+!.env.example
+
+# Pruebas
+coverage
+playwright-report
+test-results
+blob-report
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+supabase/.env
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.log
+dist-pagina
 .superpowers/

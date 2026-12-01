@@ -1,0 +1,12 @@
+// Demo publicada en Cloudflare (Workers con archivos estáticos).
+// Build: npm run build:demo · Deploy: npx wrangler deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ition-app-demo",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // App de una sola página: cualquier dirección abre index.html y la resuelve el router.
+    "not_found_handling": "single-page-application"
+  }
+}
