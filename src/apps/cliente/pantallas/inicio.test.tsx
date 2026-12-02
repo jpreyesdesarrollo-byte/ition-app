@@ -29,7 +29,7 @@ describe('Inicio del cliente', () => {
     // El lunes siempre tiene «Tren inferior».
     await usuario.click(dias[0]!)
     expect(await screen.findByRole('heading', { name: 'Piernas' })).toBeInTheDocument()
-    const accion = screen.getByRole('button', { name: /^(Comenzar entrenamiento|Ver resumen|Registrar entrenamiento)$/ })
+    const accion = screen.getByRole('button', { name: /^(Comenzar|Ver resumen|Registrar)$/ })
     await usuario.click(accion)
     // Lleva al Detalle de rutina de ese día.
     expect(await screen.findByRole('heading', { level: 1, name: 'Piernas' })).toBeInTheDocument()
@@ -47,7 +47,7 @@ describe('Inicio del cliente', () => {
       await usuario.click(within(semana).getAllByRole('button')[4]!)
       expect(await screen.findByRole('heading', { name: 'Cuerpo completo' })).toBeInTheDocument()
       expect(screen.getByText(/^Viernes, 20 de noviembre · /)).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Comenzar entrenamiento' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Comenzar' })).not.toBeInTheDocument()
       await usuario.click(screen.getByRole('button', { name: 'Ver rutina' }))
       expect(await screen.findByRole('heading', { level: 1, name: 'Cuerpo completo' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Disponible el viernes 20 de noviembre' })).toBeDisabled()
@@ -71,7 +71,7 @@ describe('Inicio del cliente', () => {
     const semana = await screen.findByRole('region', { name: /tu semana/i })
     const dias = within(semana).getAllByRole('button')
     await usuario.click(dias[0]!)
-    expect(await screen.findByRole('button', { name: 'Continuar entrenamiento' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Continuar' })).toBeInTheDocument()
     expect(screen.getByText('En curso')).toBeInTheDocument()
     await usuario.click(dias[6]!)
     expect(await screen.findByRole('heading', { name: 'Descanso' })).toBeInTheDocument()

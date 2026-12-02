@@ -22,6 +22,19 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     await expect(page.getByRole('heading', { name: 'Piernas' })).toBeVisible()
   })
 
+  test('el botón del entrenamiento va en la misma fila que la duración y los ejercicios', async ({ page }) => {
+    await page.getByRole('region', { name: /tu semana/i }).getByRole('button').nth(2).click()
+    const boton = page.getByRole('button', { name: /^(Comenzar|Ver resumen|Registrar|Ver rutina|Continuar)$/ })
+    const datos = page.getByTestId('datos-entrenamiento')
+    const b = await boton.boundingBox()
+    const d = await datos.boundingBox()
+    expect(b && d).toBeTruthy()
+    // El centro del botón cae dentro del alto del bloque de datos, y queda a su derecha.
+    expect(b!.y + b!.height / 2).toBeGreaterThan(d!.y)
+    expect(b!.y + b!.height / 2).toBeLessThan(d!.y + d!.height)
+    expect(b!.x).toBeGreaterThan(d!.x + d!.width)
+  })
+
   test('el botón del entrenamiento abre su detalle y volver regresa al inicio', async ({ page }) => {
     await page
       .getByRole('region', { name: /tu semana/i })
@@ -29,7 +42,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
       .nth(2)
       .click()
     // Si el miércoles todavía no llegó, el botón solo deja ver la rutina.
-    await page.getByRole('button', { name: /^(Comenzar entrenamiento|Ver resumen|Registrar entrenamiento|Ver rutina)$/ }).click()
+    await page.getByRole('button', { name: /^(Comenzar|Ver resumen|Registrar|Ver rutina)$/ }).click()
     await expect(page).toHaveURL(/\/cliente\/rutina\/.+\?fecha=\d{4}-\d{2}-\d{2}$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Torso' })).toBeVisible()
     await expect(page.getByRole('list', { name: 'Ejercicios' }).getByRole('button')).toHaveCount(6)
@@ -47,7 +60,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
       .nth(2)
       .click()
     // Si el miércoles todavía no llegó, el botón solo deja ver la rutina.
-    await page.getByRole('button', { name: /^(Comenzar entrenamiento|Ver resumen|Registrar entrenamiento|Ver rutina)$/ }).click()
+    await page.getByRole('button', { name: /^(Comenzar|Ver resumen|Registrar|Ver rutina)$/ }).click()
     const filas = page.getByRole('list', { name: 'Ejercicios' }).getByRole('button')
     await expect(filas).toHaveCount(6)
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
