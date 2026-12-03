@@ -30,7 +30,9 @@ export function usePlanPropioHoy(asignacion: AsignacionRutina | undefined, clien
     const s = deEste.find((x) => x.diaId === diaId)
     return s?.estado === 'completada' ? 'completado' : s?.estado === 'en_curso' ? 'en_curso' : 'programado'
   }
-  return { sugerido, estadoDe }
+  // Mientras carga el historial no se sabe qué día toca: no se adivina el primero.
+  const cargando = !!asignacion && !!clienteId && (historial.isPending || deHoy.isPending)
+  return { sugerido: cargando ? null : sugerido, estadoDe, cargando }
 }
 
 /** «Cambiar entrenamiento por hoy» con plan propio: otro día del plan, u otra cosa (los sueltos). */

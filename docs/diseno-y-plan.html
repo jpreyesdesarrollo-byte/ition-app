@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ITION · diseño y plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobrio, de estudio; el mismo idioma visual que la app que describe.
+   IDEA: la página se comporta como una hoja de presentación de producto: las pantallas primero, después las decisiones y el plan.
+   PICTURE: las seis pantallas de la app dibujadas como teléfonos, en fila.
+   COLOUR and TYPE: blanco puro, tinta negra, turquesa ITION solo en la acción principal, rojo solo para lo vencido; Inter.
+   LAYOUT: bandas a todo el ancho separadas por líneas finas; filas con etiqueta a la izquierda y texto a la derecha. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--suave:light-dark(#5c5c5c,#a3a3a3);--linea:light-dark(#e6e6e6,#262626);--fuerte:light-dark(#111,#f2f2f2);--accion:light-dark(#087f91,#2bb3c6);--rojo:light-dark(#c62828,#ef5350);--foto:linear-gradient(160deg,#0b3c47,#087f91 60%,#5fc3cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);border-top:1px solid var(--linea)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:700;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:24px;line-height:1.2;margin:0 0 20px;font-weight:600;letter-spacing:-.01em}
+p{margin:0 0 12px}.sub{color:var(--suave);max-width:62ch}
+.nav{display:flex;gap:24px;overflow-x:auto;padding:14px max(5vw,16px);border-bottom:1px solid var(--linea)}
+.nav a{flex:none;color:var(--suave);text-decoration:none;font-size:14px;padding:10px 0}.nav a:hover{color:var(--ink)}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:72px}
+/* teléfonos */
+.fila{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 2px 16px}
+.tel{flex:none;width:172px;scroll-snap-align:start}
+.marco{height:360px;border:1.5px solid var(--fuerte);border-radius:28px;padding:14px 12px 0;display:flex;flex-direction:column;overflow:hidden;font-size:10px;line-height:1.35}
+.tel figcaption{margin-top:10px;font-size:14px;font-weight:600}.tel small{display:block;color:var(--suave);font-weight:400;font-size:13px}
+.cab{display:flex;justify-content:space-between;font-size:8px;color:var(--suave);margin-bottom:10px}
+.t{font-size:14px;font-weight:700;margin-bottom:6px;letter-spacing:-.01em}.m{color:var(--suave)}
+.foto{background:var(--foto);border-radius:12px;height:110px;margin:6px 0 8px;display:flex;align-items:flex-end;padding:8px;color:#fff;font-weight:600}
+.lin{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--linea)}
+.btn{align-self:flex-start;margin-top:8px;border:1px solid var(--fuerte);border-radius:999px;padding:5px 12px;font-weight:600}
+.btn.p{background:var(--accion);border-color:var(--accion);color:#fff}
+.cir{display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid var(--fuerte);border-radius:50%;font-size:9px}
+.barra{margin-top:auto;display:flex;justify-content:space-between;border-top:1px solid var(--linea);padding:8px 4px 14px;font-size:7.5px;color:var(--suave)}
+.barra b{color:var(--ink);font-weight:600}
+.qr{width:120px;height:120px;margin:6px auto}
+.cuenta{height:2px;background:var(--linea);margin:6px 0 4px}.cuenta i{display:block;height:100%;width:60%;background:var(--fuerte)}
+.tabs{display:flex;gap:10px;border-bottom:1px solid var(--linea);margin-bottom:6px}.tabs span{padding-bottom:4px}.tabs .on{border-bottom:1.5px solid var(--fuerte);font-weight:600}
+.nota{font-size:13px;color:var(--suave);margin-top:4px}
+/* filas de decisiones */
+.filas{border-top:1px solid var(--fuerte)}
+.d{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;padding:16px 0;border-bottom:1px solid var(--linea)}
+.d dt{font-weight:600}.d dd{margin:0;color:var(--ink)}.d dd span{color:var(--suave)}
+@media(max-width:600px){.d{grid-template-columns:minmax(0,1fr);gap:4px}}
+/* reglas sí / no */
+.reglas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 32px}
+.r{padding:16px 0;border-bottom:1px solid var(--linea);display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:center}
+.r svg{width:72px;height:44px}.r b{display:block}.r span{color:var(--suave);font-size:14px}
+/* diagrama de marca */
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:40px;align-items:center}
+@media(max-width:800px){.dos{grid-template-columns:minmax(0,1fr)}}
+/* plan */
+.plan{list-style:none;margin:0;padding:0;border-top:1px solid var(--fuerte)}
+.plan li{display:grid;grid-template-columns:92px minmax(0,1fr) 150px;gap:20px;padding:18px 0;border-bottom:1px solid var(--linea);align-items:start}
+.plan .n{color:var(--suave);font-size:14px}.plan h3{margin:0 0 4px;font-size:17px;font-weight:600}.plan p{margin:0;color:var(--suave);font-size:15px}
+.est{font-size:14px;display:flex;gap:8px;align-items:center;white-space:nowrap}.est svg{width:16px;height:16px;flex:none}
+.est.vos{color:var(--rojo)}
+@media(max-width:700px){.plan li{grid-template-columns:minmax(0,1fr);gap:6px}}
+.cifras{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);margin-top:24px}
+.cifras div{flex:1 1 160px;padding:16px 20px 16px 0}.cifras div+div{border-left:1px solid var(--linea);padding-left:20px}
+.cifras b{display:block;font-size:28px;font-weight:700;letter-spacing:-.02em}.cifras span{color:var(--suave);font-size:14px}
+ul.fuera{margin:0;padding:0;list-style:none;columns:2 260px;column-gap:40px}ul.fuera li{padding:10px 0;border-bottom:1px solid var(--linea);break-inside:avoid}
+footer{padding:24px max(5vw,16px) 40px;color:var(--suave);font-size:13px;border-top:1px solid var(--linea)}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Secciones">
+  <a href="#pantallas">Pantallas</a><a href="#decisiones">Decisiones</a><a href="#reglas">Reglas de diseño</a><a href="#marca">Marca</a><a href="#panel">Panel en celular</a><a href="#plan">Plan</a><a href="#despues">Después de la reunión</a>
+</nav>
+
+<section class="band" id="pantallas" style="border-top:0">
+ <div class="wrap">
+  <h1>App del socio de ITION: diseño y plan</h1>
+  <p class="sub">El socio ve en el celular la rutina que le arma su entrenador en el panel, la entrena serie por serie y entra al club con su QR. ITION la publica en las tiendas con su cuenta, y la marca sale de un solo lugar para poder venderla a otros gimnasios.</p>
+  <div class="fila" aria-label="Las seis pantallas">
+   <figure class="tel" style="margin:0"><div class="marco">
+     <div class="cab"><span>9:41</span><span>ITION</span></div>
+     <div class="m">Martes 1 de diciembre</div><div class="t">Hola, Martina</div>
+     <div class="foto">Día 2 · Tren superior</div>
+     <div class="lin"><span>6 ejercicios</span><span class="m">55 min</span></div>
+     <div class="lin"><span>Esta semana</span><span class="m">2 de 4</span></div>
+     <span class="btn p">Empezar</span>
+     <div class="barra"><b>Inicio</b><span>Rutina</span><span>Acceso</span><span>Progreso</span><span>Perfil</span></div>
+   </div><figcaption>Inicio<small>Lo que toca hoy</small></figcaption></figure>
+
+   <figure class="tel" style="margin:0"><div class="marco">
+     <div class="cab"><span>9:41</span><span>ITION</span></div>
+     <div class="m">Semana 2 · Día 2</div><div class="t">Tren superior</div>
+     <div class="lin"><span>Press de banca</span><span class="m">4 × 10</span></div>
+     <div class="lin"><span>Remo con barra</span><span class="m">4 × 10</span></div>
+     <div class="lin"><span>Press militar</span><span class="m">3 × 12</span></div>
+     <div class="lin"><span>Dominadas</span><span class="m">3 × 8</span></div>
+     <div class="lin"><span>Fondos</span><span class="m">3 × 10</span></div>
+     <div class="lin"><span>Plancha</span><span class="m">3 × 45 s</span></div>
+     <div class="barra"><span>Inicio</span><b>Rutina</b><span>Acceso</span><span>Progreso</span><span>Perfil</span></div>
+   </div><figcaption>Rutina<small>Detalle del día</small></figcaption></figure>
+
+   <figure class="tel" style="margin:0"><div class="marco">
+     <div class="cab"><span>9:41</span><span>12:40</span></div>
+     <div class="m">Ejercicio 1 de 6</div><div class="t">Press de banca</div>
+     <div class="lin"><span>Serie 1</span><span>10 · 40 kg</span></div>
+     <div class="lin"><span><b>Serie 2</b></span><span><span class="cir">−</span> 10 · 42,5 kg <span class="cir">+</span></span></div>
+     <div class="lin m"><span>Serie 3</span><span>10 · 42,5 kg</span></div>
+     <div class="lin m"><span>Serie 4</span><span>10 · 42,5 kg</span></div>
+     <span class="m" style="margin-top:6px;text-decoration:underline">Ver técnica</span>
+     <div class="barra" style="align-items:center"><span class="cir" style="width:22px;height:22px">‖</span><span class="btn p" style="margin:0">Siguiente</span></div>
+   </div><figcaption>Entrenamiento<small>Serie por serie</small></figcaption></figure>
+
+   <figure class="tel" style="margin:0"><div class="marco">
+     <div class="cab"><span>9:41</span><span>ITION</span></div>
+     <div class="t">Tu acceso</div>
+     <svg class="qr" id="qr" viewBox="0 0 25 25" role="img" aria-label="Código QR de ejemplo"></svg>
+     <div class="cuenta"><i></i></div>
+     <div class="m" style="text-align:center">Se renueva en 18 s</div>
+     <div class="lin"><span>Cuota</span><span>Al día hasta el 12/12</span></div>
+     <div class="lin"><span>Socio</span><span class="m">N.º 0173</span></div>
+     <div class="barra"><span>Inicio</span><span>Rutina</span><b>Acceso</b><span>Progreso</span><span>Perfil</span></div>
+   </div><figcaption>Acceso con QR<small>Cambia cada 30 s</small></figcaption></figure>
+
+   <figure class="tel" style="margin:0"><div class="marco">
+     <div class="cab"><span>9:41</span><span>ITION</span></div>
+     <div class="t">Progreso</div>
+     <div class="tabs"><span class="on">Fuerza</span><span class="m">Constancia</span><span class="m">Cuerpo</span></div>
+     <div class="m">Press de banca · máximo</div>
+     <div style="font-size:18px;font-weight:700">42,5 kg <span class="m" style="font-size:9px;font-weight:400">+5 en 4 semanas</span></div>
+     <svg viewBox="0 0 150 70" style="width:100%;height:80px;margin-top:6px" aria-hidden="true"><path d="M0 60 L25 55 L50 52 L75 44 L100 38 L125 30 L150 22" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="0" y1="69" x2="150" y2="69" stroke="currentColor" stroke-opacity=".15"/></svg>
+     <div class="lin"><span>Sesiones</span><span class="m">11</span></div>
+     <div class="barra"><span>Inicio</span><span>Rutina</span><span>Acceso</span><b>Progreso</b><span>Perfil</span></div>
+   </div><figcaption>Progreso<small>Cargas y constancia</small></figcaption></figure>
+
+   <figure class="tel" style="margin:0"><div class="marco">
+     <div class="cab"><span>9:41</span><span>ITION</span></div>
+     <div class="t">Martina Suárez</div><div class="m" style="margin-bottom:8px">Socia desde marzo 2025</div>
+     <div class="lin"><span>Plan</span><span class="m">Libre mensual</span></div>
+     <div class="lin"><span>Entrenador</span><span class="m">Diego</span></div>
+     <div class="lin"><span>Datos personales</span><span class="m">›</span></div>
+     <div class="lin"><span>Tema</span><span class="m">Sistema</span></div>
+     <div class="lin"><span>Cerrar sesión</span><span></span></div>
+     <div class="barra"><span>Inicio</span><span>Rutina</span><span>Acceso</span><span>Progreso</span><b>Perfil</b></div>
+   </div><figcaption>Perfil<small>Plan y datos</small></figcaption></figure>
+  </div>
+  <p class="nota">Dibujos de las pantallas con datos de ejemplo. La app real corre en modo demostración, sin conexión a la base de ITION.</p>
+ </div>
+</section>
+
+<section class="band" id="decisiones"><div class="wrap">
+ <h2>Las decisiones tomadas</h2>
+ <dl class="filas" style="margin:0">
+  <div class="d"><dt>Origen</dt><dd>Copia de las pantallas de la app del alumno de Personal Trainers. <span>Personal Trainers sigue por su lado; juntar las dos copias queda para más adelante.</span></dd></div>
+  <div class="d"><dt>Diseño</dt><dd>La dirección que ya aprobaste en Personal Trainers: fondo blanco, foto protagonista, letra sin serifa, detalles negros. <span>Terminada para que se vea profesional y no hecha con IA.</span></dd></div>
+  <div class="d"><dt>Publicación en tiendas</dt><dd>La hace ITION con su propia cuenta. <span>Apple exige que una app hecha sobre una plantilla la publique el dueño del contenido, o sea, el gimnasio.</span></dd></div>
+  <div class="d"><dt>Primera versión</dt><dd>Inicio, Rutina, Entrenamiento, Acceso con QR, Progreso y Perfil. <span>El panel del entrenador y las sesiones HYROX no se muestran en esta app.</span></dd></div>
+  <div class="d"><dt>Datos</dt><dd>Solo de demostración, marcados como tales. <span>Conectarla a la base de ITION es el paso siguiente, después de la reunión.</span></dd></div>
+  <div class="d"><dt>Panel web</dt><dd>Mantiene su diseño tal cual. <span>Solo se acomodó a la pantalla del celular.</span></dd></div>
+ </dl>
+</div></section>
+
+<section class="band" id="reglas"><div class="wrap">
+ <h2>Las reglas de diseño</h2>
+ <div class="reglas">
+  <div class="r"><svg viewBox="0 0 72 44" aria-hidden="true"><rect x="2" y="2" width="68" height="40" fill="none" stroke="currentColor" stroke-opacity=".2"/><line x1="8" y1="15" x2="64" y2="15" stroke="currentColor"/><line x1="8" y1="29" x2="64" y2="29" stroke="currentColor" stroke-opacity=".3"/></svg><div><b>Fondo blanco y líneas finas</b><span>Nada de fondos ni recuadros grises.</span></div></div>
+  <div class="r"><svg viewBox="0 0 72 44" aria-hidden="true"><text x="6" y="22" font-size="11" font-weight="600" fill="currentColor">Fuerza</text><line x1="6" y1="28" x2="40" y2="28" stroke="currentColor" stroke-width="1.5"/><text x="46" y="22" font-size="11" fill="currentColor" fill-opacity=".5">Peso</text></svg><div><b>Pestañas con una raya</b><span>Sin pills ni bloques de color relleno.</span></div></div>
+  <div class="r"><svg viewBox="0 0 72 44" aria-hidden="true"><rect x="6" y="10" width="60" height="24" rx="12" fill="#087f91"/><text x="36" y="26" font-size="10" font-weight="600" fill="#fff" text-anchor="middle">Empezar</text></svg><div><b>El color, solo en la acción principal</b><span>Turquesa ITION #087F91. Rojo solo para lo vencido.</span></div></div>
+  <div class="r"><svg viewBox="0 0 72 44" aria-hidden="true"><rect x="4" y="10" width="30" height="24" rx="12" fill="none" stroke="currentColor"/><rect x="38" y="10" width="30" height="24" rx="12" fill="none" stroke="currentColor"/></svg><div><b>Botones discretos de 44 px</b><span>De la misma altura si van juntos, nunca dos apilados.</span></div></div>
+  <div class="r"><svg viewBox="0 0 72 44" aria-hidden="true"><circle cx="18" cy="22" r="9" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M42 14 l8 8 -8 8 M54 14 l8 8 -8 8" fill="none" stroke="currentColor" stroke-width="1.75"/></svg><div><b>Una sola familia de íconos</b><span>Lucide, todos con el mismo grosor, sin cuadraditos de color.</span></div></div>
+  <div class="r"><svg viewBox="0 0 72 44" aria-hidden="true"><rect x="14" y="4" width="44" height="36" rx="6" fill="none" stroke="currentColor" stroke-dasharray="3 3"/><rect x="26" y="14" width="20" height="16" rx="3" fill="none" stroke="currentColor"/></svg><div><b>Zonas táctiles de 44 px</b><span>Espaciado en múltiplos de 8 y respeto del área segura del celular.</span></div></div>
+ </div>
+</div></section>
+
+<section class="band" id="marca"><div class="wrap dos">
+ <div>
+  <h2>La marca sale de un solo lugar</h2>
+  <p>Nombre, logo y color viven en dos archivos de la app. Para otro gimnasio se cambian ahí y toda la app toma la marca nueva; ninguna pantalla tiene colores propios.</p>
+  <p class="sub" style="font-size:15px">Las fotos y los videos de los ejercicios son una biblioteca de AutomatIA que comparten todos los gimnasios.</p>
+ </div>
+ <div class="fig" aria-label="Un archivo de marca alimenta la app de cada gimnasio"><svg id="dg" role="img" aria-label="Diagrama de la marca"></svg></div>
+</div></section>
+
+<section class="band" id="panel"><div class="wrap">
+ <h2>El panel en el celular</h2>
+ <p class="sub">Mismo diseño de siempre. Por debajo del tamaño tablet se acomodan cuatro pantallas; en la compu no cambia nada.</p>
+ <dl class="filas" style="margin:16px 0 0">
+  <div class="d"><dt>Hoy</dt><dd>Encabezado más bajo y cifras más compactas. <span>El orden pasa a ser: atención, vencimientos (4), tareas, asistencia y actividad (5).</span></dd></div>
+  <div class="d"><dt>Socios</dt><dd>Indicadores más compactos y la lista en filas.</dd></div>
+  <div class="d"><dt>Cobros</dt><dd>Tarjetas con menos margen interno.</dd></div>
+  <div class="d"><dt>Recepción</dt><dd>La lista de quién está adentro sin scroll propio. <span>Los últimos movimientos muestran 6.</span></dd></div>
+ </dl>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+ <h2>El plan de esta noche</h2>
+ <ol class="plan">
+  <li><span class="n">Tarea 1</span><div><h3>Base de la app</h3><p>Copia de Personal Trainers con el nombre ITION.</p></div><span class="est"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Hecha</span></li>
+  <li><span class="n">Tarea 2</span><div><h3>Marca ITION y fondos blancos</h3><p>Turquesa en la acción principal; todo lo gris pasó a blanco con línea fina.</p></div><span class="est"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Hecha</span></li>
+  <li><span class="n">Tarea 3</span><div><h3>Acceso con QR</h3><p>Se renueva cada 30 s con el formato que valida el panel, marcado como demostración.</p></div><span class="est"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Hecha</span></li>
+  <li><span class="n">Tarea 4</span><div><h3>Terminación profesional</h3><p>Pantalla por pantalla: filas con línea, botones de 44 px, pestañas con raya.</p></div><span class="est"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Hecha</span></li>
+  <li><span class="n">Tarea 5</span><div><h3>Panel en el celular</h3><p>Hoy, Socios, Cobros y Recepción. Subido; Cloudflare lo publica solo.</p></div><span class="est"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Hecha</span></li>
+  <li><span class="n">Tarea 6</span><div><h3>Publicar la app</h3><p>Falta conectar el repo ition-app en Cloudflare para tener una dirección y abrirla desde el celular.</p></div><span class="est vos"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M8 5v3.5M8 10.5v.5" stroke="currentColor" stroke-width="1.75"/></svg>Te falta a vos</span></li>
+  <li><span class="n">Tarea 7</span><div><h3>Guion de la reunión</h3><p>Qué mostrar y en qué orden, y cinco preguntas para ITION.</p></div><span class="est"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Hecha</span></li>
+  <li><span class="n">Tarea 8</span><div><h3>Revisión final</h3><p>Pruebas en los dos repos y capturas a 375, 390, 768 y 1440 px, sin scroll de costado.</p></div><span class="est"><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>Hecha</span></li>
+ </ol>
+ <div class="cifras">
+  <div><b>7 de 8</b><span>tareas hechas</span></div>
+  <div><b>203</b><span>pruebas de la app que pasan</span></div>
+  <div><b>66</b><span>recorridos en el navegador que pasan</span></div>
+ </div>
+</div></section>
+
+<section class="band" id="despues"><div class="wrap">
+ <h2>Queda para después de la reunión</h2>
+ <ul class="fuera">
+  <li>Conectar la app a la base de ITION.</li>
+  <li>Definir la base real y pasar los datos.</li>
+  <li>Cuentas de Apple y Google de ITION para publicar.</li>
+  <li>Avisos al celular.</li>
+  <li>El panel del entrenador dentro de la app.</li>
+  <li>Unificar con Personal Trainers.</li>
+ </ul>
+</div></section>
+
+<footer>Diseño aprobado el 1 de diciembre de 2026 para la reunión con ITION del 2 de diciembre.</footer>
+
+<script>
+{
+ const qr=document.getElementById('qr');
+ let s=7,cel='';
+ const r=()=>{s=(s*9301+49297)%233280;return s/233280};
+ const ojo=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="currentColor"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="var(--bg)"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="currentColor"/>`;
+ for(let y=0;y<25;y++)for(let x=0;x<25;x++){
+  const enOjo=(x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);
+  if(!enOjo&&r()>.52)cel+=`<rect x="${x}" y="${y}" width="1" height="1" fill="currentColor"/>`;
+ }
+ qr.innerHTML=cel+ojo(0,0)+ojo(18,0)+ojo(0,18);
+
+ const dg=document.getElementById('dg');
+ const draw=()=>{
+  const W=dg.clientWidth,H=dg.clientHeight,ch=W<460;
+  const bx=ch?8:12,bw=ch?W*.40:W*.36,bh=88,by=H/2-bh/2;
+  const ax=W-(ch?W*.46:W*.44),aw=W-ax-8,gh=56,g=[H/2-gh*1.5-12,H/2-gh/2,H/2+gh/2+12];
+  const apps=[['ITION','#087f91'],[ch?'Gimnasio 2':'Otro gimnasio','#b4532a'],[ch?'Gimnasio 3':'Otro gimnasio','#3d5a99']];
+  let o=`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10" fill="none" stroke="currentColor"/>
+   <text x="${bx+14}" y="${by+30}" font-size="15" font-weight="600" fill="currentColor">${ch?'Marca':'Archivo de marca'}</text>
+   <text x="${bx+14}" y="${by+54}" font-size="13" fill="currentColor" fill-opacity=".6">nombre · logo</text>
+   <text x="${bx+14}" y="${by+72}" font-size="13" fill="currentColor" fill-opacity=".6">color</text>`;
+  apps.forEach(([n,c],i)=>{
+   const y=g[i];
+   o+=`<path d="M${bx+bw} ${H/2} C ${(bx+bw+ax)/2} ${H/2}, ${(bx+bw+ax)/2} ${y+gh/2}, ${ax} ${y+gh/2}" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+   <rect x="${ax}" y="${y}" width="${aw}" height="${gh}" rx="10" fill="none" stroke="currentColor" stroke-opacity="${i?'.35':'1'}"/>
+   <rect x="${ax+14}" y="${y+gh/2-8}" width="16" height="16" rx="8" fill="${c}"/>
+   <text x="${ax+40}" y="${y+gh/2+5}" font-size="14" font-weight="${i?400:600}" fill="currentColor" fill-opacity="${i?'.6':'1'}">${n}</text>`;
+  });
+  dg.innerHTML=o;
+ };
+ const ro=new ResizeObserver(draw);ro.observe(dg);
+}
+</script>
+</body>
+</html>

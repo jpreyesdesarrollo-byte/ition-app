@@ -1,3 +1,5 @@
+import { CLIENTE_DEMO } from '@/demo/datos'
+import { crearRepositoriosDemo } from '@/demo/repositorios'
 import catalogo from '@/demo/catalogo.json'
 import { esSuelto, idDeSuelto, medidaDeReps, plantillaDeCatalogo, type ItemCatalogo } from '@/features/catalogo/convertir'
 
@@ -50,5 +52,18 @@ describe('los entrenamientos sueltos', () => {
     expect(idDeSuelto('suelto-cardio-30')).toBe('suelto:suelto-cardio-30')
     expect(esSuelto('suelto:suelto-cardio-30')).toBe(true)
     expect(esSuelto('demo-asignacion-fuerza')).toBe(false)
+  })
+})
+
+describe('el plan que elige el socio (demo)', () => {
+  it('queda con su versión aunque el catálogo cambie o lo saquen', async () => {
+    window.localStorage.clear()
+    const a = crearRepositoriosDemo({ sinRutina: true })
+    await a.catalogo.elegirPlan(CLIENTE_DEMO.id, 'plan-3-empuje-tiron-piernas')
+    const b = crearRepositoriosDemo({ sinRutina: true, catalogo: { planes: [], sueltos: [] } })
+    const [propio] = await b.asignaciones.delCliente(CLIENTE_DEMO.id)
+    expect(propio?.plantilla.nombre).toBe('Empuje, tirón y piernas')
+    expect(propio?.plantilla.dias).toHaveLength(3)
+    window.localStorage.clear()
   })
 })

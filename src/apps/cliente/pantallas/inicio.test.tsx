@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { PERFIL_DEMO } from '@/demo/datos'
 import { crearRepositoriosDemo } from '@/demo/repositorios'
 import type { Repositorios } from '@/features/repositorios'
+import type { SesionActiva } from '@/domain/sesion-activa'
 import { montarCliente } from '@/test/montar'
 
 const montar = (repos: Repositorios) => montarCliente(repos)
@@ -214,6 +215,27 @@ describe('Inicio del cliente', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('con plan propio no muestra un día equivocado mientras carga el historial', async () => {
+    window.localStorage.clear()
+    const base = crearRepositoriosDemo({ sinRutina: true })
+    await base.catalogo.elegirPlan('6f1c0b7e-0d3a-4a51-9d6e-2b9a7f4c1a01', 'plan-3-empuje-tiron-piernas')
+    const ayer = new Date(Date.now() - 86_400_000)
+    const hecha = {
+      id: 'ses-1', clienteId: '6f1c0b7e-0d3a-4a51-9d6e-2b9a7f4c1a01', asignacionId: 'propio-plan-3-empuje-tiron-piernas',
+      diaId: 'plan-3-empuje-tiron-piernas-d1', estado: 'completada', fecha: ayer.toISOString().slice(0, 10),
+      finalizadaEn: ayer.toISOString(), iniciadaEn: ayer.toISOString(), actualizadaEn: ayer.toISOString(), version: 1, ejercicios: [],
+    } as unknown as SesionActiva
+    montar({
+      ...base,
+      sesiones: { ...base.sesiones, historial: () => new Promise((ok) => setTimeout(() => ok([hecha]), 300)) },
+    })
+    await screen.findByRole('region', { name: /tu semana/i })
+    // El día 1 ya se hizo: nunca se muestra como el que toca.
+    expect(screen.queryByRole('heading', { name: /^Empuje$/ })).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Tirón$/ })).toBeInTheDocument()
+    window.localStorage.clear()
   })
 
   it('si falla la carga, ofrece reintentar', async () => {

@@ -26,14 +26,16 @@ export function crearRepositoriosDemo(
     sinHibrido?: boolean
     /** Un socio sin profe ni rutina: elige un plan del catálogo. */
     sinRutina?: boolean
+    /** Otro catálogo (pruebas): por defecto, el copiado del panel. */
+    catalogo?: Catalogo
   } = {},
 ): Repositorios {
   const hoy = opciones.hoy ?? (() => new Date())
   const asignaciones = opciones.sinAsignaciones || opciones.sinRutina ? [] : ASIGNACIONES_DEMO
-  const catalogo = catalogoJson as Catalogo
+  const catalogo = opciones.catalogo ?? (catalogoJson as Catalogo)
   const propia = (clienteId: string) => {
     const p = leerPlanPropio(clienteId)
-    const item = p && catalogo.planes.find((x) => x.id === p.planId)
+    const item = p && (p.plan ?? catalogo.planes.find((x) => x.id === p.planId))
     return p && item ? [asignacionPropia(item, clienteId, p.desde)] : []
   }
   // Sin historial: un alumno que recién empieza (la rutina arranca hoy).
@@ -71,8 +73,11 @@ export function crearRepositoriosDemo(
       },
       async elegirPlan(clienteId, planId) {
         if (asignacionesDelAlumno.some((a) => a.clienteId === clienteId)) throw new Error('Tu profe ya te armó una rutina.')
-        if (!catalogo.planes.some((p) => p.id === planId)) throw new Error('Ese plan no está disponible.')
-        guardarPlanPropio(clienteId, planId, aFechaISO(hoy()))
+        const plan = catalogo.planes.find((p) => p.id === planId)
+        if (!plan) throw new Error('Ese plan no está disponible.')
+        // El mismo plan que ya tiene: no se reinicia.
+        if (leerPlanPropio(clienteId)?.planId === planId) return
+        guardarPlanPropio(clienteId, plan, aFechaISO(hoy()))
       },
     },
     sesiones: {

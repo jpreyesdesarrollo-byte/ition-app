@@ -4,11 +4,12 @@ import type { FechaISO } from '@/lib/fechas'
 
 /**
  * Demo: el plan que eligió el socio queda en el dispositivo (en la app real,
- * en la base con elegir_mi_plan). Se guarda el plan y desde cuándo.
+ * en la base con elegir_mi_plan). Se guarda el plan entero, como la versión que
+ * conserva la base: si el catálogo cambia o lo sacan, el socio sigue con el suyo.
  */
 const clave = (clienteId: Id) => `ition.plan-propio.${clienteId}`
 
-export function leerPlanPropio(clienteId: Id): { planId: Id; desde: FechaISO } | null {
+export function leerPlanPropio(clienteId: Id): { planId: Id; desde: FechaISO; plan?: ItemCatalogo } | null {
   try {
     return JSON.parse(window.localStorage.getItem(clave(clienteId)) ?? 'null')
   } catch {
@@ -16,9 +17,9 @@ export function leerPlanPropio(clienteId: Id): { planId: Id; desde: FechaISO } |
   }
 }
 
-export function guardarPlanPropio(clienteId: Id, planId: Id, desde: FechaISO) {
+export function guardarPlanPropio(clienteId: Id, plan: ItemCatalogo, desde: FechaISO) {
   try {
-    window.localStorage.setItem(clave(clienteId), JSON.stringify({ planId, desde }))
+    window.localStorage.setItem(clave(clienteId), JSON.stringify({ planId: plan.id, desde, plan }))
   } catch {
     throw new Error('No pudimos guardar tu plan en este dispositivo.')
   }

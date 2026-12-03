@@ -89,7 +89,7 @@ export default function InicioCliente() {
       </header>
 
       <Contenido
-        cargando={cliente.isPending || asignaciones.isPending || completadas.isPending || enCurso.isPending}
+        cargando={cliente.isPending || asignaciones.isPending || completadas.isPending || enCurso.isPending || planHoy.cargando}
         error={cliente.isError || asignaciones.isError || completadas.isError || enCurso.isError}
         sinFicha={cliente.isSuccess && !cliente.data}
         reintentar={() => {
