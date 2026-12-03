@@ -1,15 +1,31 @@
+import { ChevronRight } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
 import { Boton } from '@/core/ui/boton'
 import { EstadoVacio } from '@/core/ui/estados'
 import { MARCA } from '@/core/theme/marca'
 import { SelectorTema } from '@/core/theme/selector-tema'
+import { cambiarEscenario, escenarioDemo } from '@/demo/escenario'
 import { SOCIO_DEMO } from '@/demo/socio'
+import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
+import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { SelectorPreferenciaFotos } from '@/features/imagenes/selector-preferencia'
 import { iniciales } from '@/lib/saludo'
+import { rutaElegirPlan } from '../rutas'
 
 export default function PerfilCliente() {
   const { sesion, salir } = useSesion()
+  const navegar = useNavigate()
+  const cliente = useClienteDelPerfil(sesion?.usuarioId ?? '')
+  const asignaciones = useAsignacionesDelCliente(cliente.data?.id)
   if (!sesion) return null
+  const propio = asignaciones.data?.find((a) => a.origen === 'socio')
+  const escenario = sesion.demo ? escenarioDemo() : null
+  const probar = (e: 'normal' | 'sin-rutina') =>
+    cambiarEscenario(e, () => {
+      navegar('/cliente', { replace: true })
+      window.setTimeout(() => window.location.reload(), 0)
+    })
 
   return (
     <div className="space-y-8">
@@ -31,7 +47,7 @@ export default function PerfilCliente() {
           <ul aria-label="Tu plan" className="border-t border-linea text-[15px]">
             {[
               ['Plan', SOCIO_DEMO.plan],
-              ['Entrenador', SOCIO_DEMO.entrenador],
+              ['Entrenador', escenario === 'sin-rutina' ? 'Sin asignar' : SOCIO_DEMO.entrenador],
             ].map(([etiqueta, valor]) => (
               <li key={etiqueta} className="flex items-center justify-between gap-4 border-b border-linea py-3.5">
                 <span className="text-tinta-suave">{etiqueta}</span>
@@ -42,9 +58,31 @@ export default function PerfilCliente() {
           <p className="mt-2 text-[13px] text-tinta-tenue">Datos de demostración.</p>
         </section>
       )}
+      {propio && (
+        <section aria-labelledby="titulo-mi-plan">
+          <h2 id="titulo-mi-plan" className="text-[13px] text-tinta-suave">
+            Tu plan
+          </h2>
+          <Link to={rutaElegirPlan()} className="mt-1 flex min-h-[52px] items-center justify-between gap-3 border-y border-linea text-[15px] active:opacity-70">
+            <span className="min-w-0 truncate font-medium">{propio.plantilla.nombre}</span>
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-tinta-suave">
+              Cambiar de plan
+              <ChevronRight className="size-4" aria-hidden />
+            </span>
+          </Link>
+        </section>
+      )}
       <SelectorPreferenciaFotos />
       <SelectorTema />
       <EstadoVacio titulo="Tus datos" texto="La edición del perfil y las mediciones llegan en una próxima etapa." />
+      {sesion.demo && (
+        <p className="text-[14px] text-tinta-suave">
+          Demostración:{' '}
+          <button type="button" className="h-11 text-tinta underline underline-offset-4" onClick={() => probar(escenario === 'sin-rutina' ? 'normal' : 'sin-rutina')}>
+            {escenario === 'sin-rutina' ? 'ver al socio con profe' : 'ver un socio sin rutina'}
+          </button>
+        </p>
+      )}
       {!sesion.demo && (
         <Boton variante="secundario" ancho onClick={() => void salir()}>
           Cerrar sesión

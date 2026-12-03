@@ -10,7 +10,7 @@ import { LimiteErrores } from '@/core/ui/limite-errores'
 import { useEnLinea } from '@/core/ui/usar-en-linea'
 import type { AsignacionRutina, DiaEntrenamiento, EjercicioAsignado } from '@/domain/modelos'
 import { progreso, sesionDisponible, type AccionSesion, type EjercicioSesion, type SesionActiva } from '@/domain/sesion-activa'
-import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
+import { useAsignacionesParaEntrenar } from '@/features/catalogo/usar-catalogo'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { FichaEjercicio } from '@/features/ejercicios/ficha-ejercicio'
 import { DemostracionEjercicio } from '@/features/sesiones/entrenamiento/demostracion'
@@ -60,7 +60,7 @@ function Datos() {
   const fecha: FechaISO = fechaParam && esFechaISO(fechaParam) ? fechaParam : hoy
   const { sesion } = useSesion()
   const cliente = useClienteDelPerfil(sesion?.usuarioId ?? '')
-  const asignaciones = useAsignacionesDelCliente(cliente.data?.id)
+  const asignaciones = useAsignacionesParaEntrenar(cliente.data?.id, asignacionId)
 
   if (cliente.isError || asignaciones.isError) {
     return (

@@ -10,6 +10,7 @@ import { LimiteErrores } from '@/core/ui/limite-errores'
 import { PERFIL_DEMO } from '@/demo/datos'
 import { PERFIL_ENTRENADOR_DEMO } from '@/demo/hibrido'
 import { crearRepositoriosDemo } from '@/demo/repositorios'
+import { escenarioDemo } from '@/demo/escenario'
 import { MOVIMIENTOS_HIBRIDOS } from '@/domain/hibrido/movimientos'
 import { crearRepositorioHibrido } from '@/features/hibrido/repositorio'
 import { RepositoriosProvider, type Repositorios } from '@/features/repositorios'
@@ -25,6 +26,8 @@ const DetalleRutina = React.lazy(() => import('./cliente/pantallas/detalle-rutin
 const EntrenamientoActivo = React.lazy(() => import('./cliente/pantallas/entrenamiento-activo'))
 const ResumenEntrenamiento = React.lazy(() => import('./cliente/pantallas/resumen-entrenamiento'))
 const Programa = React.lazy(() => import('./cliente/pantallas/programa'))
+const ElegirPlan = React.lazy(() => import('./cliente/pantallas/elegir-plan'))
+const Sueltos = React.lazy(() => import('./cliente/pantallas/sueltos'))
 const Entrenamientos = React.lazy(() => import('./cliente/pantallas/entrenamientos'))
 const Historial = React.lazy(() => import('./cliente/pantallas/historial'))
 const Progreso = React.lazy(() => import('./cliente/pantallas/progreso'))
@@ -71,6 +74,8 @@ function crearRouter(config: ConfigApp) {
         { path: '/cliente/entrenar/:asignacionId/:diaId', element: conCarga(<EntrenamientoActivo />) },
         { path: '/cliente/resumen/:sesionId', element: conCarga(<ResumenEntrenamiento />) },
         { path: '/cliente/programa/:asignacionId', element: conCarga(<Programa />) },
+        { path: '/cliente/elegir-plan', element: conCarga(<ElegirPlan />) },
+        { path: '/cliente/sueltos', element: conCarga(<Sueltos />) },
       ],
     },
     // Galería de estados de interfaz: solo existe en modo demostración.
@@ -79,20 +84,11 @@ function crearRouter(config: ConfigApp) {
   ])
 }
 
-/**
- * Solo en modo demostración: `?escenario=nuevo` al abrir la app muestra un
- * alumno recién empezado, sin historial (para revisar los estados vacíos).
- */
-function escenarioDemo(): string | null {
-  try {
-    return new URLSearchParams(window.location.search).get('escenario')
-  } catch {
-    return null
-  }
-}
-
 function crearRepositorios(config: ConfigApp): Repositorios {
-  if (config.modo === 'demo') return crearRepositoriosDemo({ sinHistorial: escenarioDemo() === 'nuevo' })
+  if (config.modo === 'demo') {
+    const escenario = escenarioDemo()
+    return crearRepositoriosDemo({ sinHistorial: escenario === 'nuevo', sinRutina: escenario === 'sin-rutina' })
+  }
   // Los repositorios sobre Supabase llegan cuando exista el proyecto.
   const pendiente = () => Promise.reject(new Error('La conexión con Supabase todavía no está implementada.'))
   return {
@@ -106,6 +102,7 @@ function crearRepositorios(config: ConfigApp): Repositorios {
     clientes: { clienteDelPerfil: pendiente },
     asignaciones: { delCliente: pendiente },
     sesiones: { fechasCompletadas: pendiente, fechasEnCurso: pendiente, historial: pendiente },
+    catalogo: { catalogo: pendiente, elegirPlan: pendiente },
   }
 }
 

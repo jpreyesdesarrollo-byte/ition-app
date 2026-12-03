@@ -98,6 +98,11 @@ export interface AsignacionRutina {
   estado: 'activa' | 'pausada' | 'finalizada'
   /** Qué día de la plantilla toca cada día de la semana. */
   calendario: { diaSemana: DiaSemana; diaId: Id }[]
+  /**
+   * Quién la eligió: el profe (por defecto), el socio desde el catálogo de planes,
+   * o un entrenamiento suelto (no es una asignación: se arma para entrenarlo y registrarlo).
+   */
+  origen?: 'profe' | 'socio' | 'suelto'
 }
 
 export type EstadoSesion = 'en_curso' | 'completada' | 'abandonada'

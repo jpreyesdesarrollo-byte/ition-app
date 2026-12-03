@@ -13,7 +13,12 @@ const PANTALLAS = [
   '/cliente/acceso',
   '/cliente/progreso',
   '/cliente/perfil',
+  '/cliente/sueltos',
+  '/cliente/rutina/suelto:suelto-cardio-30/suelto-cardio-30-d1',
 ]
+
+/** El socio sin profe: elige un plan (demo con `ition.demo.escenario = sin-rutina`). */
+const PANTALLAS_SIN_RUTINA = ['/cliente', '/cliente/elegir-plan', '/cliente/elegir-plan?dias=3', '/cliente/elegir-plan?dias=3&plan=plan-3-empuje-tiron-piernas']
 
 /** Devuelve el texto de cada control cuyo contenido ocupa más de una línea. */
 async function controlesEnDosLineas(page: Page): Promise<string[]> {
@@ -51,6 +56,20 @@ for (const ancho of [320, 360, 390]) {
       await page.goto(ruta.includes('/entrenar/') ? `${ruta}?fecha=${hoy}` : ruta)
       await page.waitForLoadState('networkidle')
       for (const t of await controlesEnDosLineas(page)) encontrados.push(`${ruta}: ${t}`)
+    }
+    expect(encontrados).toEqual([])
+  })
+
+  test(`a ${ancho} px tampoco se parte el texto en la elección de planes`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'celular', 'Se revisa en el celular')
+    await page.addInitScript(() => window.localStorage.setItem('ition.demo.escenario', 'sin-rutina'))
+    await page.setViewportSize({ width: ancho, height: 844 })
+    const encontrados: string[] = []
+    for (const ruta of PANTALLAS_SIN_RUTINA) {
+      await page.goto(ruta)
+      await page.waitForLoadState('networkidle')
+      for (const t of await controlesEnDosLineas(page)) encontrados.push(`${ruta}: ${t}`)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${ruta} sin scroll de costado`).toBe(true)
     }
     expect(encontrados).toEqual([])
   })

@@ -168,9 +168,17 @@ describe('Inicio del cliente', () => {
     window.localStorage.clear()
   })
 
-  it('sin rutinas asignadas, lo dice', async () => {
+  it('sin rutina del profe, ofrece elegir un plan y hacer otra cosa', async () => {
     montar(crearRepositoriosDemo({ sinAsignaciones: true }))
-    expect(await screen.findByText('Todavía no tenés un programa')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Todavía no tenés una rutina' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Elegí tu plan' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '¿Hoy querés hacer otra cosa?' })).toBeInTheDocument()
+  })
+
+  it('con rutina del profe no ofrece elegir un plan, pero sí hacer otra cosa', async () => {
+    montar(crearRepositoriosDemo())
+    expect(await screen.findByRole('link', { name: '¿Hoy querés hacer otra cosa?' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Elegí tu plan' })).not.toBeInTheDocument()
   })
 
   it('si falla la carga, ofrece reintentar', async () => {

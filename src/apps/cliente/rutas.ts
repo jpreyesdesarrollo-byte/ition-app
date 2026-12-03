@@ -1,4 +1,5 @@
 import type { Id } from '@/domain/modelos'
+import { idDeSuelto } from '@/features/catalogo/convertir'
 import type { FechaISO } from '@/lib/fechas'
 
 /**
@@ -63,4 +64,23 @@ export function rutaResultadoHibrido(ejecucionId: Id): string {
 /** Acceso al club con el QR. */
 export function rutaAcceso(): string {
   return '/cliente/acceso'
+}
+
+/** Elegir un plan precargado: días por semana → planes → detalle. */
+export function rutaElegirPlan(dias?: number, planId?: Id): string {
+  const q = new URLSearchParams()
+  if (dias) q.set('dias', String(dias))
+  if (planId) q.set('plan', planId)
+  const texto = q.toString()
+  return texto ? `/cliente/elegir-plan?${texto}` : '/cliente/elegir-plan'
+}
+
+/** «¿Hoy querés hacer otra cosa?»: los entrenamientos sueltos. */
+export function rutaSueltos(): string {
+  return '/cliente/sueltos'
+}
+
+/** Un entrenamiento suelto en el mismo detalle de siempre, listo para entrenarlo hoy. */
+export function rutaSuelto(sueltoId: Id, fecha: FechaISO): string {
+  return rutaDetalleRutina(idDeSuelto(sueltoId), `${sueltoId}-d1`, fecha)
 }

@@ -1,0 +1,1869 @@
+{
+ "planes": [
+  {
+   "id": "plan-2-cuerpo-completo",
+   "clave": "plan-2-cuerpo-completo",
+   "nombre": "Cuerpo completo A y B",
+   "objetivo": "Empezar a entrenar y ganar fuerza general con dos días bien aprovechados.",
+   "nivel": "inicial",
+   "minutos": 50,
+   "notas": "Alterná A y B con al menos un día de descanso en el medio. Elegí un peso que te deje terminar cada serie con 2 o 3 repeticiones de sobra; cuando todas las series salen fáciles, subí un poco.",
+   "dias_semana": 2,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Cuerpo completo A",
+     "items": [
+      {
+       "ejercicio": "Prensa de piernas",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": "prensa",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": "Bajá hasta 90 grados sin despegar la cadera del respaldo."
+      },
+      {
+       "ejercicio": "Press de pecho en máquina",
+       "grupo": "pecho",
+       "equipo": "maquina",
+       "media": "press-pecho-maquina",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Jalón al pecho",
+       "grupo": "espalda",
+       "equipo": "polea",
+       "media": "jalon-pecho",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": "Llevá la barra al pecho con los codos hacia abajo, sin tirar el torso atrás."
+      },
+      {
+       "ejercicio": "Peso muerto rumano",
+       "grupo": "gluteos",
+       "equipo": "mancuernas",
+       "media": "peso-muerto-rumano",
+       "series": 3,
+       "reps": "10",
+       "descanso": 90,
+       "nota": "Cadera atrás y espalda recta; bajá hasta sentir la parte de atrás del muslo."
+      },
+      {
+       "ejercicio": "Elevaciones laterales",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "elevaciones-laterales",
+       "series": 2,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-frontal",
+       "series": 3,
+       "reps": "30 s",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 2,
+     "nombre": "Cuerpo completo B",
+     "items": [
+      {
+       "ejercicio": "Sentadilla goblet",
+       "grupo": "piernas",
+       "equipo": "mancuernas",
+       "media": "sentadilla-goblet",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": "Torso erguido y rodillas en la línea de los pies."
+      },
+      {
+       "ejercicio": "Remo sentado en polea",
+       "grupo": "espalda",
+       "equipo": "polea",
+       "media": "remo-sentado",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Flexiones de brazos",
+       "grupo": "pecho",
+       "equipo": "peso_corporal",
+       "media": "flexiones",
+       "series": 3,
+       "reps": "8-12",
+       "descanso": 60,
+       "nota": "Si cuestan, apoyá las rodillas o las manos en un banco."
+      },
+      {
+       "ejercicio": "Puente de glúteos",
+       "grupo": "gluteos",
+       "equipo": "peso_corporal",
+       "media": "puente-gluteos",
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": "Pausa de un segundo arriba apretando glúteos."
+      },
+      {
+       "ejercicio": "Curl femoral acostado",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": null,
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Crunch",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "crunch",
+       "series": 3,
+       "reps": "15",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plan-3-cuerpo-completo",
+   "clave": "plan-3-cuerpo-completo",
+   "nombre": "Cuerpo completo",
+   "objetivo": "Fuerza general y constancia: todo el cuerpo tres veces por semana.",
+   "nivel": "inicial",
+   "minutos": 50,
+   "notas": "Ideal lunes, miércoles y viernes, o tres días con uno libre entre medio. Máquinas y mancuernas para aprender bien el movimiento antes de pasar a la barra.",
+   "dias_semana": 3,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Cuerpo completo 1",
+     "items": [
+      {
+       "ejercicio": "Prensa de piernas",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": "prensa",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Press de pecho en máquina",
+       "grupo": "pecho",
+       "equipo": "maquina",
+       "media": "press-pecho-maquina",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo sentado en polea",
+       "grupo": "espalda",
+       "equipo": "polea",
+       "media": "remo-sentado",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": "Juntá los omóplatos al final de cada repetición."
+      },
+      {
+       "ejercicio": "Puente de glúteos",
+       "grupo": "gluteos",
+       "equipo": "peso_corporal",
+       "media": "puente-gluteos",
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Elevaciones laterales",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "elevaciones-laterales",
+       "series": 2,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-frontal",
+       "series": 3,
+       "reps": "30 s",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 2,
+     "nombre": "Cuerpo completo 2",
+     "items": [
+      {
+       "ejercicio": "Sentadilla goblet",
+       "grupo": "piernas",
+       "equipo": "mancuernas",
+       "media": "sentadilla-goblet",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Jalón al pecho",
+       "grupo": "espalda",
+       "equipo": "polea",
+       "media": "jalon-pecho",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Press militar",
+       "grupo": "hombros",
+       "equipo": "maquina",
+       "media": "press-militar",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": "Espalda apoyada; no trabes los codos arriba."
+      },
+      {
+       "ejercicio": "Estocada atrás",
+       "grupo": "piernas",
+       "equipo": "peso_corporal",
+       "media": "estocada-atras",
+       "series": 2,
+       "reps": "10 por lado",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Curl de bíceps con mancuernas",
+       "grupo": "brazos",
+       "equipo": "mancuernas",
+       "media": "curl-biceps",
+       "series": 2,
+       "reps": "10-12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Crunch",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "crunch",
+       "series": 3,
+       "reps": "15",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 3,
+     "nombre": "Cuerpo completo 3",
+     "items": [
+      {
+       "ejercicio": "Zancadas con mancuernas",
+       "grupo": "piernas",
+       "equipo": "mancuernas",
+       "media": "zancadas",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Flexiones de brazos",
+       "grupo": "pecho",
+       "equipo": "peso_corporal",
+       "media": "flexiones",
+       "series": 3,
+       "reps": "8-12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo con mancuerna",
+       "grupo": "espalda",
+       "equipo": "mancuernas",
+       "media": "remo-mancuerna",
+       "series": 3,
+       "reps": "10-12 por lado",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Peso muerto rumano",
+       "grupo": "gluteos",
+       "equipo": "mancuernas",
+       "media": "peso-muerto-rumano",
+       "series": 3,
+       "reps": "10",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Extensión de tríceps en polea",
+       "grupo": "brazos",
+       "equipo": "polea",
+       "media": null,
+       "series": 2,
+       "reps": "12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha lateral",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-lateral",
+       "series": 2,
+       "reps": "20 s por lado",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plan-3-empuje-tiron-piernas",
+   "clave": "plan-3-empuje-tiron-piernas",
+   "nombre": "Empuje, tirón y piernas",
+   "objetivo": "Ganar músculo con un día para cada grupo: empuje, tirón y piernas.",
+   "nivel": "intermedio",
+   "minutos": 60,
+   "notas": "Para quien ya entrena hace algunos meses. Los básicos van primero y con más descanso; buscá subir peso o una repetición cada semana manteniendo la técnica.",
+   "dias_semana": 3,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Empuje",
+     "items": [
+      {
+       "ejercicio": "Press de banca",
+       "grupo": "pecho",
+       "equipo": "barra",
+       "media": "press-banca",
+       "series": 4,
+       "reps": "6-8",
+       "descanso": 150,
+       "nota": "Escápulas juntas y pies firmes; la barra baja a la parte baja del pecho."
+      },
+      {
+       "ejercicio": "Press inclinado con mancuernas",
+       "grupo": "pecho",
+       "equipo": "mancuernas",
+       "media": null,
+       "series": 3,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Press de hombros con mancuernas",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "press-hombros-mancuernas",
+       "series": 3,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Elevaciones laterales",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "elevaciones-laterales",
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Extensión de tríceps en polea",
+       "grupo": "brazos",
+       "equipo": "polea",
+       "media": null,
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Flexiones de brazos",
+       "grupo": "pecho",
+       "equipo": "peso_corporal",
+       "media": "flexiones",
+       "series": 2,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": "Para terminar: cerca del fallo, sin perder la línea del cuerpo."
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 2,
+     "nombre": "Tirón",
+     "items": [
+      {
+       "ejercicio": "Remo con barra",
+       "grupo": "espalda",
+       "equipo": "barra",
+       "media": null,
+       "series": 4,
+       "reps": "6-8",
+       "descanso": 150,
+       "nota": "Torso a 45 grados y espalda neutra durante toda la serie."
+      },
+      {
+       "ejercicio": "Jalón al pecho",
+       "grupo": "espalda",
+       "equipo": "polea",
+       "media": "jalon-pecho",
+       "series": 4,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo con mancuerna",
+       "grupo": "espalda",
+       "equipo": "mancuernas",
+       "media": "remo-mancuerna",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Face pull",
+       "grupo": "hombros",
+       "equipo": "polea",
+       "media": null,
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Curl de bíceps con mancuernas",
+       "grupo": "brazos",
+       "equipo": "mancuernas",
+       "media": "curl-biceps",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Superman",
+       "grupo": "espalda",
+       "equipo": "peso_corporal",
+       "media": "superman",
+       "series": 3,
+       "reps": "12",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 3,
+     "nombre": "Piernas",
+     "items": [
+      {
+       "ejercicio": "Sentadilla con barra",
+       "grupo": "piernas",
+       "equipo": "barra",
+       "media": "sentadilla-barra",
+       "series": 4,
+       "reps": "6-8",
+       "descanso": 180,
+       "nota": "Bajá con el pecho arriba hasta que la cadera pase la rodilla si la movilidad te deja."
+      },
+      {
+       "ejercicio": "Peso muerto rumano",
+       "grupo": "gluteos",
+       "equipo": "mancuernas",
+       "media": "peso-muerto-rumano",
+       "series": 3,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Prensa de piernas",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": "prensa",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Curl femoral acostado",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": null,
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Extensión de cuádriceps",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": null,
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-frontal",
+       "series": 3,
+       "reps": "45 s",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plan-4-torso-pierna",
+   "clave": "plan-4-torso-pierna",
+   "nombre": "Torso y pierna",
+   "objetivo": "Ganar fuerza y músculo con cada grupo dos veces por semana.",
+   "nivel": "intermedio",
+   "minutos": 60,
+   "notas": "Un buen orden es torso, pierna, descanso, torso, pierna. Los días A son más pesados y con menos repeticiones; los B, más livianos y con más volumen.",
+   "dias_semana": 4,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Torso A",
+     "items": [
+      {
+       "ejercicio": "Press de banca",
+       "grupo": "pecho",
+       "equipo": "barra",
+       "media": "press-banca",
+       "series": 4,
+       "reps": "6-8",
+       "descanso": 150,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo con barra",
+       "grupo": "espalda",
+       "equipo": "barra",
+       "media": null,
+       "series": 4,
+       "reps": "6-8",
+       "descanso": 150,
+       "nota": null
+      },
+      {
+       "ejercicio": "Press de hombros con mancuernas",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "press-hombros-mancuernas",
+       "series": 3,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Jalón al pecho",
+       "grupo": "espalda",
+       "equipo": "polea",
+       "media": "jalon-pecho",
+       "series": 3,
+       "reps": "8-10",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Curl de bíceps con mancuernas",
+       "grupo": "brazos",
+       "equipo": "mancuernas",
+       "media": "curl-biceps",
+       "series": 2,
+       "reps": "10-12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Extensión de tríceps en polea",
+       "grupo": "brazos",
+       "equipo": "polea",
+       "media": null,
+       "series": 2,
+       "reps": "10-12",
+       "descanso": 60,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 2,
+     "nombre": "Pierna A",
+     "items": [
+      {
+       "ejercicio": "Sentadilla con barra",
+       "grupo": "piernas",
+       "equipo": "barra",
+       "media": "sentadilla-barra",
+       "series": 4,
+       "reps": "6-8",
+       "descanso": 180,
+       "nota": null
+      },
+      {
+       "ejercicio": "Peso muerto rumano",
+       "grupo": "gluteos",
+       "equipo": "mancuernas",
+       "media": "peso-muerto-rumano",
+       "series": 3,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Zancadas con mancuernas",
+       "grupo": "piernas",
+       "equipo": "mancuernas",
+       "media": "zancadas",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Curl femoral acostado",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": null,
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Elevación de piernas",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "elevacion-piernas",
+       "series": 3,
+       "reps": "12",
+       "descanso": 45,
+       "nota": "Bajá lento sin arquear la espalda baja."
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 3,
+     "nombre": "Torso B",
+     "items": [
+      {
+       "ejercicio": "Press inclinado con mancuernas",
+       "grupo": "pecho",
+       "equipo": "mancuernas",
+       "media": null,
+       "series": 4,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo sentado en polea",
+       "grupo": "espalda",
+       "equipo": "polea",
+       "media": "remo-sentado",
+       "series": 4,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Press militar",
+       "grupo": "hombros",
+       "equipo": "maquina",
+       "media": "press-militar",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo con mancuerna",
+       "grupo": "espalda",
+       "equipo": "mancuernas",
+       "media": "remo-mancuerna",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Elevaciones laterales",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "elevaciones-laterales",
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Face pull",
+       "grupo": "hombros",
+       "equipo": "polea",
+       "media": null,
+       "series": 3,
+       "reps": "15",
+       "descanso": 60,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 4,
+     "nombre": "Pierna B",
+     "items": [
+      {
+       "ejercicio": "Prensa de piernas",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": "prensa",
+       "series": 4,
+       "reps": "10-12",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Hip thrust",
+       "grupo": "gluteos",
+       "equipo": "barra",
+       "media": null,
+       "series": 4,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": "Mentón hacia el pecho y pausa arriba apretando glúteos."
+      },
+      {
+       "ejercicio": "Estocada atrás",
+       "grupo": "piernas",
+       "equipo": "peso_corporal",
+       "media": "estocada-atras",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Extensión de cuádriceps",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": null,
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha lateral",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-lateral",
+       "series": 3,
+       "reps": "30 s por lado",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plan-4-gluteos-piernas",
+   "clave": "plan-4-gluteos-piernas",
+   "nombre": "Glúteos y piernas",
+   "objetivo": "Fortalecer y dar forma a glúteos y piernas, sin dejar de lado el torso.",
+   "nivel": "intermedio",
+   "minutos": 55,
+   "notas": "Dos días fuertes de tren inferior, uno de torso y uno de cuerpo completo con core. Dejá un día libre entre los dos días de piernas.",
+   "dias_semana": 4,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Glúteos y piernas",
+     "items": [
+      {
+       "ejercicio": "Hip thrust",
+       "grupo": "gluteos",
+       "equipo": "barra",
+       "media": null,
+       "series": 4,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": "Pausa de un segundo arriba; no arquees la espalda baja."
+      },
+      {
+       "ejercicio": "Sentadilla goblet",
+       "grupo": "piernas",
+       "equipo": "mancuernas",
+       "media": "sentadilla-goblet",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Peso muerto rumano",
+       "grupo": "gluteos",
+       "equipo": "mancuernas",
+       "media": "peso-muerto-rumano",
+       "series": 3,
+       "reps": "10",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Zancada lateral",
+       "grupo": "piernas",
+       "equipo": "peso_corporal",
+       "media": "zancada-lateral",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Puente de glúteos con banda",
+       "grupo": "gluteos",
+       "equipo": "banda",
+       "media": "puente-gluteos-banda",
+       "series": 3,
+       "reps": "15",
+       "descanso": 45,
+       "nota": "Empujá las rodillas contra la banda durante toda la serie."
+      },
+      {
+       "ejercicio": "Patada de glúteo",
+       "grupo": "gluteos",
+       "equipo": "peso_corporal",
+       "media": "patada-gluteo",
+       "series": 3,
+       "reps": "15 por lado",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 2,
+     "nombre": "Torso",
+     "items": [
+      {
+       "ejercicio": "Jalón al pecho",
+       "grupo": "espalda",
+       "equipo": "polea",
+       "media": "jalon-pecho",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Press de pecho en máquina",
+       "grupo": "pecho",
+       "equipo": "maquina",
+       "media": "press-pecho-maquina",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo sentado en polea",
+       "grupo": "espalda",
+       "equipo": "polea",
+       "media": "remo-sentado",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Press de hombros con mancuernas",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "press-hombros-mancuernas",
+       "series": 3,
+       "reps": "10",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Elevaciones laterales",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "elevaciones-laterales",
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-frontal",
+       "series": 3,
+       "reps": "40 s",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 3,
+     "nombre": "Piernas y glúteos",
+     "items": [
+      {
+       "ejercicio": "Prensa de piernas",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": "prensa",
+       "series": 4,
+       "reps": "10-12",
+       "descanso": 120,
+       "nota": "Pies altos y abiertos en la plataforma para trabajar más glúteo."
+      },
+      {
+       "ejercicio": "Sentadilla sumo",
+       "grupo": "piernas",
+       "equipo": "peso_corporal",
+       "media": "sentadilla-sumo",
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Estocada atrás",
+       "grupo": "piernas",
+       "equipo": "peso_corporal",
+       "media": "estocada-atras",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Curl femoral acostado",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": null,
+       "series": 3,
+       "reps": "12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Puente de glúteos",
+       "grupo": "gluteos",
+       "equipo": "peso_corporal",
+       "media": "puente-gluteos",
+       "series": 3,
+       "reps": "15",
+       "descanso": 45,
+       "nota": null
+      },
+      {
+       "ejercicio": "Elevación lateral de pierna",
+       "grupo": "gluteos",
+       "equipo": "peso_corporal",
+       "media": "elevacion-pierna-lateral",
+       "series": 3,
+       "reps": "15 por lado",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 4,
+     "nombre": "Cuerpo completo y core",
+     "items": [
+      {
+       "ejercicio": "Swing con kettlebell",
+       "grupo": "cuerpo_completo",
+       "equipo": "kettlebell",
+       "media": null,
+       "series": 4,
+       "reps": "15",
+       "descanso": 60,
+       "nota": "La fuerza sale de la cadera; los brazos solo acompañan."
+      },
+      {
+       "ejercicio": "Zancadas con mancuernas",
+       "grupo": "piernas",
+       "equipo": "mancuernas",
+       "media": "zancadas",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Flexiones de brazos",
+       "grupo": "pecho",
+       "equipo": "peso_corporal",
+       "media": "flexiones",
+       "series": 3,
+       "reps": "10",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo con mancuerna",
+       "grupo": "espalda",
+       "equipo": "mancuernas",
+       "media": "remo-mancuerna",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Bicicleta abdominal",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "bicicleta-abdominal",
+       "series": 3,
+       "reps": "20",
+       "descanso": 45,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha lateral",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-lateral",
+       "series": 2,
+       "reps": "30 s por lado",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plan-5-torso-pierna-epp",
+   "clave": "plan-5-torso-pierna-epp",
+   "nombre": "Torso, pierna, empuje, tirón y piernas",
+   "objetivo": "Máximo progreso en fuerza y músculo para quien ya entrena con constancia.",
+   "nivel": "avanzado",
+   "minutos": 70,
+   "notas": "Dos días de fuerza (torso y pierna) y tres de volumen (empuje, tirón y piernas). Hacé los días en orden y descansá el fin de semana; si una semana dormís o comés peor, bajá una serie por ejercicio.",
+   "dias_semana": 5,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Torso",
+     "items": [
+      {
+       "ejercicio": "Press de banca",
+       "grupo": "pecho",
+       "equipo": "barra",
+       "media": "press-banca",
+       "series": 4,
+       "reps": "5-6",
+       "descanso": 180,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo con barra",
+       "grupo": "espalda",
+       "equipo": "barra",
+       "media": null,
+       "series": 4,
+       "reps": "6-8",
+       "descanso": 150,
+       "nota": null
+      },
+      {
+       "ejercicio": "Dominadas",
+       "grupo": "espalda",
+       "equipo": "peso_corporal",
+       "media": "dominadas",
+       "series": 3,
+       "reps": "6-10",
+       "descanso": 120,
+       "nota": "Si no llegás a 6, usá la banda o la máquina asistida."
+      },
+      {
+       "ejercicio": "Press de hombros con mancuernas",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "press-hombros-mancuernas",
+       "series": 3,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Elevaciones laterales",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "elevaciones-laterales",
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Face pull",
+       "grupo": "hombros",
+       "equipo": "polea",
+       "media": null,
+       "series": 3,
+       "reps": "15",
+       "descanso": 60,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 2,
+     "nombre": "Pierna",
+     "items": [
+      {
+       "ejercicio": "Sentadilla con barra",
+       "grupo": "piernas",
+       "equipo": "barra",
+       "media": "sentadilla-barra",
+       "series": 5,
+       "reps": "5",
+       "descanso": 180,
+       "nota": "Series pesadas: calentá con 2 o 3 series livianas antes."
+      },
+      {
+       "ejercicio": "Peso muerto rumano",
+       "grupo": "gluteos",
+       "equipo": "mancuernas",
+       "media": "peso-muerto-rumano",
+       "series": 3,
+       "reps": "8",
+       "descanso": 150,
+       "nota": null
+      },
+      {
+       "ejercicio": "Zancadas con mancuernas",
+       "grupo": "piernas",
+       "equipo": "mancuernas",
+       "media": "zancadas",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Curl femoral acostado",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": null,
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "V-ups",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "v-ups",
+       "series": 3,
+       "reps": "12",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 3,
+     "nombre": "Empuje",
+     "items": [
+      {
+       "ejercicio": "Press inclinado con mancuernas",
+       "grupo": "pecho",
+       "equipo": "mancuernas",
+       "media": null,
+       "series": 4,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Press militar",
+       "grupo": "hombros",
+       "equipo": "maquina",
+       "media": "press-militar",
+       "series": 3,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Press de pecho en máquina",
+       "grupo": "pecho",
+       "equipo": "maquina",
+       "media": "press-pecho-maquina",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Aperturas en polea",
+       "grupo": "pecho",
+       "equipo": "polea",
+       "media": null,
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Extensión de tríceps en polea",
+       "grupo": "brazos",
+       "equipo": "polea",
+       "media": null,
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Elevaciones laterales",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "elevaciones-laterales",
+       "series": 3,
+       "reps": "15",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 4,
+     "nombre": "Tirón",
+     "items": [
+      {
+       "ejercicio": "Peso muerto con barra",
+       "grupo": "espalda",
+       "equipo": "barra",
+       "media": "peso-muerto-barra",
+       "series": 4,
+       "reps": "4-6",
+       "descanso": 180,
+       "nota": "Espalda neutra y la barra pegada a las piernas en todo el recorrido."
+      },
+      {
+       "ejercicio": "Jalón al pecho",
+       "grupo": "espalda",
+       "equipo": "polea",
+       "media": "jalon-pecho",
+       "series": 3,
+       "reps": "8-10",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo con mancuerna",
+       "grupo": "espalda",
+       "equipo": "mancuernas",
+       "media": "remo-mancuerna",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo sentado en polea",
+       "grupo": "espalda",
+       "equipo": "polea",
+       "media": "remo-sentado",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Curl de bíceps con mancuernas",
+       "grupo": "brazos",
+       "equipo": "mancuernas",
+       "media": "curl-biceps",
+       "series": 3,
+       "reps": "10-12",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Superman",
+       "grupo": "espalda",
+       "equipo": "peso_corporal",
+       "media": "superman",
+       "series": 3,
+       "reps": "12",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    },
+    {
+     "semana": 1,
+     "dia": 5,
+     "nombre": "Piernas y glúteos",
+     "items": [
+      {
+       "ejercicio": "Hip thrust",
+       "grupo": "gluteos",
+       "equipo": "barra",
+       "media": null,
+       "series": 4,
+       "reps": "8",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Prensa de piernas",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": "prensa",
+       "series": 4,
+       "reps": "10-12",
+       "descanso": 120,
+       "nota": null
+      },
+      {
+       "ejercicio": "Estocada atrás",
+       "grupo": "piernas",
+       "equipo": "peso_corporal",
+       "media": "estocada-atras",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 90,
+       "nota": null
+      },
+      {
+       "ejercicio": "Extensión de cuádriceps",
+       "grupo": "piernas",
+       "equipo": "maquina",
+       "media": null,
+       "series": 3,
+       "reps": "12-15",
+       "descanso": 60,
+       "nota": null
+      },
+      {
+       "ejercicio": "Elevación de piernas",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "elevacion-piernas",
+       "series": 3,
+       "reps": "15",
+       "descanso": 45,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha dinámica",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-dinamica",
+       "series": 3,
+       "reps": "30 s",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "sueltos": [
+  {
+   "id": "suelto-cardio-30",
+   "clave": "suelto-cardio-30",
+   "nombre": "Cardio 30 min",
+   "objetivo": "Mover el corazón media hora a un ritmo que se puede sostener.",
+   "nivel": "inicial",
+   "minutos": 30,
+   "notas": "Ritmo en el que podés hablar con frases cortas. Si un bloque se hace muy duro, bajá la intensidad en vez de parar.",
+   "dias_semana": 1,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Cardio",
+     "items": [
+      {
+       "ejercicio": "Bicicleta fija",
+       "grupo": "cardio",
+       "equipo": "maquina",
+       "media": null,
+       "series": 1,
+       "reps": "12 min",
+       "descanso": 60,
+       "nota": "Empezá suave los primeros minutos y subí de a poco."
+      },
+      {
+       "ejercicio": "Salto de cuerda",
+       "grupo": "cardio",
+       "equipo": "otro",
+       "media": "salto-cuerda",
+       "series": 5,
+       "reps": "1 min",
+       "descanso": 30,
+       "nota": null
+      },
+      {
+       "ejercicio": "Jumping jacks",
+       "grupo": "cardio",
+       "equipo": "peso_corporal",
+       "media": "jumping-jacks",
+       "series": 4,
+       "reps": "45 s",
+       "descanso": 30,
+       "nota": null
+      },
+      {
+       "ejercicio": "Battle ropes",
+       "grupo": "cardio",
+       "equipo": "otro",
+       "media": "battle-ropes",
+       "series": 4,
+       "reps": "30 s",
+       "descanso": 45,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "suelto-intervalos-20",
+   "clave": "suelto-intervalos-20",
+   "nombre": "Intervalos 20 min",
+   "objetivo": "Entrenamiento corto e intenso para quemar energía y mejorar la resistencia.",
+   "nivel": "intermedio",
+   "minutos": 20,
+   "notas": "Hacelo en circuito: un ejercicio atrás del otro con el descanso indicado, y repetí la vuelta las veces que dicen las series. Entrá en calor 3 minutos antes.",
+   "dias_semana": 1,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Intervalos",
+     "items": [
+      {
+       "ejercicio": "Jumping jacks",
+       "grupo": "cardio",
+       "equipo": "peso_corporal",
+       "media": "jumping-jacks",
+       "series": 4,
+       "reps": "40 s",
+       "descanso": 20,
+       "nota": null
+      },
+      {
+       "ejercicio": "Battle ropes",
+       "grupo": "cardio",
+       "equipo": "otro",
+       "media": "battle-ropes",
+       "series": 4,
+       "reps": "30 s",
+       "descanso": 30,
+       "nota": null
+      },
+      {
+       "ejercicio": "Salto de cuerda",
+       "grupo": "cardio",
+       "equipo": "otro",
+       "media": "salto-cuerda",
+       "series": 4,
+       "reps": "40 s",
+       "descanso": 20,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha dinámica",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-dinamica",
+       "series": 4,
+       "reps": "30 s",
+       "descanso": 20,
+       "nota": null
+      },
+      {
+       "ejercicio": "Bicicleta abdominal",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "bicicleta-abdominal",
+       "series": 4,
+       "reps": "20",
+       "descanso": 30,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "suelto-core-15",
+   "clave": "suelto-core-15",
+   "nombre": "Core 15 min",
+   "objetivo": "Abdomen y zona media más firmes, con espalda cuidada.",
+   "nivel": "inicial",
+   "minutos": 15,
+   "notas": "Calidad antes que cantidad: espalda baja apoyada o neutra en todos los ejercicios. Si algo molesta en la espalda, pará ese ejercicio.",
+   "dias_semana": 1,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Core",
+     "items": [
+      {
+       "ejercicio": "Plancha",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-frontal",
+       "series": 3,
+       "reps": "30 s",
+       "descanso": 30,
+       "nota": null
+      },
+      {
+       "ejercicio": "Crunch",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "crunch",
+       "series": 3,
+       "reps": "15",
+       "descanso": 30,
+       "nota": null
+      },
+      {
+       "ejercicio": "Superman",
+       "grupo": "espalda",
+       "equipo": "peso_corporal",
+       "media": "superman",
+       "series": 3,
+       "reps": "12",
+       "descanso": 30,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha lateral",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-lateral",
+       "series": 2,
+       "reps": "20 s por lado",
+       "descanso": 30,
+       "nota": null
+      },
+      {
+       "ejercicio": "Tijeras",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "tijeras",
+       "series": 3,
+       "reps": "20",
+       "descanso": 30,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "suelto-movilidad",
+   "clave": "suelto-movilidad",
+   "nombre": "Movilidad y estiramiento",
+   "objetivo": "Soltar el cuerpo, recuperar y moverse mejor.",
+   "nivel": "inicial",
+   "minutos": 20,
+   "notas": "Para un día de descanso activo o después de entrenar. Respirá lento y sin rebotes: estirar no tiene que doler.",
+   "dias_semana": 1,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Movilidad",
+     "items": [
+      {
+       "ejercicio": "Círculos de brazos",
+       "grupo": "movilidad",
+       "equipo": "peso_corporal",
+       "media": "circulos-brazos",
+       "series": 2,
+       "reps": "30 s",
+       "descanso": 15,
+       "nota": null
+      },
+      {
+       "ejercicio": "Movilidad de cadera 90/90",
+       "grupo": "movilidad",
+       "equipo": "peso_corporal",
+       "media": null,
+       "series": 2,
+       "reps": "8 por lado",
+       "descanso": 15,
+       "nota": null
+      },
+      {
+       "ejercicio": "Cobra a perro boca abajo",
+       "grupo": "movilidad",
+       "equipo": "peso_corporal",
+       "media": "cobra-perro",
+       "series": 3,
+       "reps": "8",
+       "descanso": 15,
+       "nota": null
+      },
+      {
+       "ejercicio": "Estiramiento lateral sentado",
+       "grupo": "movilidad",
+       "equipo": "peso_corporal",
+       "media": "estiramiento-lateral",
+       "series": 2,
+       "reps": "30 s por lado",
+       "descanso": 15,
+       "nota": null
+      },
+      {
+       "ejercicio": "Estiramiento sentado",
+       "grupo": "movilidad",
+       "equipo": "peso_corporal",
+       "media": "estiramiento-sentado",
+       "series": 2,
+       "reps": "45 s",
+       "descanso": 15,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "suelto-cuerpo-express",
+   "clave": "suelto-cuerpo-express",
+   "nombre": "Cuerpo completo express",
+   "objetivo": "Un entrenamiento completo cuando hay poco tiempo.",
+   "nivel": "inicial",
+   "minutos": 30,
+   "notas": "En circuito: hacé los seis ejercicios seguidos y repetí la vuelta tres veces. Elegí pesos moderados.",
+   "dias_semana": 1,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Cuerpo completo",
+     "items": [
+      {
+       "ejercicio": "Sentadilla goblet",
+       "grupo": "piernas",
+       "equipo": "mancuernas",
+       "media": "sentadilla-goblet",
+       "series": 3,
+       "reps": "12",
+       "descanso": 45,
+       "nota": null
+      },
+      {
+       "ejercicio": "Flexiones de brazos",
+       "grupo": "pecho",
+       "equipo": "peso_corporal",
+       "media": "flexiones",
+       "series": 3,
+       "reps": "10",
+       "descanso": 45,
+       "nota": null
+      },
+      {
+       "ejercicio": "Remo con mancuerna",
+       "grupo": "espalda",
+       "equipo": "mancuernas",
+       "media": "remo-mancuerna",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 45,
+       "nota": null
+      },
+      {
+       "ejercicio": "Estocada atrás",
+       "grupo": "piernas",
+       "equipo": "peso_corporal",
+       "media": "estocada-atras",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 45,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-frontal",
+       "series": 3,
+       "reps": "30 s",
+       "descanso": 30,
+       "nota": null
+      },
+      {
+       "ejercicio": "Jumping jacks",
+       "grupo": "cardio",
+       "equipo": "peso_corporal",
+       "media": "jumping-jacks",
+       "series": 3,
+       "reps": "40 s",
+       "descanso": 30,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "suelto-gluteos-express",
+   "clave": "suelto-gluteos-express",
+   "nombre": "Glúteos express",
+   "objetivo": "Trabajo focalizado de glúteos en poco tiempo.",
+   "nivel": "inicial",
+   "minutos": 25,
+   "notas": "Sentí el glúteo en cada repetición: movimientos lentos y una pausa corta en la parte más difícil.",
+   "dias_semana": 1,
+   "dias": [
+    {
+     "semana": 1,
+     "dia": 1,
+     "nombre": "Glúteos",
+     "items": [
+      {
+       "ejercicio": "Puente de glúteos con banda",
+       "grupo": "gluteos",
+       "equipo": "banda",
+       "media": "puente-gluteos-banda",
+       "series": 3,
+       "reps": "15",
+       "descanso": 45,
+       "nota": null
+      },
+      {
+       "ejercicio": "Sentadilla sumo",
+       "grupo": "piernas",
+       "equipo": "peso_corporal",
+       "media": "sentadilla-sumo",
+       "series": 3,
+       "reps": "15",
+       "descanso": 45,
+       "nota": null
+      },
+      {
+       "ejercicio": "Patada de glúteo",
+       "grupo": "gluteos",
+       "equipo": "peso_corporal",
+       "media": "patada-gluteo",
+       "series": 3,
+       "reps": "15 por lado",
+       "descanso": 30,
+       "nota": null
+      },
+      {
+       "ejercicio": "Zancada lateral",
+       "grupo": "piernas",
+       "equipo": "peso_corporal",
+       "media": "zancada-lateral",
+       "series": 3,
+       "reps": "10 por lado",
+       "descanso": 45,
+       "nota": null
+      },
+      {
+       "ejercicio": "Elevación lateral de pierna",
+       "grupo": "gluteos",
+       "equipo": "peso_corporal",
+       "media": "elevacion-pierna-lateral",
+       "series": 3,
+       "reps": "15 por lado",
+       "descanso": 30,
+       "nota": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

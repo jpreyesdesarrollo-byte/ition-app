@@ -11,7 +11,7 @@ import { estimarDuracionMinutos } from '@/domain/entrenamiento'
 import type { EjercicioAsignado } from '@/domain/modelos'
 import { estadoDeSesion, type EstadoSesionDelDia } from '@/domain/semana'
 import { sesionDisponible } from '@/domain/sesion-activa'
-import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
+import { useAsignacionesParaEntrenar } from '@/features/catalogo/usar-catalogo'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { FichaEjercicio } from '@/features/ejercicios/ficha-ejercicio'
 import { ListaEjercicios } from '@/features/ejercicios/lista-ejercicios'
@@ -68,7 +68,7 @@ function Contenido() {
 
   const cliente = useClienteDelPerfil(sesion?.usuarioId ?? '')
   const clienteId = cliente.data?.id
-  const asignaciones = useAsignacionesDelCliente(clienteId)
+  const asignaciones = useAsignacionesParaEntrenar(clienteId, asignacionId)
   // El estado es de la sesión de esa fecha; sin fecha no se consulta nada.
   const completadas = useFechasCompletadas(fecha ? clienteId : undefined, fecha ?? '', fecha ?? '')
   const enCurso = useFechasEnCurso(fecha ? clienteId : undefined, fecha ?? '', fecha ?? '')
@@ -117,9 +117,16 @@ function Contenido() {
   }
 
   const hoyISO = aFechaISO(new Date())
-  const estado: EstadoSesionDelDia = fecha
-    ? estadoDeSesion(fecha, hoyISO, completadas.data ?? new Set(), enCurso.data ?? new Set())
-    : 'programado'
+  // Un plan propio o un suelto se mira por su propia sesión: otro entrenamiento
+  // del mismo día no lo da por hecho.
+  const propio = asignacion.origen === 'socio' || asignacion.origen === 'suelto'
+  const estado: EstadoSesionDelDia = !fecha
+    ? 'programado'
+    : propio
+      ? terminada
+        ? 'completado'
+        : 'programado'
+      : estadoDeSesion(fecha, hoyISO, completadas.data ?? new Set(), enCurso.data ?? new Set())
   const accion = etiquetaAccionSesion(estado) ?? 'Comenzar entrenamiento'
   // Una rutina de un día que todavía no llegó se consulta, pero no se empieza.
   const disponible = sesionDisponible(fecha ?? hoyISO, hoyISO)

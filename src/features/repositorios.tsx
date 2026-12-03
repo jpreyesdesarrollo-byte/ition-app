@@ -1,5 +1,6 @@
 import * as React from 'react'
 import type { RepositorioAsignaciones } from './asignaciones/repositorio'
+import type { RepositorioCatalogo } from './catalogo/repositorio'
 import type { RepositorioClientes } from './clientes/repositorio'
 import type { RepositorioHibrido } from './hibrido/repositorio'
 import type { AlmacenSesiones } from './sesiones/almacen-local'
@@ -18,6 +19,8 @@ export interface Repositorios {
   sesionesLocales: AlmacenSesiones
   /** Entrenamiento por bloques (híbrido): planes, asignaciones, ejecuciones y objetivos. */
   hibrido: RepositorioHibrido
+  /** Planes precargados y entrenamientos sueltos del gimnasio. */
+  catalogo: RepositorioCatalogo
 }
 
 const Contexto = React.createContext<Repositorios | null>(null)

@@ -7,13 +7,14 @@ import { programasEnCurso } from '@/domain/vigencia'
 import { PlanSemanal } from '@/features/asignaciones/plan-semanal'
 import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
+import { OtraCosa, PlanPropio, SinRutina } from '@/features/catalogo/plan-propio'
 import { SeccionSesionesHibridas } from '@/features/hibrido/lista-alumno'
 import { MiPrograma } from '@/features/rutinas/mi-programa'
 import { EntrenamientoDelDia } from '@/features/sesiones/entrenamiento-del-dia'
 import { useFechasCompletadas, useFechasEnCurso } from '@/features/sesiones/usar-sesiones'
 import { aFechaISO, sumarDias } from '@/lib/fechas'
 import { iniciales, primerNombre } from '@/lib/saludo'
-import { rutaDetalleRutina, rutaPrograma, rutaSesionHibrida } from '../rutas'
+import { rutaDetalleRutina, rutaElegirPlan, rutaPrograma, rutaSesionHibrida, rutaSueltos } from '../rutas'
 
 /** Inicio del cliente (celular): saludo, semana, entrenamiento destacado y programa. */
 export default function InicioCliente() {
@@ -42,6 +43,10 @@ export default function InicioCliente() {
 
   // «Mi programa» muestra los programas que no terminaron (la regla de vigencia).
   const programas = React.useMemo(() => programasEnCurso(asignaciones.data ?? [], hoyISO), [asignaciones.data, hoyISO])
+
+  // Sin rutina del profe: el plan que eligió el socio (o elegir uno).
+  const propio = asignaciones.data?.find((a) => a.origen === 'socio')
+  const conProfe = (asignaciones.data ?? []).some((a) => a.origen !== 'socio')
 
   const nombre = cliente.data?.nombre ?? sesion?.nombre ?? ''
   const dia = semana?.find((d) => d.fecha === seleccionado)
@@ -76,13 +81,22 @@ export default function InicioCliente() {
           void enCurso.refetch()
         }}
       >
-        {semana && asignaciones.data && asignaciones.data.length === 0 && (
-          <EstadoVacio
-            titulo="Todavía no tenés un programa"
-            texto="Cuando tu entrenador te asigne una rutina, la vas a ver acá con tu semana organizada."
-          />
+        {semana && asignaciones.data && !conProfe && clienteId && (
+          <div className="space-y-5">
+            {propio ? (
+              <PlanPropio asignacion={propio} clienteId={clienteId} hoyISO={hoyISO} alAbrir={(diaId) => navegar(rutaDetalleRutina(propio.id, diaId, hoyISO))} />
+            ) : (
+              <SinRutina alElegir={() => navegar(rutaElegirPlan())} />
+            )}
+            <OtraCosa a={rutaSueltos()} />
+            {propio && (
+              <div className="pt-3">
+                <MiPrograma asignaciones={[propio]} alAbrir={(a) => navegar(rutaPrograma(a.id))} />
+              </div>
+            )}
+          </div>
         )}
-        {semana && asignaciones.data && asignaciones.data.length > 0 && (
+        {semana && asignaciones.data && conProfe && (
           <div className="space-y-5">
             <PlanSemanal semana={semana} seleccionado={seleccionado} alSeleccionar={setSeleccionado} />
             {dia && (
@@ -95,6 +109,7 @@ export default function InicioCliente() {
                 }
               />
             )}
+            <OtraCosa a={rutaSueltos()} />
             <SeccionSesionesHibridas
               clienteId={clienteId}
               hoy={hoyISO}
