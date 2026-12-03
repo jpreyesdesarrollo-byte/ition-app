@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import '@/core/theme/estilos.css'
 import { resultadoConfig } from '@/core/config/entorno'
 import { Raiz } from '@/apps/raiz'
+import '@fontsource-variable/jost'
 import { ConfiguracionInvalida } from '@/apps/pantallas-sistema'
 import { initViewportFix } from '@/lib/viewport-fix'
 

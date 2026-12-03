@@ -55,7 +55,7 @@ export function EntrenamientoDelDia({ fecha, hoyISO, estado, dia, foto, alVerRut
   return (
     <section aria-labelledby="titulo-entrenamiento" className="animate-aparecer" key={fecha}>
       <p className="flex items-center justify-between gap-3">
-        <span className="truncate text-[15px] font-semibold text-accion">{etiquetaDelDia(fecha, hoyISO)}</span>
+        <span className="truncate text-[15px] font-semibold text-marca-elegido">{etiquetaDelDia(fecha, hoyISO)}</span>
         <Estado estado={estado} />
       </p>
       <h2 id="titulo-entrenamiento" className="mt-1 text-[36px] leading-[1.05] font-semibold tracking-[-0.03em] break-words [text-wrap:balance]">

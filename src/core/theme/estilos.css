@@ -15,7 +15,7 @@
  */
 :root {
   /* Superficies */
-  --fondo: #ffffff;
+  --fondo: #f2f7f8; /* piel nueva: el tono del panel; las hojas van en blanco */
   --superficie: #ffffff;
   --superficie-hundida: #f3f3f3; /* solo para estados de carga y marcas de días */
 
@@ -26,18 +26,22 @@
   --tinta-invertida: #ffffff;
 
   /* Líneas */
-  --linea: #ececec;
-  --linea-fuerte: #cfcfcf;
+  --linea: #eef3f4;
+  --linea-fuerte: #e1ebed;
 
-  /* Acción principal: el color del gimnasio (ITION, turquesa). Solo para la acción principal. */
-  --accion: #087f91;
-  --accion-hover: #07566d;
+  /* Acción principal: botón negro en pastilla (piel nueva). */
+  --accion: #14191b;
+  --accion-hover: #2a3134;
   --accion-texto: #ffffff;
+
+  /* Marca: la barra de abajo y lo elegido (borde o subrayado, nunca relleno). */
+  --marca: #07566d;
+  --marca-elegido: #087f91;
 
   /* Estados (discretos) */
   --hecho: #2e5e46;
   --aviso: #8a5a14;
-  --peligro: #9b2c2c;
+  --peligro: #c2412d;
 
   /* Superficies de tarjeta: blancas, separadas por una línea fina (sin grises). */
   --tarjeta: #ffffff;
@@ -64,7 +68,7 @@
   /* Forma */
   --radio-sm: 6px;
   --radio-md: 12px;
-  --radio-lg: 18px;
+  --radio-lg: 16px;
   --radio-boton: 999px;
   --alto-boton: 2.75rem;
 
@@ -79,7 +83,7 @@
    * área, así que se descuentan 0.5rem y los accesos siguen lejos de él; sin
    * área segura queda un mínimo de 0.5rem. Se aplica una sola vez, en la barra.
    */
-  --alto-nav: 3rem;
+  --alto-nav: 4rem; /* barra flotante */
   --relleno-nav: max(calc(env(safe-area-inset-bottom, 0px) - 0.5rem), 0.5rem);
 
   color-scheme: light;
@@ -87,6 +91,7 @@
 
 @theme inline {
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Jost Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
   --color-fondo: var(--fondo);
   --color-superficie: var(--superficie);
@@ -100,6 +105,8 @@
   --color-accion: var(--accion);
   --color-accion-hover: var(--accion-hover);
   --color-accion-texto: var(--accion-texto);
+  --color-marca: var(--marca);
+  --color-marca-elegido: var(--marca-elegido);
   --color-hecho: var(--hecho);
   --color-aviso: var(--aviso);
   --color-peligro: var(--peligro);
@@ -179,6 +186,12 @@
 }
 
 @layer base {
+  /* Títulos de pantalla en Jost (piel nueva); el resto en Inter. */
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+
   html {
     touch-action: manipulation;
     -webkit-text-size-adjust: 100%;
@@ -228,7 +241,7 @@
     display: none;
   }
   .pb-nav {
-    padding-bottom: calc(var(--alto-nav) + var(--relleno-nav) + 1.5rem);
+    padding-bottom: calc(var(--alto-nav) + 14px + env(safe-area-inset-bottom, 0px) + 1.5rem);
   }
 }
 

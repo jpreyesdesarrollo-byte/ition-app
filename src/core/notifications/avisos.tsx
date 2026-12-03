@@ -36,7 +36,7 @@ export function AvisosProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--alto-nav)+env(safe-area-inset-bottom)+0.75rem)] z-50 flex justify-center px-5"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--alto-nav)+14px+env(safe-area-inset-bottom)+0.75rem)] z-50 flex justify-center px-5"
       >
         {aviso && (
           <p

@@ -6,7 +6,7 @@ type Tamano = 'normal' | 'chico'
 
 const VARIANTES: Record<Variante, string> = {
   primario: 'bg-accion text-accion-texto hover:bg-accion-hover',
-  secundario: 'border border-tinta text-tinta hover:bg-tinta hover:text-tinta-invertida',
+  secundario: 'border border-linea-fuerte bg-superficie text-tinta hover:border-tinta-tenue',
   texto: 'text-tinta underline-offset-4 hover:underline',
   invertido: 'bg-tinta-invertida text-tinta hover:bg-white',
 }
