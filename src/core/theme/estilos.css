@@ -17,7 +17,7 @@
   /* Superficies */
   --fondo: #f2f7f8; /* piel nueva: el tono del panel; las hojas van en blanco */
   --superficie: #ffffff;
-  --superficie-hundida: #f3f3f3; /* solo para estados de carga y marcas de días */
+  --superficie-hundida: #e0e9eb; /* solo para estados de carga y marcas de días */
 
   /* Tinta */
   --tinta: #111111;
@@ -26,8 +26,8 @@
   --tinta-invertida: #ffffff;
 
   /* Líneas */
-  --linea: #eef3f4;
-  --linea-fuerte: #e1ebed;
+  --linea: #dbe6e8; /* sobre el tono del fondo */
+  --linea-fuerte: #cfdcdf;
 
   /* Acción principal: botón negro en pastilla (piel nueva). */
   --accion: #14191b;
@@ -36,7 +36,7 @@
 
   /* Marca: la barra de abajo y lo elegido (borde o subrayado, nunca relleno). */
   --marca: #07566d;
-  --marca-elegido: #087f91;
+  --marca-elegido: #077685; /* AA sobre el tono y sobre blanco */
 
   /* Estados (discretos) */
   --hecho: #2e5e46;

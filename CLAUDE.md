@@ -17,12 +17,12 @@ Piel nueva (03/12/2026), la misma que el panel de ITION. El diseño anterior
 `app-socio-diseno-anterior`.
 
 - Fondo en tono `#F2F7F8`; las hojas (tarjetas, listas) en blanco, separadas
-  con líneas finas (`#EEF3F4`, `#E1EBED`). Nada de grises de relleno ni pills.
+  con líneas finas (`#DBE6E8`, `#CFDCDF`: se tienen que ver sobre el tono). Nada de grises de relleno ni pills.
 - Botón principal negro `#14191B` en pastilla (44 px, 48 en lo grande); el
   secundario blanco con borde. De la misma altura cuando van juntos, nunca dos
   apilados.
 - El azul de la marca `#07566D` es la barra de abajo, flotante a 14 px de los
-  bordes; lo elegido en turquesa `#087F91` con borde o subrayado, nunca
+  bordes; lo elegido en turquesa `#077685` con borde o subrayado, nunca
   relleno. Rojo `#C2412D` para lo vencido.
 - Títulos de pantalla (`h1`) en Jost; el resto en Inter. Solo tema claro (el
   oscuro se sacó por ahora).
