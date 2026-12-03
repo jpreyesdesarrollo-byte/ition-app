@@ -88,18 +88,4 @@ test.describe('Entrenamiento activo (modo demostración)', () => {
     await expect(page.getByRole('button', { name: /^Finalizar$/ })).toBeVisible()
     await expect(page.getByRole('progressbar', { name: 'Series completadas' })).toHaveAttribute('aria-valuenow', '0')
   })
-
-  test('el tema oscuro usa el mismo diseño', async ({ page }) => {
-    await page.goto('/cliente/perfil')
-    await page.getByRole('radio', { name: 'Oscuro' }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro')
-    await page.goto(ruta())
-    await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro')
-    await expect(page.getByRole('heading', { name: 'Press de banca' })).toBeVisible()
-    const fondo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
-    expect(fondo).toBe('rgb(14, 14, 14)')
-    await page.goto('/cliente/perfil')
-    await page.getByRole('radio', { name: 'Claro' }).click()
-    await expect(page.locator('html')).toHaveAttribute('data-tema', 'claro')
-  })
 })

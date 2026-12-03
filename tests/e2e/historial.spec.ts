@@ -35,12 +35,4 @@ test.describe('Historial (modo demostración)', () => {
     expect(etiquetas.length).toBeGreaterThan(0)
     for (const e of etiquetas) expect(e).toContain('programa Movilidad')
   })
-
-  test('en tema oscuro se ve sin desbordar', async ({ page }) => {
-    await page.evaluate(() => localStorage.setItem('ition.tema', 'oscuro'))
-    await page.reload()
-    await expect(filas(page).first()).toBeVisible()
-    const ancho = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-    expect(ancho).toBeLessThanOrEqual(0)
-  })
 })

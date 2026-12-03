@@ -7,16 +7,6 @@
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>ITION</title>
-    <script>
-      // Tema guardado (claro, oscuro o sistema) antes de pintar: sin destello.
-      try {
-        var t = localStorage.getItem('ition.tema')
-        if (t === 'oscuro' || (t === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.dataset.tema = 'oscuro'
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0e0e0e')
-        }
-      } catch (e) {}
-    </script>
   </head>
   <body>
     <div id="root"></div>

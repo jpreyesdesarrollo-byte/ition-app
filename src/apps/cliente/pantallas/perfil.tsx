@@ -4,7 +4,6 @@ import { useSesion } from '@/core/auth/contexto'
 import { Boton } from '@/core/ui/boton'
 import { EstadoVacio } from '@/core/ui/estados'
 import { MARCA } from '@/core/theme/marca'
-import { SelectorTema } from '@/core/theme/selector-tema'
 import { cambiarEscenario, escenarioDemo } from '@/demo/escenario'
 import { SOCIO_DEMO } from '@/demo/socio'
 import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
@@ -73,7 +72,6 @@ export default function PerfilCliente() {
         </section>
       )}
       <SelectorPreferenciaFotos />
-      <SelectorTema />
       <EstadoVacio titulo="Tus datos" texto="La edición del perfil y las mediciones llegan en una próxima etapa." />
       {sesion.demo && (
         <p className="text-[14px] text-tinta-suave">

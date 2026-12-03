@@ -6,7 +6,7 @@
  *
  * Toda la interfaz cuelga de estas variables (misma estructura que
  * automatia-app: tokens en :root expuestos a Tailwind con @theme inline).
- * Para otra marca o para un futuro tema oscuro se cambia SOLO este bloque:
+ * Para otra marca se cambia SOLO este bloque (por ahora, solo tema claro):
  * ninguna pantalla define colores propios.
  *
  * Dirección (referencia aprobada por Juan Pablo, 14/11): fondo blanco,
@@ -49,7 +49,7 @@
   --activo-borde: #111111;
   --activo-texto: #ffffff;
 
-  /* Gráficas: la línea y las barras (validado contra el fondo, claro y oscuro). */
+  /* Gráficas: la línea y las barras (validado contra el fondo). */
   --grafico: #111111;
 
   /* Acento azul discreto: solo para jerarquía (bloque clave, foco del constructor). */
@@ -83,53 +83,6 @@
   --relleno-nav: max(calc(env(safe-area-inset-bottom, 0px) - 0.5rem), 0.5rem);
 
   color-scheme: light;
-}
-
-/*
- * Tema oscuro: los mismos nombres, otros valores. Ninguna pantalla define
- * colores propios: alcanza con cambiar este bloque. `data-tema` lo pone
- * core/theme/tema.ts (y el script de index.html, antes de pintar).
- */
-:root[data-tema='oscuro'] {
-  --fondo: #0e0e0e;
-  --superficie: #161616;
-  --superficie-hundida: #222222;
-
-  --tinta: #f2f2f2;
-  --tinta-suave: #a6a6a6;
-  --tinta-tenue: #767676;
-  --tinta-invertida: #0e0e0e;
-
-  --linea: #262626;
-  --linea-fuerte: #3a3a3a;
-
-  /* En oscuro, la acción principal es clara para mantener el contraste. */
-  --accion: #2bb3c6;
-  --accion-hover: #5cc8d6;
-  --accion-texto: #0e0e0e;
-
-  --hecho: #74c486;
-  --aviso: #e0b35c;
-  --peligro: #f08a8a;
-
-  --tarjeta: #0e0e0e;
-  --tarjeta-fuerte: #0e0e0e;
-
-  --activo: #f2f2f2;
-  --activo-suave: transparent;
-  --activo-borde: #f2f2f2;
-  --activo-texto: #0e0e0e;
-
-  --grafico: #f2f2f2;
-
-  --acento: #f2f2f2;
-  --acento-suave: transparent;
-  --acento-borde: #3a3a3a;
-
-  --foto-a: #1a1a1a;
-  --foto-b: #262626;
-
-  color-scheme: dark;
 }
 
 @theme inline {

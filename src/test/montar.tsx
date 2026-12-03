@@ -11,6 +11,7 @@ import Entrenamientos from '@/apps/cliente/pantallas/entrenamientos'
 import Historial from '@/apps/cliente/pantallas/historial'
 import Sueltos from '@/apps/cliente/pantallas/sueltos'
 import ElegirPlan from '@/apps/cliente/pantallas/elegir-plan'
+import Perfil from '@/apps/cliente/pantallas/perfil'
 import { SesionProvider } from '@/core/auth/sesion'
 import { AvisosProvider } from '@/core/notifications/avisos'
 import { PERFIL_DEMO } from '@/demo/datos'
@@ -30,6 +31,7 @@ export function montarCliente(repos: Repositorios, inicial = '/cliente') {
       { path: '/cliente/entrenamientos/historial', element: <Historial /> },
       { path: '/cliente/sueltos', element: <Sueltos /> },
       { path: '/cliente/elegir-plan', element: <ElegirPlan /> },
+      { path: '/cliente/perfil', element: <Perfil /> },
     ],
     { initialEntries: [inicial] },
   )

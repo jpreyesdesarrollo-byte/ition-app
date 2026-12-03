@@ -54,7 +54,7 @@ test.describe('Progreso (modo demostración)', () => {
     await expect(anuncio).not.toHaveText(ultimo ?? '')
   })
 
-  test('constancia y rendimiento, en claro y oscuro, sin desbordar', async ({ page }) => {
+  test('constancia y rendimiento sin desbordar', async ({ page }) => {
     await page.goto('/cliente/progreso')
     await page.getByRole('tab', { name: /Constancia/ }).click()
     await expect(page.getByRole('heading', { name: /Entrenamientos por semana/ })).toBeVisible()
@@ -64,12 +64,6 @@ test.describe('Progreso (modo demostración)', () => {
     await expect(page.getByRole('heading', { name: /Volumen por semana/ })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Sesiones comparables' })).toBeVisible()
     await sinDesborde(page)
-
-    await page.goto('/cliente/perfil')
-    await page.getByRole('radio', { name: 'Oscuro' }).click()
-    await page.goto('/cliente/progreso?ver=rendimiento')
-    await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro')
-    await expect(page.getByRole('heading', { name: /Volumen por semana/ })).toBeVisible()
   })
 
   test('un alumno que recién empieza ve el estado inicial', async ({ page }) => {
