@@ -1,6 +1,6 @@
+import { ChevronRight, Dumbbell, PersonStanding } from 'lucide-react'
 import { categoriaDePortada } from '@/domain/entrenamiento'
 import type { AsignacionRutina } from '@/domain/modelos'
-import { FotoDeEntrenamiento } from '@/features/imagenes/foto-de-entrenamiento'
 
 interface Props {
   asignaciones: AsignacionRutina[]
@@ -13,38 +13,38 @@ function resumen(a: AsignacionRutina): string {
   return dias === 1 ? '1 día por semana' : `${dias} días por semana`
 }
 
-/** «Mi programa»: las rutinas asignadas, dos por fila, con el nombre sobre la foto. */
+/** «Mi programa»: una fila por rutina, con su ícono, frecuencia y chevron. */
 export function MiPrograma({ asignaciones, alAbrir }: Props) {
   return (
     <section aria-labelledby="titulo-programa">
-      <div className="flex items-baseline justify-between">
-        <h2 id="titulo-programa" className="text-[22px] font-semibold tracking-[-0.02em]">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="titulo-programa" className="text-[24px] font-semibold tracking-[-0.02em]">
           Mi programa
         </h2>
-        <span className="text-[14px] text-tinta-suave">
+        <span className="shrink-0 text-[15px] whitespace-nowrap text-tinta-suave">
           {asignaciones.length} {asignaciones.length === 1 ? 'rutina' : 'rutinas'}
         </span>
       </div>
-      <ul className="mt-3 grid grid-cols-2 gap-3">
-        {asignaciones.map((a) => (
-          <li key={a.id} className="min-w-0">
-            <button type="button" onClick={() => alAbrir(a)} className="group block w-full text-left">
-              <FotoDeEntrenamiento
-                categoria={categoriaDePortada(a)}
-                fotoPropia={a.plantilla.foto}
-                alt={`Fotografía de ${a.plantilla.nombre}`}
-                sizes="(min-width: 480px) 218px, calc(50vw - 22px)"
-                velo
-                className="aspect-[382/264] rounded-md text-white transition-transform duration-300 ease-suave group-active:scale-[0.98]"
-              >
-                <div className="absolute inset-x-0 bottom-0 px-3 pb-2.5">
-                  <h3 className="truncate text-[16px] leading-tight font-semibold">{a.plantilla.nombre}</h3>
-                  <p className="mt-0.5 truncate text-[12.5px] text-white/90">{resumen(a)}</p>
-                </div>
-              </FotoDeEntrenamiento>
-            </button>
-          </li>
-        ))}
+      <ul className="mt-2 divide-y divide-linea">
+        {asignaciones.map((a) => {
+          const movilidad = categoriaDePortada(a) === 'movilidad'
+          const Icono = movilidad ? PersonStanding : Dumbbell
+          return (
+            <li key={a.id}>
+              <button type="button" onClick={() => alAbrir(a)} className="flex w-full items-center gap-4 py-3 text-left active:opacity-70">
+                <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-[12px] bg-superficie-hundida">
+                  {/* La pesa de lucide viene en diagonal: girada queda horizontal, como en la barra inferior. */}
+                  <Icono className={movilidad ? 'size-6' : 'size-6 rotate-45'} strokeWidth={1.5} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[18px] leading-tight font-semibold tracking-[-0.01em]">{a.plantilla.nombre}</span>
+                  <span className="mt-0.5 block truncate text-[15px] text-tinta-suave">{resumen(a)}</span>
+                </span>
+                <ChevronRight className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

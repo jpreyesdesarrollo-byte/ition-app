@@ -59,7 +59,7 @@ test.describe('Resumen del entrenamiento (modo demostración)', () => {
     const hecho = page.getByRole('button', { name: /, completado/ }).first()
     test.skip((await hecho.count()) === 0, 'Es lunes: todavía no hay días hechos en la semana')
     await hecho.click()
-    await page.getByRole('button', { name: 'Ver resumen' }).click()
+    await page.getByRole('button', { name: 'Ver rutina' }).click()
     await expect(page).toHaveURL(/\/cliente\/rutina\//)
     await page.getByRole('button', { name: 'Ver resumen' }).click()
     await expect(page).toHaveURL(/\/cliente\/resumen\/demo-sesion-/)

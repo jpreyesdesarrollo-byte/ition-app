@@ -33,16 +33,16 @@ test.describe('Planes y entrenamientos sueltos', () => {
 
     await expect(page).toHaveURL(/\/cliente$/)
     await expect(page.getByRole('heading', { name: 'Empuje', exact: true })).toBeVisible()
-    await expect(page.getByText('Hoy te toca')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Cambiar día' })).toBeVisible()
+    await expect(page.getByText('Entrenamiento de hoy')).toBeVisible()
 
     // Otro día del mismo plan
-    await page.getByRole('button', { name: 'Cambiar día' }).click()
+    await page.getByRole('button', { name: 'Cambiar entrenamiento por hoy' }).click()
     await page.getByRole('dialog').getByRole('button', { name: /Piernas/ }).click()
     await expect(page.getByRole('heading', { name: 'Piernas', exact: true })).toBeVisible()
 
     // Un suelto
-    await page.getByRole('link', { name: '¿Hoy querés hacer otra cosa?' }).click()
+    await page.getByRole('button', { name: 'Cambiar entrenamiento por hoy' }).click()
+    await page.getByRole('dialog').getByRole('link', { name: /Otro entrenamiento/ }).click()
     await expect(page.getByRole('heading', { name: 'Hoy hacé otra cosa' })).toBeVisible()
     await page.getByRole('link', { name: /Cardio 30 min/ }).click()
     await page.getByRole('button', { name: /^(Comenzar|Continuar) entrenamiento$/ }).click()
@@ -59,7 +59,7 @@ test.describe('Planes y entrenamientos sueltos', () => {
 
     // El plan sigue sugiriendo el mismo día
     await page.goto('/cliente')
-    await expect(page.getByText('Hoy te toca')).toBeVisible()
+    await expect(page.getByText('Entrenamiento de hoy')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Empuje', exact: true })).toBeVisible()
 
     // Desde Perfil se cambia de plan
@@ -72,7 +72,7 @@ test.describe('Planes y entrenamientos sueltos', () => {
     await page.goto('/cliente')
     await expect(page.getByRole('heading', { name: 'Mi programa' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Elegí tu plan' })).toHaveCount(0)
-    await page.getByRole('link', { name: '¿Hoy querés hacer otra cosa?' }).click()
+    await page.goto('/cliente/sueltos')
     await expect(page.getByRole('list', { name: 'Entrenamientos sueltos' }).getByRole('link')).toHaveCount(6)
     await page.goto('/cliente/elegir-plan')
     await expect(page.getByText('Tu profe ya te armó una rutina')).toBeVisible()

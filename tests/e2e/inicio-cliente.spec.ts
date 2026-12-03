@@ -22,17 +22,25 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     await expect(page.getByRole('heading', { name: 'Piernas' })).toBeVisible()
   })
 
-  test('el botón del entrenamiento va en la misma fila que la duración y los ejercicios', async ({ page }) => {
+  test('el entrenamiento del día: etiqueta, título, datos, foto panorámica y «Ver rutina» a todo el ancho', async ({ page }) => {
     await page.getByRole('region', { name: /tu semana/i }).getByRole('button').nth(2).click()
-    const boton = page.getByRole('button', { name: /^(Comenzar|Ver resumen|Registrar|Ver rutina|Continuar)$/ })
-    const datos = page.getByTestId('datos-entrenamiento')
-    const b = await boton.boundingBox()
-    const d = await datos.boundingBox()
-    expect(b && d).toBeTruthy()
-    // El centro del botón cae dentro del alto del bloque de datos, y queda a su derecha.
-    expect(b!.y + b!.height / 2).toBeGreaterThan(d!.y)
-    expect(b!.y + b!.height / 2).toBeLessThan(d!.y + d!.height)
-    expect(b!.x).toBeGreaterThan(d!.x + d!.width)
+    const torso = page.getByRole('region', { name: 'Torso' })
+    await expect(torso.getByText(/^Entrenamiento (de hoy|de mañana|de ayer|del miércoles)$/)).toBeVisible()
+    await expect(page.getByTestId('datos-entrenamiento')).toHaveText(/^Fuerza · \d+ min · 6 ejercicios$/)
+    const foto = await torso.getByRole('img').boundingBox()
+    const boton = await torso.getByRole('button', { name: 'Ver rutina' }).boundingBox()
+    const titulo = await torso.getByRole('heading', { name: 'Torso' }).boundingBox()
+    expect(foto && boton && titulo).toBeTruthy()
+    // Datos arriba, la foto debajo (panorámica, unos 2,1:1) y el botón debajo de la foto, del mismo ancho.
+    expect(foto!.y).toBeGreaterThan(titulo!.y + titulo!.height)
+    expect(foto!.width / foto!.height).toBeGreaterThan(2)
+    expect(foto!.width / foto!.height).toBeLessThan(2.2)
+    expect(boton!.y).toBeGreaterThanOrEqual(foto!.y + foto!.height)
+    expect(Math.abs(boton!.width - foto!.width)).toBeLessThan(2)
+    expect(boton!.height).toBeGreaterThanOrEqual(46)
+    // Márgenes laterales parejos.
+    const ancho = page.viewportSize()!.width
+    if (ancho <= 480) expect(Math.abs(foto!.x - (ancho - foto!.x - foto!.width))).toBeLessThan(2)
   })
 
   test('el botón del entrenamiento abre su detalle y volver regresa al inicio', async ({ page }) => {
@@ -85,7 +93,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
 
     // El final del programa queda por encima de la barra al bajar del todo.
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-    const ultimo = page.getByRole('heading', { name: 'Movilidad', exact: true })
+    const ultimo = page.getByRole('region', { name: 'Mi programa' }).getByRole('button', { name: /Movilidad/ })
     const cajaUltimo = await ultimo.boundingBox()
     const cajaNav = await nav.boundingBox()
     expect(cajaUltimo && cajaNav && cajaUltimo.y + cajaUltimo.height <= cajaNav.y).toBeTruthy()
@@ -136,21 +144,6 @@ test.describe('Inicio del cliente (modo demostración)', () => {
 
   test('movilidad sigue la preferencia y ninguna foto queda rota', async ({ page }) => {
     const nav = page.getByRole('navigation', { name: 'Navegación principal' })
-    const programa = page.getByRole('region', { name: 'Mi programa' })
-    const tarjeta = programa.getByAltText(/movilidad|rotación torácica/i)
-    const fuentes = () => tarjeta.evaluate((img: HTMLImageElement) => img.currentSrc)
-
-    // Sin preferencia: la predeterminada.
-    await expect.poll(fuentes).toContain('mobility-female')
-    // Fuerza usa la portada de su primer día (tren inferior), con la misma preferencia.
-    await expect
-      .poll(() =>
-        programa
-          .getByRole('img')
-          .first()
-          .evaluate((img: HTMLImageElement) => img.currentSrc),
-      )
-      .toContain('lower-body-female')
 
     for (const [opcion, archivo] of [
       ['Masculinas', 'mobility-male'],
@@ -159,7 +152,6 @@ test.describe('Inicio del cliente (modo demostración)', () => {
       await nav.getByRole('link', { name: 'Perfil' }).click()
       await page.getByRole('radio', { name: opcion }).click()
       await nav.getByRole('link', { name: 'Inicio' }).click()
-      await expect.poll(fuentes).toContain(archivo)
       // Sábado: el día de movilidad usa la misma variante.
       await page
         .getByRole('region', { name: /tu semana/i })
@@ -214,11 +206,12 @@ test.describe('Inicio del cliente (modo demostración)', () => {
           .evaluate((img: HTMLImageElement) => img.currentSrc),
       )
       .toContain('lower-body-female')
+    await page.getByRole('region', { name: /tu semana/i }).getByRole('button').nth(5).click()
     await expect
       .poll(() =>
         page
-          .getByRole('region', { name: 'Mi programa' })
-          .getByAltText(/movilidad/i)
+          .getByRole('region', { name: 'Movilidad activa' })
+          .getByRole('img')
           .evaluate((img: HTMLImageElement) => img.currentSrc),
       )
       .toContain('mobility-female')
@@ -236,7 +229,7 @@ test.describe('Fechas con el navegador en inglés', () => {
     await expect(semana).toContainText('Dom')
     await expect(semana).not.toContainText(/Mon|Sun/)
     await semana.getByRole('button').nth(0).click()
-    await expect(page.getByText(/^(Hoy|Lunes, \d{1,2} de \p{L}+) · Fuerza$/u)).toBeVisible()
+    await expect(page.getByText(/^Entrenamiento (de hoy|de ayer|de mañana|del lunes)$/)).toBeVisible()
     await page
       .getByRole('button', { name: /Fuerza/ })
       .first()

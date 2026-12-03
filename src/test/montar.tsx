@@ -9,6 +9,8 @@ import ResumenEntrenamiento from '@/apps/cliente/pantallas/resumen-entrenamiento
 import Programa from '@/apps/cliente/pantallas/programa'
 import Entrenamientos from '@/apps/cliente/pantallas/entrenamientos'
 import Historial from '@/apps/cliente/pantallas/historial'
+import Sueltos from '@/apps/cliente/pantallas/sueltos'
+import ElegirPlan from '@/apps/cliente/pantallas/elegir-plan'
 import { SesionProvider } from '@/core/auth/sesion'
 import { AvisosProvider } from '@/core/notifications/avisos'
 import { PERFIL_DEMO } from '@/demo/datos'
@@ -26,6 +28,8 @@ export function montarCliente(repos: Repositorios, inicial = '/cliente') {
       { path: '/cliente/programa/:asignacionId', element: <Programa /> },
       { path: '/cliente/entrenamientos', element: <Entrenamientos /> },
       { path: '/cliente/entrenamientos/historial', element: <Historial /> },
+      { path: '/cliente/sueltos', element: <Sueltos /> },
+      { path: '/cliente/elegir-plan', element: <ElegirPlan /> },
     ],
     { initialEntries: [inicial] },
   )

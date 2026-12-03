@@ -1,99 +1,132 @@
-import { ArrowRight, Check, Clock3, Dumbbell } from 'lucide-react'
+import { ArrowRight, CalendarClock, Check, ChevronRight } from 'lucide-react'
 import { Boton } from '@/core/ui/boton'
 import { cantidadEjercicios, estimarDuracionMinutos } from '@/domain/entrenamiento'
+import type { DiaEntrenamiento } from '@/domain/modelos'
+import type { EstadoDia } from '@/domain/semana'
 import { sesionDisponible } from '@/domain/sesion-activa'
-import type { DiaDeSemana } from '@/domain/semana'
 import { FotoDeEntrenamiento } from '@/features/imagenes/foto-de-entrenamiento'
-import { etiquetaAccionSesion } from './accion-sesion'
-import { cuandoEs } from '@/lib/fechas'
+import { aFechaISO, cuandoEs, desdeFechaISO, fechaDiaMes, nombreDia, sumarDias, type FechaISO } from '@/lib/fechas'
 
-interface Props {
-  dia: DiaDeSemana
-  hoyISO: string
-  /** Acción principal. Mientras no exista el registro de sesiones, avisa que no está disponible. */
-  alAccion: (dia: DiaDeSemana) => void
+/** «Entrenamiento de hoy», «de mañana», «de ayer» o «del jueves». */
+export function etiquetaDelDia(fecha: FechaISO, hoyISO: FechaISO): string {
+  const sustantivo = 'Entrenamiento'
+  const hoy = desdeFechaISO(hoyISO)
+  if (fecha === hoyISO) return `${sustantivo} de hoy`
+  if (fecha === aFechaISO(sumarDias(hoy, 1))) return `${sustantivo} de mañana`
+  if (fecha === aFechaISO(sumarDias(hoy, -1))) return `${sustantivo} de ayer`
+  return `${sustantivo} del ${nombreDia(desdeFechaISO(fecha), 'long')}`
 }
 
-function Estado({ dia }: { dia: DiaDeSemana }) {
-  if (dia.estado === 'completado') {
+/** «Fuerza» o «Movilidad» según la categoría del día; si no, su enfoque. */
+export function tipoDeEntrenamiento(dia: Pick<DiaEntrenamiento, 'categoria' | 'enfoque'>): string | null {
+  if (dia.categoria?.startsWith('fuerza')) return 'Fuerza'
+  if (dia.categoria === 'movilidad') return 'Movilidad'
+  return dia.enfoque || null
+}
+
+/** «Disponible el jueves 4 de diciembre». */
+export function textoDisponibleEl(fecha: FechaISO): string {
+  return `Disponible el ${nombreDia(desdeFechaISO(fecha), 'long')} ${fechaDiaMes(fecha)}`
+}
+
+interface Props {
+  fecha: FechaISO
+  hoyISO: FechaISO
+  estado: EstadoDia
+  dia: DiaEntrenamiento
+  /** Foto propia de la rutina; sin foto, la de la biblioteca según la categoría. */
+  foto: string | null
+  alVerRutina: () => void
+  /** «Cambiar entrenamiento por hoy»: solo si se puede ese día. */
+  alCambiar?: (() => void) | null
+}
+
+/**
+ * Lo que toca entrenar: la etiqueta del día, el nombre como título, tipo,
+ * duración y ejercicios en una línea, la foto panorámica y «Ver rutina».
+ * El detalle es el que deja empezar (o no, si el día todavía no llegó).
+ */
+export function EntrenamientoDelDia({ fecha, hoyISO, estado, dia, foto, alVerRutina, alCambiar }: Props) {
+  const minutos = estimarDuracionMinutos(dia)
+  const ejercicios = cantidadEjercicios(dia)
+  const datos = [tipoDeEntrenamiento(dia), `${minutos} min`, `${ejercicios} ${ejercicios === 1 ? 'ejercicio' : 'ejercicios'}`].filter(Boolean).join(' · ')
+  const futuro = !sesionDisponible(fecha, hoyISO)
+
+  return (
+    <section aria-labelledby="titulo-entrenamiento" className="animate-aparecer" key={fecha}>
+      <p className="flex items-center justify-between gap-3">
+        <span className="truncate text-[15px] font-semibold text-accion">{etiquetaDelDia(fecha, hoyISO)}</span>
+        <Estado estado={estado} />
+      </p>
+      <h2 id="titulo-entrenamiento" className="mt-1 text-[36px] leading-[1.05] font-semibold tracking-[-0.03em] break-words [text-wrap:balance]">
+        {dia.nombre}
+      </h2>
+      <p data-testid="datos-entrenamiento" className="mt-2 truncate text-[15px] text-tinta-suave">
+        {datos}
+      </p>
+      {futuro && (
+        <p className="mt-1.5 flex items-center gap-1.5 text-[14px] whitespace-nowrap text-tinta-suave">
+          <CalendarClock className="size-4 shrink-0" strokeWidth={1.75} aria-hidden />
+          {textoDisponibleEl(fecha)}
+        </p>
+      )}
+
+      <FotoDeEntrenamiento
+        categoria={dia.categoria}
+        fotoPropia={foto}
+        alt={`Fotografía de ${dia.nombre}`}
+        sizes="(min-width: 480px) 440px, calc(100vw - 40px)"
+        prioridad
+        className="mt-4 aspect-[2.1/1] rounded-[12px]"
+      />
+
+      <Boton ancho onClick={alVerRutina} className="mt-4 h-12 justify-between rounded-[12px]! px-5 text-[16px] [&_svg]:size-5">
+        Ver rutina
+        <ArrowRight strokeWidth={2} aria-hidden />
+      </Boton>
+
+      {alCambiar && <FilaAccion texto="Cambiar entrenamiento por hoy" alTocar={alCambiar} className="mt-3" />}
+    </section>
+  )
+}
+
+/** Día sin entrenamiento: lo dice, y hoy deja entrenar algo igual. */
+export function DescansoDelDia({ fecha, hoyISO, alEntrenar }: { fecha: FechaISO; hoyISO: FechaISO; alEntrenar?: (() => void) | null }) {
+  return (
+    <section aria-labelledby="titulo-entrenamiento" className="animate-aparecer" key={fecha}>
+      <p className="text-[15px] font-semibold text-accion">{cuandoEs(fecha, hoyISO)}</p>
+      <h2 id="titulo-entrenamiento" className="mt-1 text-[36px] leading-[1.05] font-semibold tracking-[-0.03em]">
+        Descanso
+      </h2>
+      <p className="mt-2 text-[15px] text-tinta-suave">No hay entrenamiento asignado para este día.</p>
+      {alEntrenar && <FilaAccion texto="Entrenar algo hoy" alTocar={alEntrenar} className="mt-4" />}
+    </section>
+  )
+}
+
+/** Acción secundaria: una fila con chevron entre líneas finas, no un segundo botón. */
+export function FilaAccion({ texto, alTocar, className }: { texto: string; alTocar: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={alTocar}
+      className={`flex min-h-[52px] w-full items-center justify-between gap-3 border-y border-linea text-left text-[16px] active:opacity-70 ${className ?? ''}`}
+    >
+      <span className="truncate">{texto}</span>
+      <ChevronRight className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+    </button>
+  )
+}
+
+function Estado({ estado }: { estado: EstadoDia }) {
+  if (estado === 'completado') {
     return (
-      <span className="inline-flex shrink-0 items-center gap-1 text-hecho">
+      <span className="inline-flex shrink-0 items-center gap-1 text-[13px] text-hecho">
         <Check className="size-3.5" strokeWidth={2.5} aria-hidden /> Completado
       </span>
     )
   }
-  if (dia.estado === 'en_curso') return <span className="shrink-0 text-tinta">En curso</span>
-  if (dia.estado === 'no_realizado') return <span className="shrink-0">Sin registro</span>
+  if (estado === 'en_curso') return <span className="shrink-0 text-[13px] text-tinta">En curso</span>
+  if (estado === 'no_realizado') return <span className="shrink-0 text-[13px] text-tinta-suave">Sin registro</span>
   return null
-}
-
-/** Entrenamiento destacado: la foto limpia arriba y, debajo, nombre, datos y botón. */
-export function EntrenamientoDelDia({ dia, hoyISO, alAccion }: Props) {
-  const e = dia.entrenamiento
-
-  if (!e) {
-    return (
-      <section aria-labelledby="titulo-entrenamiento" className="animate-aparecer border-y border-linea py-5">
-        <p className="text-[13px] text-tinta-suave">{cuandoEs(dia.fecha, hoyISO)}</p>
-        <h2 id="titulo-entrenamiento" className="mt-0.5 text-[22px] leading-tight font-semibold tracking-[-0.02em]">
-          Descanso
-        </h2>
-        <p className="mt-1 text-[14px] text-tinta-suave">No hay entrenamiento asignado para este día.</p>
-      </section>
-    )
-  }
-
-  const minutos = estimarDuracionMinutos(e.dia)
-  const ejercicios = cantidadEjercicios(e.dia)
-  const accion = etiquetaAccionSesion(dia.estado, sesionDisponible(dia.fecha, hoyISO), { corta: true })
-
-  return (
-    <section aria-labelledby="titulo-entrenamiento" className="animate-aparecer" key={dia.fecha}>
-      <FotoDeEntrenamiento
-        categoria={e.dia.categoria}
-        fotoPropia={e.foto}
-        alt={`Fotografía de ${e.rutina}`}
-        sizes="(min-width: 480px) 448px, calc(100vw - 32px)"
-        prioridad
-        className="aspect-[787/601] rounded-lg"
-      />
-
-      <div className="mt-3.5">
-        <p className="flex items-center justify-between gap-3 text-[13px] text-tinta-suave">
-          <span className="truncate">
-            {cuandoEs(dia.fecha, hoyISO)} · {e.rutina}
-          </span>
-          <Estado dia={dia} />
-        </p>
-        <h2 id="titulo-entrenamiento" className="mt-0.5 text-[24px] leading-tight font-semibold tracking-[-0.02em]">
-          {e.dia.nombre}
-        </h2>
-        {/* Datos a la izquierda y el botón a la derecha, en la misma fila. En un
-            celular muy angosto el botón pasa entero a la fila de abajo: el texto
-            nunca se parte. */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-          <div data-testid="datos-entrenamiento" className="flex flex-col gap-1 text-[14px] whitespace-nowrap text-tinta-suave">
-            <span className="inline-flex items-center gap-1.5">
-              <Clock3 className="size-[17px]" strokeWidth={1.75} aria-hidden />
-              <span>
-                <span className="font-medium text-tinta">{minutos} min</span> aprox.
-              </span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Dumbbell className="size-[17px] rotate-45" strokeWidth={1.75} aria-hidden />
-              <span>
-                <span className="font-medium text-tinta">{ejercicios}</span> {ejercicios === 1 ? 'ejercicio' : 'ejercicios'}
-              </span>
-            </span>
-          </div>
-          {accion && (
-            <Boton className="pr-5 pl-6" onClick={() => alAccion(dia)}>
-              {accion}
-              <ArrowRight className="size-[18px]" strokeWidth={2} aria-hidden />
-            </Boton>
-          )}
-        </div>
-      </div>
-    </section>
-  )
 }

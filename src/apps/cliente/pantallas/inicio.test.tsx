@@ -13,8 +13,21 @@ describe('Inicio del cliente', () => {
     expect(await screen.findByRole('heading', { name: 'Hola, Martín' })).toBeInTheDocument()
     const semana = await screen.findByRole('region', { name: /tu semana/i })
     expect(within(semana).getAllByRole('button')).toHaveLength(7)
-    expect(screen.getByRole('heading', { name: 'Mi programa' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Fuerza' })).toBeInTheDocument()
+    const programa = screen.getByRole('region', { name: 'Mi programa' })
+    expect(within(programa).getByText('2 rutinas')).toBeInTheDocument()
+    // Filas compactas: nombre y frecuencia, sin fotos.
+    expect(within(programa).getByRole('button', { name: /Fuerza.*3 días por semana/ })).toBeInTheDocument()
+    expect(within(programa).getByRole('button', { name: /Movilidad.*1 día por semana/ })).toBeInTheDocument()
+    expect(within(programa).queryAllByRole('img')).toHaveLength(0)
+  })
+
+  it('Mi programa abre la rutina de cada fila', async () => {
+    const usuario = userEvent.setup()
+    montar(crearRepositoriosDemo())
+    const programa = await screen.findByRole('region', { name: 'Mi programa' })
+    await usuario.click(within(programa).getByRole('button', { name: /Fuerza/ }))
+    // La pantalla del programa de esa rutina.
+    expect(await screen.findByRole('heading', { name: 'Mi programa', level: 1 })).toBeInTheDocument()
   })
 
   it('cambia el día seleccionado y el botón lleva al detalle de ese entrenamiento', async () => {
@@ -29,8 +42,9 @@ describe('Inicio del cliente', () => {
     // El lunes siempre tiene «Tren inferior».
     await usuario.click(dias[0]!)
     expect(await screen.findByRole('heading', { name: 'Piernas' })).toBeInTheDocument()
-    const accion = screen.getByRole('button', { name: /^(Comenzar|Ver resumen|Registrar)$/ })
-    await usuario.click(accion)
+    // Tipo, duración y ejercicios en una línea.
+    expect(screen.getByTestId('datos-entrenamiento')).toHaveTextContent(/^Fuerza · \d+ min · \d+ ejercicios$/)
+    await usuario.click(screen.getByRole('button', { name: 'Ver rutina' }))
     // Lleva al Detalle de rutina de ese día.
     expect(await screen.findByRole('heading', { level: 1, name: 'Piernas' })).toBeInTheDocument()
     expect(screen.getByRole('list', { name: 'Ejercicios' })).toBeInTheDocument()
@@ -46,8 +60,10 @@ describe('Inicio del cliente', () => {
       const semana = await screen.findByRole('region', { name: /tu semana/i })
       await usuario.click(within(semana).getAllByRole('button')[4]!)
       expect(await screen.findByRole('heading', { name: 'Cuerpo completo' })).toBeInTheDocument()
-      expect(screen.getByText(/^Viernes, 20 de noviembre · /)).toBeInTheDocument()
-      expect(screen.queryByRole('button', { name: 'Comenzar' })).not.toBeInTheDocument()
+      expect(screen.getByText('Entrenamiento del viernes')).toBeInTheDocument()
+      expect(screen.getByText('Disponible el viernes 20 de noviembre')).toBeInTheDocument()
+      // Otro día no se cambia «por hoy».
+      expect(screen.queryByRole('button', { name: 'Cambiar entrenamiento por hoy' })).not.toBeInTheDocument()
       await usuario.click(screen.getByRole('button', { name: 'Ver rutina' }))
       expect(await screen.findByRole('heading', { level: 1, name: 'Cuerpo completo' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Disponible el viernes 20 de noviembre' })).toBeDisabled()
@@ -71,11 +87,22 @@ describe('Inicio del cliente', () => {
     const semana = await screen.findByRole('region', { name: /tu semana/i })
     const dias = within(semana).getAllByRole('button')
     await usuario.click(dias[0]!)
-    expect(await screen.findByRole('button', { name: 'Continuar' })).toBeInTheDocument()
-    expect(screen.getByText('En curso')).toBeInTheDocument()
+    expect(await screen.findByText('En curso')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ver rutina' })).toBeInTheDocument()
     await usuario.click(dias[6]!)
     expect(await screen.findByRole('heading', { name: 'Descanso' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /^((Comenzar|Continuar|Registrar) entrenamiento|Ver resumen)$/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ver rutina' })).not.toBeInTheDocument()
+  })
+
+  it('un día completado lo marca con un tilde en la semana y en el entrenamiento', async () => {
+    const usuario = userEvent.setup()
+    const repos = crearRepositoriosDemo()
+    montar({ ...repos, sesiones: { fechasCompletadas: async (_c, desde) => [desde], fechasEnCurso: async () => [], historial: async () => [] } })
+    const semana = await screen.findByRole('region', { name: /tu semana/i })
+    const lunes = within(semana).getAllByRole('button')[0]!
+    expect(lunes).toHaveAccessibleName(/completado/)
+    await usuario.click(lunes)
+    expect(await screen.findByText('Completado')).toBeInTheDocument()
   })
 
   it('marca hoy aparte del día elegido y no presenta otro día como si fuera hoy', async () => {
@@ -128,13 +155,7 @@ describe('Inicio del cliente', () => {
     const usuario = userEvent.setup()
     window.localStorage.setItem(`ition.preferencia-fotos.${PERFIL_DEMO.usuarioId}`, 'masculina')
     montar(crearRepositoriosDemo())
-    const programa = await screen.findByRole('region', { name: 'Mi programa' })
-    expect(within(programa).getByAltText(/rotación torácica/i)).toHaveAttribute('src', '/images/training/mobility-male.webp')
-    // Fuerza mezcla categorías: su tarjeta usa la portada del primer día (Piernas), igual que en Mi programa.
-    expect(within(programa).queryByAltText('Fotografía de Fuerza')).not.toBeInTheDocument()
-    expect(within(programa).getAllByRole('img')[0]).toHaveAttribute('src', '/images/training/lower-body-male.webp')
-
-    const semana = screen.getByRole('region', { name: /tu semana/i })
+    const semana = await screen.findByRole('region', { name: /tu semana/i })
     const dias = within(semana).getAllByRole('button')
     await usuario.click(dias[5]!) // sábado: Movilidad activa
     expect(await screen.findByRole('heading', { name: 'Movilidad activa' })).toBeInTheDocument()
@@ -151,7 +172,7 @@ describe('Inicio del cliente', () => {
     window.localStorage.clear()
   })
 
-  it('la tarjeta Fuerza sigue cada preferencia, con la predeterminada si falta la variante', async () => {
+  it('la foto del día sigue cada preferencia, con la predeterminada si falta la variante', async () => {
     const clave = `ition.preferencia-fotos.${PERFIL_DEMO.usuarioId}`
     for (const [preferencia, archivo] of [
       ['femenina', '/images/training/lower-body-female.webp'],
@@ -160,9 +181,12 @@ describe('Inicio del cliente', () => {
       ['neutra', '/images/training/lower-body-female.webp'],
     ] as const) {
       window.localStorage.setItem(clave, preferencia)
+      const usuario = userEvent.setup()
       const { unmount } = montar(crearRepositoriosDemo())
-      const programa = await screen.findByRole('region', { name: 'Mi programa' })
-      expect(within(programa).getAllByRole('img')[0]).toHaveAttribute('src', archivo)
+      const semana = await screen.findByRole('region', { name: /tu semana/i })
+      await usuario.click(within(semana).getAllByRole('button')[0]!) // lunes: Piernas
+      const piernas = await screen.findByRole('region', { name: 'Piernas' })
+      expect(within(piernas).getByRole('img')).toHaveAttribute('src', archivo)
       unmount()
     }
     window.localStorage.clear()
@@ -172,13 +196,24 @@ describe('Inicio del cliente', () => {
     montar(crearRepositoriosDemo({ sinAsignaciones: true }))
     expect(await screen.findByRole('heading', { name: 'Todavía no tenés una rutina' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Elegí tu plan' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '¿Hoy querés hacer otra cosa?' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Entrenar algo hoy' })).toBeInTheDocument()
   })
 
-  it('con rutina del profe no ofrece elegir un plan, pero sí hacer otra cosa', async () => {
-    montar(crearRepositoriosDemo())
-    expect(await screen.findByRole('link', { name: '¿Hoy querés hacer otra cosa?' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Elegí tu plan' })).not.toBeInTheDocument()
+  it('hoy, con rutina del profe, deja cambiar el entrenamiento y no ofrece elegir un plan', async () => {
+    // Miércoles: toca Torso.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 10, 18, 12))
+    try {
+      const usuario = userEvent.setup()
+      montar(crearRepositoriosDemo())
+      expect(await screen.findByText('Entrenamiento de hoy')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Torso' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Elegí tu plan' })).not.toBeInTheDocument()
+      await usuario.click(screen.getByRole('button', { name: 'Cambiar entrenamiento por hoy' }))
+      expect(await screen.findByRole('heading', { name: 'Hoy hacé otra cosa' })).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('si falla la carga, ofrece reintentar', async () => {

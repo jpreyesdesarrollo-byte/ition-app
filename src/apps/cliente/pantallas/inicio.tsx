@@ -2,15 +2,16 @@ import * as React from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
 import { EstadoCarga, EstadoError, EstadoVacio, Esqueleto } from '@/core/ui/estados'
+import type { Id } from '@/domain/modelos'
 import { construirSemana, lunesDe } from '@/domain/semana'
 import { programasEnCurso } from '@/domain/vigencia'
 import { PlanSemanal } from '@/features/asignaciones/plan-semanal'
 import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
-import { OtraCosa, PlanPropio, SinRutina } from '@/features/catalogo/plan-propio'
+import { HojaCambiarHoy, SinRutina, usePlanPropioHoy } from '@/features/catalogo/plan-propio'
 import { SeccionSesionesHibridas } from '@/features/hibrido/lista-alumno'
 import { MiPrograma } from '@/features/rutinas/mi-programa'
-import { EntrenamientoDelDia } from '@/features/sesiones/entrenamiento-del-dia'
+import { DescansoDelDia, EntrenamientoDelDia, FilaAccion } from '@/features/sesiones/entrenamiento-del-dia'
 import { useFechasCompletadas, useFechasEnCurso } from '@/features/sesiones/usar-sesiones'
 import { aFechaISO, sumarDias } from '@/lib/fechas'
 import { iniciales, primerNombre } from '@/lib/saludo'
@@ -47,17 +48,34 @@ export default function InicioCliente() {
   // Sin rutina del profe: el plan que eligió el socio (o elegir uno).
   const propio = asignaciones.data?.find((a) => a.origen === 'socio')
   const conProfe = (asignaciones.data ?? []).some((a) => a.origen !== 'socio')
+  const planPropio = conProfe ? undefined : propio
+  const planHoy = usePlanPropioHoy(planPropio, clienteId, hoyISO)
+  const [elegidoHoy, setElegidoHoy] = React.useState<Id | null>(null)
+  const [cambiando, setCambiando] = React.useState(false)
 
   const nombre = cliente.data?.nombre ?? sesion?.nombre ?? ''
   const dia = semana?.find((d) => d.fecha === seleccionado)
 
+  // Con plan propio, hoy toca el día que sigue al último registrado (o el que eligió).
+  let entrenamiento = dia?.entrenamiento ?? null
+  let estado = dia?.estado ?? 'descanso'
+  if (planPropio && seleccionado === hoyISO && planHoy.sugerido) {
+    const delPlan = planPropio.plantilla.dias.find((d) => d.id === (elegidoHoy ?? planHoy.sugerido))
+    if (delPlan) {
+      entrenamiento = { asignacionId: planPropio.id, rutina: planPropio.plantilla.nombre, foto: planPropio.plantilla.foto, dia: delPlan }
+      estado = planHoy.estadoDe(delPlan.id)
+    }
+  }
+  const esHoy = seleccionado === hoyISO
+  const programa = planPropio ? [planPropio] : programas
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 px-1">
       <header className="flex items-center justify-between gap-4">
         {nombre ? (
-          <h1 className="animate-aparecer text-[26px] leading-tight font-semibold tracking-[-0.02em]">Hola, {primerNombre(nombre)}</h1>
+          <h1 className="animate-aparecer truncate text-[23px] leading-tight font-semibold tracking-[-0.02em]">Hola, {primerNombre(nombre)}</h1>
         ) : (
-          <Esqueleto className="h-8 w-40" />
+          <Esqueleto className="h-7 w-40" />
         )}
         <Link to="/cliente/perfil" aria-label="Ir a mi perfil" className="shrink-0 rounded-full">
           {sesion?.foto ? (
@@ -81,50 +99,60 @@ export default function InicioCliente() {
           void enCurso.refetch()
         }}
       >
-        {semana && asignaciones.data && !conProfe && clienteId && (
+        {semana && asignaciones.data && asignaciones.data.length === 0 && (
           <div className="space-y-5">
-            {propio ? (
-              <PlanPropio asignacion={propio} clienteId={clienteId} hoyISO={hoyISO} alAbrir={(diaId) => navegar(rutaDetalleRutina(propio.id, diaId, hoyISO))} />
-            ) : (
-              <SinRutina alElegir={() => navegar(rutaElegirPlan())} />
-            )}
-            <OtraCosa a={rutaSueltos()} />
-            {propio && (
-              <div className="pt-3">
-                <MiPrograma asignaciones={[propio]} alAbrir={(a) => navegar(rutaPrograma(a.id))} />
-              </div>
-            )}
+            <SinRutina alElegir={() => navegar(rutaElegirPlan())} />
+            <FilaAccion texto="Entrenar algo hoy" alTocar={() => navegar(rutaSueltos())} />
           </div>
         )}
-        {semana && asignaciones.data && conProfe && (
-          <div className="space-y-5">
-            <PlanSemanal semana={semana} seleccionado={seleccionado} alSeleccionar={setSeleccionado} />
-            {dia && (
+        {semana && asignaciones.data && asignaciones.data.length > 0 && (
+          <div className="space-y-6">
+            <PlanSemanal
+              // Con plan propio los días son sugeridos: uno que pasó sin entrenar no queda «sin registro».
+              semana={planPropio ? semana.map((d) => (d.estado === 'no_realizado' ? { ...d, estado: 'descanso' as const } : d)) : semana}
+              seleccionado={seleccionado}
+              alSeleccionar={setSeleccionado}
+            />
+            {entrenamiento ? (
               <EntrenamientoDelDia
-                key={dia.fecha}
-                dia={dia}
+                fecha={seleccionado}
                 hoyISO={hoyISO}
-                alAccion={(d) =>
-                  d.entrenamiento && navegar(rutaDetalleRutina(d.entrenamiento.asignacionId, d.entrenamiento.dia.id, d.fecha))
-                }
+                estado={estado}
+                dia={entrenamiento.dia}
+                foto={entrenamiento.foto}
+                alVerRutina={() => navegar(rutaDetalleRutina(entrenamiento.asignacionId, entrenamiento.dia.id, seleccionado))}
+                alCambiar={esHoy ? () => (planPropio ? setCambiando(true) : navegar(rutaSueltos())) : null}
+              />
+            ) : (
+              <DescansoDelDia fecha={seleccionado} hoyISO={hoyISO} alEntrenar={esHoy ? () => navegar(rutaSueltos()) : null} />
+            )}
+            {conProfe && (
+              <SeccionSesionesHibridas
+                clienteId={clienteId}
+                hoy={hoyISO}
+                fecha={seleccionado}
+                titulo="Sesión híbrida del día"
+                alAbrir={(s) => navegar(rutaSesionHibrida(s.asignacion.id))}
               />
             )}
-            <OtraCosa a={rutaSueltos()} />
-            <SeccionSesionesHibridas
-              clienteId={clienteId}
-              hoy={hoyISO}
-              fecha={seleccionado}
-              titulo="Sesión híbrida del día"
-              alAbrir={(s) => navegar(rutaSesionHibrida(s.asignacion.id))}
-            />
-            {programas.length > 0 && (
-              <div className="pt-3">
-                <MiPrograma asignaciones={programas} alAbrir={(a) => navegar(rutaPrograma(a.id))} />
-              </div>
-            )}
+            {programa.length > 0 && <MiPrograma asignaciones={programa} alAbrir={(a) => navegar(rutaPrograma(a.id))} />}
           </div>
         )}
       </Contenido>
+
+      {cambiando && planPropio && entrenamiento && (
+        <HojaCambiarHoy
+          asignacion={planPropio}
+          sugerido={planHoy.sugerido}
+          actual={entrenamiento.dia.id}
+          aOtraCosa={rutaSueltos()}
+          alElegir={(diaId) => {
+            setElegidoHoy(diaId === planHoy.sugerido ? null : diaId)
+            setCambiando(false)
+          }}
+          alCerrar={() => setCambiando(false)}
+        />
+      )}
     </div>
   )
 }

@@ -19,11 +19,12 @@ interface Props {
 
 /**
  * Semana de lunes a domingo: nombre, número y, debajo, una marca discreta
- * del estado. El día elegido va en negro; hoy, con un aro.
+ * del estado. El día elegido va en negro (su punto, en el color de la marca);
+ * hoy, con un aro.
  */
 export function PlanSemanal({ semana, seleccionado, alSeleccionar }: Props) {
   return (
-    <section aria-labelledby="titulo-semana">
+    <section aria-labelledby="titulo-semana" className="border-b border-linea pb-3">
       <h2 id="titulo-semana" className="sr-only">
         Tu semana
       </h2>
@@ -55,7 +56,7 @@ export function PlanSemanal({ semana, seleccionado, alSeleccionar }: Props) {
                 >
                   {numeroDia(fecha)}
                 </span>
-                <Marca estado={d.estado} />
+                <Marca estado={d.estado} activo={activo} />
               </button>
             </li>
           )
@@ -66,12 +67,12 @@ export function PlanSemanal({ semana, seleccionado, alSeleccionar }: Props) {
 }
 
 /** Debajo del número: tilde si se completó, punto si está pendiente, aro si está en curso. */
-function Marca({ estado }: { estado: EstadoDia }) {
+function Marca({ estado, activo }: { estado: EstadoDia; activo: boolean }) {
   return (
     <span aria-hidden className="flex h-3.5 items-center justify-center">
       {estado === 'completado' && <Check className="size-3.5 text-hecho" strokeWidth={2.5} />}
       {estado === 'en_curso' && <span className="size-[7px] rounded-full border-[1.5px] border-tinta" />}
-      {estado === 'programado' && <span className="size-[5px] rounded-full bg-tinta" />}
+      {estado === 'programado' && <span className={cn('size-[5px] rounded-full', activo ? 'bg-accion' : 'bg-tinta')} />}
       {estado === 'no_realizado' && <span className="h-[1.5px] w-2 rounded-full bg-tinta-tenue" />}
     </span>
   )
