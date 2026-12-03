@@ -33,6 +33,29 @@ Por ahora solo modo demostración (`VITE_APP_MODO=demo`). Lo siguiente es
 conectarla a la base de ITION: `mi_app()`, `mi_qr()`, `registrar_mi_sesion`
 (ver `CLAUDE.md` del panel).
 
+## Planes y entrenamientos sueltos (02/12/2026)
+
+El socio sigue la rutina de su profe. Sin profe o sin rutina, elige un plan
+precargado (`/cliente/elegir-plan`: días por semana → planes → detalle) y en
+Inicio le toca el día que sigue al último que registró. Cualquiera puede
+hacer un entrenamiento suelto (`/cliente/sueltos`): se entrena con el mismo
+detalle y la misma sesión (asignación `suelto:<id>`), queda en Progreso y no
+marca el día del plan.
+- `src/features/catalogo/`: tipos del catálogo y conversión a rutina
+  (`convertir.ts`), `proximoDia`, repositorio y hooks. Base real: `mi_app()` →
+  `catalogo`, `elegir_mi_plan`, `registrar_mi_sesion` con `suelto` (0027 del panel).
+- Demo: `src/demo/catalogo.json` sale del panel con `npm run catalogo`. El
+  plan elegido queda en el dispositivo. `?escenario=sin-rutina` (o el link del
+  Perfil de demostración) muestra un socio sin profe.
+
+## Inicio (rediseño 02/12/2026)
+
+Según la referencia de Juan Pablo: semana con tilde (hecho) y punto
+(programado), «Entrenamiento de hoy» (o del día elegido) con título grande,
+«tipo · minutos · ejercicios», foto 2,1:1 y «Ver rutina» a todo el ancho;
+debajo, «Cambiar entrenamiento por hoy» (solo hoy: sueltos, o con plan propio
+otro día del plan). «Mi programa» en filas con ícono.
+
 ## Verificar antes de cada commit
 
 `npm run verificar` (tipos, lint, pruebas y build) y `npm run test:e2e`.
