@@ -12,19 +12,31 @@ queda para más adelante. Diseño y plan en `docs/superpowers/`.
 
 ## Reglas de diseño (Juan Pablo)
 
-- Fondo blanco puro. Nada de fondos ni recuadros grises, pills ni bloques de
-  color relleno. Separaciones con líneas finas.
-- Botones discretos (44 px), de la misma altura cuando van juntos, nunca dos
+Piel nueva (03/12/2026), la misma que el panel de ITION. El diseño anterior
+(fondo blanco puro, barra blanca, botón turquesa) quedó congelado en la rama
+`app-socio-diseno-anterior`.
+
+- Fondo en tono `#F2F7F8`; las hojas (tarjetas, listas) en blanco, separadas
+  con líneas finas (`#EEF3F4`, `#E1EBED`). Nada de grises de relleno ni pills.
+- Botón principal negro `#14191B` en pastilla (44 px, 48 en lo grande); el
+  secundario blanco con borde. De la misma altura cuando van juntos, nunca dos
   apilados.
-- El color del gimnasio solo en la acción principal. Rojo para lo vencido.
+- El azul de la marca `#07566D` es la barra de abajo, flotante a 14 px de los
+  bordes; lo elegido en turquesa `#087F91` con borde o subrayado, nunca
+  relleno. Rojo `#C2412D` para lo vencido.
+- Títulos de pantalla (`h1`) en Jost; el resto en Inter. Solo tema claro (el
+  oscuro se sacó por ahora).
 - Íconos de lucide-react con el mismo grosor. Espaciado en múltiplos de 4/8.
   Zonas táctiles de 44 px como mínimo. Respeto del área segura del celular.
+- Las pantallas de una tarea (detalle, entrenamiento, elegir plan, resumen,
+  sueltos, programa) no llevan la barra de abajo.
 - Que no parezca hecho con IA: sin íconos en cuadraditos de color, sin
   etiquetas pastel, sin tarjetas dentro de tarjetas.
 
 ## Marca
 
-`src/core/theme/marca.ts` y el bloque `:root` de `src/core/theme/estilos.css`.
+`src/core/theme/marca.ts` y el bloque `:root` de `src/core/theme/estilos.css`
+(`--fondo`, `--accion` = el botón negro, `--marca`, `--marca-elegido`).
 Ninguna pantalla define colores propios.
 
 ## Datos

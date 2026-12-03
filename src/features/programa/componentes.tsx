@@ -105,7 +105,7 @@ export type VistaPrograma = 'semana' | 'detalle'
 
 export function SelectorVista({ vista, alCambiar }: { vista: VistaPrograma; alCambiar: (v: VistaPrograma) => void }) {
   return (
-    <div role="tablist" aria-label="Vista del programa" className="mx-auto grid w-[220px] grid-cols-2 gap-1 rounded-full bg-tarjeta p-1">
+    <div role="tablist" aria-label="Vista del programa" className="grid grid-cols-2 border-b border-linea">
       {(['semana', 'detalle'] as const).map((v) => (
         <button
           key={v}
@@ -116,8 +116,8 @@ export function SelectorVista({ vista, alCambiar }: { vista: VistaPrograma; alCa
           aria-controls={`panel-${v}`}
           onClick={() => alCambiar(v)}
           className={cn(
-            'h-9 rounded-full text-[14.5px] font-medium transition-colors duration-200',
-            vista === v ? 'bg-activo font-semibold text-activo-texto' : 'text-tinta',
+            '-mb-px h-11 border-b-2 text-[14.5px] font-medium transition-colors duration-200',
+            vista === v ? 'border-marca-elegido font-semibold text-marca-elegido' : 'border-transparent text-tinta-suave',
           )}
         >
           {v === 'semana' ? 'Semana' : 'Detalle'}
