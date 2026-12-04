@@ -187,3 +187,13 @@ plan en `docs/superpowers/` (`2026-12-04-entrenar-detalle-ejercicio`).
   «Otros de …» en fotos.
 - *Texto en una línea:* el título de una tarjeta con foto puede ir en dos renglones
   (`data-varias-lineas` + `line-clamp-2`); el resto de la regla sigue igual.
+
+## Pantalla de carga (04/12/2026)
+
+Lienzo «Pantalla de carga»: Juan Pablo eligió la B con «ITION» arriba del pulso. Vive en
+`index.html` (HTML, CSS y un script chico, así aparece antes que React): la marca entra
+desenfocada, se dibuja la línea de pulso, «Preparando tu día», y la app se abre en un círculo
+desde el centro (el telón se agujerea con `mask-image` y `--r`). Espera a que `#root` tenga algo
+y a las tipografías, con 2,5 s de mínimo y 5 s de máximo (red de seguridad a los 6,5 s). Una vez
+por sesión (`sessionStorage` `ition-carga`); no aparece con «reducir movimiento» ni en las
+pruebas automáticas (`navigator.webdriver`).
