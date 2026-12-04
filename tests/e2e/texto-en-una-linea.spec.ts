@@ -15,6 +15,10 @@ const PANTALLAS = [
   '/cliente/perfil',
   '/cliente/sueltos',
   '/cliente/rutina/suelto:suelto-cardio-30/suelto-cardio-30-d1',
+  '/cliente/entrenamientos/ejercicios',
+  '/cliente/entrenamientos/ejercicios?q=biceps',
+  '/cliente/ejercicio/curl-de-biceps-con-mancuernas',
+  '/cliente/ejercicio/sentadilla-goblet',
 ]
 
 /** El socio sin profe: elige un plan (demo con `ition.demo.escenario = sin-rutina`). */

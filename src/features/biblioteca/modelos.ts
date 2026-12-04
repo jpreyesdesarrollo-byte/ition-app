@@ -25,7 +25,7 @@ export const EQUIPOS: readonly { id: Equipo; texto: string; detalle: string }[] 
 
 export const TIEMPOS = [20, 30, 45, 60] as const
 
-export const textoZona = (z: string) => ZONAS.find((x) => x.id === z)?.texto ?? z
+export const textoZona = (z: string) => ZONAS.find((x) => x.id === z)?.texto ?? (z === 'cuerpo_completo' ? 'Cuerpo completo' : z)
 export const textoEquipo = (e: string) => EQUIPOS.find((x) => x.id === e)?.texto ?? e
 export const esZona = (z: string): z is Zona => ZONAS.some((x) => x.id === z)
 export const esEquipo = (e: string): e is Equipo => EQUIPOS.some((x) => x.id === e)

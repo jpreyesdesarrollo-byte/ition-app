@@ -1,180 +1,209 @@
 import * as React from 'react'
-import { CalendarDays, ChartNoAxesColumnIncreasing } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { CalendarDays, ChartNoAxesColumnIncreasing, ChevronRight, Search } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
-import { EstadoCarga, EstadoError } from '@/core/ui/estados'
-import { Hoja } from '@/core/ui/hoja'
-import {
-  agendaDeEntrenamientos,
-  entrenamientoDestacado,
-  proximosEntrenamientos,
-  situacionDeEntrenamientos,
-  type EntrenamientoAgendado,
-  type SituacionEntrenamientos,
-} from '@/domain/agenda'
+import { EstadoCarga, EstadoError, EstadoVacio } from '@/core/ui/estados'
 import type { AsignacionRutina } from '@/domain/modelos'
-import { estadoDelPrograma, programasEnCurso } from '@/domain/vigencia'
+import { cicloEnOrden, seguimientoDe } from '@/domain/seguimiento'
+import { programasEnCurso } from '@/domain/vigencia'
 import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
+import { normalizar } from '@/features/biblioteca/buscar'
+import { rutinasPorZona } from '@/features/biblioteca/filtrar'
+import { textoNivel, textoZona, ZONAS, type Zona } from '@/features/biblioteca/modelos'
+import { EncabezadoEntrenar } from '@/features/biblioteca/pestanas-entrenar'
+import { useCatalogo } from '@/features/catalogo/usar-catalogo'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
-import { Acceso, FilaPrograma, FilaProximo, SinDestacado, TarjetaDestacada } from '@/features/entrenamientos/componentes'
-import { ETIQUETA_ESTADO_PROGRAMA } from '@/features/programa/componentes'
+import { Acceso } from '@/features/entrenamientos/componentes'
 import { useSesionesDelAlumno } from '@/features/sesiones/usar-sesiones-del-alumno'
-import { aFechaISO } from '@/lib/fechas'
-import { rutaDetalleRutina, rutaEntrenamientoActivo, rutaHistorial, rutaPrograma, rutaResumen } from '../rutas'
+import { aFechaISO, type FechaISO } from '@/lib/fechas'
+import { cn } from '@/lib/cn'
+import { rutaDetalleRutina, rutaEjercicios, rutaElegirPlan, rutaEntrenamientos, rutaHistorial, rutaPrograma, rutaSuelto } from '../rutas'
 
-const SIN_DESTACADO: Record<Exclude<SituacionEntrenamientos, 'con_entrenamientos'>, { titulo: string; texto: string }> = {
-  sin_programa: {
-    titulo: 'Todavía no tenés un programa',
-    texto: 'Cuando tu entrenador te asigne una rutina, vas a ver acá tus próximos entrenamientos.',
-  },
-  pausado: {
-    titulo: 'Tu programa está pausado',
-    texto: 'Cuando tu entrenador lo retome, vas a ver acá tus próximos entrenamientos.',
-  },
-  finalizado: {
-    titulo: 'Tu programa terminó',
-    texto: 'Cuando tu entrenador te asigne uno nuevo, lo vas a ver acá.',
-  },
-  sin_proximos: {
-    titulo: 'Sin entrenamientos por ahora',
-    texto: 'No tenés entrenamientos programados en los próximos días.',
-  },
-}
+const NOMBRE_DIA = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 
 /**
- * Entrenamientos del alumno: el entrenamiento que toca (en curso, de hoy o
- * el próximo), los accesos a Mi programa y a Historial, y lo que viene en la
- * semana. Todo sale de la agenda del dominio; las reglas de fechas futuras y
- * de vigencia son las mismas que en el resto de la app.
+ * Entrenar › Rutinas: la rutina del profe (o el plan propio) con sus días en
+ * orden y cuál sigue, y la biblioteca de rutinas del club con buscador y zonas.
+ * Tocar un día de la rutina lo abre para hacerlo hoy; una del club, como
+ * entrenamiento suelto (no mueve la rutina).
  */
 export default function Entrenamientos() {
   const { sesion } = useSesion()
   const navegar = useNavigate()
   const [hoy] = React.useState(() => new Date())
   const hoyISO = aFechaISO(hoy)
-  const [eligiendo, setEligiendo] = React.useState(false)
-  const cerrarHoja = React.useCallback(() => setEligiendo(false), [])
+  const [texto, setTexto] = React.useState('')
+  const [zona, setZona] = React.useState<Zona | null>(null)
 
   const cliente = useClienteDelPerfil(sesion?.usuarioId ?? '')
   const asignaciones = useAsignacionesDelCliente(cliente.data?.id)
   const sesiones = useSesionesDelAlumno(cliente.data?.id)
+  const catalogo = useCatalogo()
 
-  const datos = React.useMemo(() => {
-    if (!asignaciones.data || !sesiones.data) return null
-    const agenda = agendaDeEntrenamientos(asignaciones.data, sesiones.data, hoy)
-    const destacado = entrenamientoDestacado(agenda, asignaciones.data, sesiones.data, hoy)
-    const proximos = proximosEntrenamientos(agenda, destacado, hoy)
-    const programas = new Set([...(destacado ? [destacado] : []), ...proximos].map((e) => e.asignacion.id))
-    return {
-      destacado,
-      proximos,
-      situacion: situacionDeEntrenamientos(asignaciones.data, destacado, hoy),
-      // El programa se nombra solo si en pantalla hay entrenamientos de más de uno.
-      conPrograma: programas.size > 1,
-    }
-  }, [asignaciones.data, sesiones.data, hoy])
+  const enCurso = React.useMemo(() => programasEnCurso(asignaciones.data ?? [], hoyISO), [asignaciones.data, hoyISO])
+  const delProfe = enCurso.find((a) => a.origen !== 'socio')
+  const propia = enCurso.find((a) => a.origen === 'socio')
+  const rutina = delProfe ?? propia
 
-  // Mi programa: los programas que no terminaron; si todos terminaron, se pueden ver igual.
-  const programas = React.useMemo(() => {
-    const todas = asignaciones.data ?? []
-    const enCurso = programasEnCurso(todas, hoyISO)
-    return enCurso.length > 0 ? enCurso : todas
-  }, [asignaciones.data, hoyISO])
+  const sueltos = React.useMemo(() => catalogo.data?.sueltos ?? [], [catalogo.data])
+  const conteo = React.useMemo(() => rutinasPorZona(sueltos), [sueltos])
+  const club = React.useMemo(() => {
+    const q = normalizar(texto)
+    return sueltos.filter((s) => {
+      if (zona && !s.zonas?.includes(zona)) return false
+      if (!q) return true
+      const donde = normalizar(`${s.nombre} ${s.objetivo ?? ''} ${(s.zonas ?? []).map(textoZona).join(' ')}`)
+      return q.split(' ').every((p) => donde.includes(p))
+    })
+  }, [sueltos, texto, zona])
 
-  const abrirProgramas =
-    programas.length === 0 ? null : programas.length === 1 ? () => navegar(rutaPrograma(programas[0]!.id)) : () => setEligiendo(true)
-
-  const accionDestacado = (e: EntrenamientoAgendado) => {
-    // Un día que todavía no llegó solo se consulta: el detalle no deja empezarlo.
-    if (e.estado === 'programado') navegar(rutaDetalleRutina(e.asignacion.id, e.dia.id, e.fecha))
-    else navegar(rutaEntrenamientoActivo(e.asignacion.id, e.dia.id, e.fecha))
-  }
-  const abrirFila = (e: EntrenamientoAgendado) => {
-    if (e.estado === 'completado' && e.sesion) navegar(rutaResumen(e.sesion.id))
-    else navegar(rutaDetalleRutina(e.asignacion.id, e.dia.id, e.fecha))
-  }
-
-  const error = cliente.isError || asignaciones.isError || sesiones.isError
-  const cargando = cliente.isPending || (cliente.data && (asignaciones.isPending || sesiones.isPending))
+  const error = cliente.isError || asignaciones.isError || catalogo.isError
+  const cargando = cliente.isPending || (cliente.data && asignaciones.isPending) || catalogo.isPending
 
   return (
     <div className="space-y-5">
-      <header className="animate-aparecer pt-2">
-        <h1 className="text-[28px] leading-none font-bold tracking-[-0.025em]">Entrenamientos</h1>
-        <p className="mt-1.5 text-[15px] text-tinta-suave">Tu programa y sesiones</p>
-      </header>
-
+      <EncabezadoEntrenar rutinas={rutaEntrenamientos()} ejercicios={rutaEjercicios()} />
       {error ? (
         <EstadoError
           alReintentar={() => {
             void cliente.refetch()
             void asignaciones.refetch()
-            sesiones.refetch()
+            void catalogo.refetch()
           }}
         />
-      ) : cargando || !datos ? (
-        <EstadoCarga etiqueta="Cargando tus entrenamientos" />
+      ) : cargando ? (
+        <EstadoCarga etiqueta="Cargando tus rutinas" />
       ) : (
-        <div className="animate-aparecer space-y-5">
-          {datos.destacado ? (
-            <TarjetaDestacada
-              entrenamiento={datos.destacado}
-              hoy={hoyISO}
-              conPrograma={datos.conPrograma}
-              alAccion={() => accionDestacado(datos.destacado!)}
+        <div className="animate-aparecer space-y-6">
+          <label className="relative block">
+            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-tinta-tenue" />
+            <input
+              type="search"
+              aria-label="Buscar rutina o músculo"
+              placeholder="Buscar rutina o músculo"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              className="h-11 w-full rounded-full border border-linea-fuerte bg-superficie pr-4 pl-10 text-[15px] outline-none focus:border-marca-elegido"
+            />
+          </label>
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+            {ZONAS.filter((z) => conteo[z.id] > 0).map((z) => (
+              <button
+                key={z.id}
+                type="button"
+                aria-pressed={zona === z.id}
+                onClick={() => setZona((x) => (x === z.id ? null : z.id))}
+                className={cn(
+                  'h-10 shrink-0 rounded-full border px-4 text-[14px] whitespace-nowrap transition-colors',
+                  zona === z.id ? 'border-[1.5px] border-marca-elegido font-semibold text-marca-elegido' : 'border-linea-fuerte bg-superficie text-tinta',
+                )}
+              >
+                {z.texto} <span className="text-tinta-tenue">{conteo[z.id]}</span>
+              </button>
+            ))}
+          </div>
+
+          {rutina ? (
+            <TuRutina
+              a={rutina}
+              propia={!delProfe}
+              sesiones={sesiones.data ?? []}
+              hoyISO={hoyISO}
+              alAbrirPrograma={() => navegar(rutaPrograma(rutina.id))}
             />
           ) : (
-            datos.situacion !== 'con_entrenamientos' && <SinDestacado {...SIN_DESTACADO[datos.situacion]} />
+            <Link to={rutaElegirPlan()} className="flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-linea bg-superficie px-4 active:opacity-70">
+              <span>
+                <span className="block text-[16px] font-semibold">Elegí tu plan</span>
+                <span className="block text-[13.5px] text-tinta-suave">Todavía no tenés una rutina de tu profe.</span>
+              </span>
+              <ChevronRight aria-hidden className="size-5 text-tinta-suave" />
+            </Link>
           )}
 
           <nav aria-label="Accesos" className="divide-y divide-linea border-y border-linea">
-            <Acceso
-              icono={CalendarDays}
-              titulo="Mi programa"
-              texto={programas.length === 0 ? 'Sin programas asignados' : 'Ver tus rutinas'}
-              alTocar={abrirProgramas}
-            />
-            <Acceso
-              icono={ChartNoAxesColumnIncreasing}
-              titulo="Historial"
-              texto="Mis entrenamientos"
-              alTocar={() => navegar(rutaHistorial())}
-            />
+            <Acceso icono={ChartNoAxesColumnIncreasing} titulo="Historial" texto="Mis entrenamientos" alTocar={() => navegar(rutaHistorial())} />
           </nav>
 
-          {(datos.destacado || datos.proximos.length > 0) && (
-            <section aria-labelledby="titulo-proximos" className="pt-1">
-              <h2 id="titulo-proximos" className="text-[22px] font-semibold tracking-[-0.02em]">
-                Próximos entrenamientos
-              </h2>
-              {datos.proximos.length > 0 ? (
-                <ul className="mt-3 border-t border-linea" aria-labelledby="titulo-proximos">
-                  {datos.proximos.map((e) => (
-                    <FilaProximo key={e.id} entrenamiento={e} hoy={hoyISO} conPrograma={datos.conPrograma} alAbrir={() => abrirFila(e)} />
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-[14px] text-tinta-suave">No hay más entrenamientos en los próximos 7 días.</p>
-              )}
-            </section>
-          )}
+          <section aria-labelledby="titulo-club">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="titulo-club" className="text-[20px] font-semibold tracking-[-0.02em]">Del club</h2>
+              <span className="text-[13.5px] text-tinta-suave">{club.length} {club.length === 1 ? 'rutina' : 'rutinas'}</span>
+            </div>
+            {club.length === 0 ? (
+              <div className="mt-3">
+                <EstadoVacio titulo="No encontramos rutinas" texto="Probá con otra palabra o sacá la zona elegida." />
+              </div>
+            ) : (
+              <ul className="mt-2 divide-y divide-linea overflow-hidden rounded-[16px] border border-linea bg-superficie">
+                {club.map((s) => (
+                  <li key={s.id}>
+                    <Link to={rutaSuelto(s.id, hoyISO)} className="flex min-h-[64px] items-center gap-3 px-4 py-3 active:opacity-70">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[16px] font-medium">{s.nombre}</span>
+                        <span className="mt-0.5 block truncate text-[13.5px] text-tinta-suave">
+                          {[s.minutos ? `${s.minutos} min` : null, textoNivel(s.nivel), `${s.dias[0]?.items.length ?? 0} ejercicios`].filter(Boolean).join(' · ')}
+                        </span>
+                      </span>
+                      <ChevronRight aria-hidden className="size-4 shrink-0 text-tinta-suave" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       )}
-
-      {eligiendo && (
-        <Hoja titulo="Mis programas" idTitulo="titulo-mis-programas" alCerrar={cerrarHoja}>
-          <ul className="mt-3 border-t border-linea">
-            {programas.map((a: AsignacionRutina) => (
-              <FilaPrograma
-                key={a.id}
-                nombre={a.plantilla.nombre}
-                estado={ETIQUETA_ESTADO_PROGRAMA[estadoDelPrograma(a, hoyISO)]}
-                alAbrir={() => navegar(rutaPrograma(a.id))}
-              />
-            ))}
-          </ul>
-        </Hoja>
-      )}
     </div>
+  )
+}
+
+function TuRutina({
+  a,
+  propia,
+  sesiones,
+  hoyISO,
+  alAbrirPrograma,
+}: {
+  a: AsignacionRutina
+  propia: boolean
+  sesiones: Parameters<typeof cicloEnOrden>[1]
+  hoyISO: FechaISO
+  alAbrirPrograma: () => void
+}) {
+  const fijos = seguimientoDe(a) === 'dias_fijos'
+  const ciclo = fijos ? null : cicloEnOrden(a, sesiones)
+  const titulo = propia ? 'Tu plan' : 'Tu rutina'
+  return (
+    <section aria-labelledby="titulo-tu-rutina">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="titulo-tu-rutina" className="text-[20px] font-semibold tracking-[-0.02em]">
+          {titulo} <span className="font-normal text-tinta-suave">· {a.plantilla.nombre}</span>
+        </h2>
+        <button type="button" onClick={alAbrirPrograma} className="inline-flex h-11 shrink-0 items-center gap-1 text-[14px] text-tinta-suave">
+          <CalendarDays aria-hidden className="size-4" /> Ver
+        </button>
+      </div>
+      <p className="text-[13.5px] text-tinta-suave">{fijos ? 'Con días fijos' : 'En orden, cuando vengas'}</p>
+      <ul className="mt-2 divide-y divide-linea overflow-hidden rounded-[16px] border border-linea bg-superficie">
+        {a.plantilla.dias.map((d, i) => {
+          const estado = ciclo?.[i]?.estado
+          const dias = a.calendario.filter((c) => c.diaId === d.id).map((c) => NOMBRE_DIA[c.diaSemana]).join(' y ')
+          return (
+            <li key={d.id}>
+              <Link to={rutaDetalleRutina(a.id, d.id, hoyISO)} className="flex min-h-[56px] items-center gap-3 px-4 py-2.5 active:opacity-70">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[16px] font-medium">{d.nombre}</span>
+                  <span className="block text-[13px] text-tinta-suave">{fijos ? dias || `Día ${i + 1}` : `Día ${i + 1}`}</span>
+                </span>
+                {estado === 'sigue' && <span className="text-[13.5px] font-semibold text-marca-elegido">Sigue</span>}
+                {estado === 'hecho' && <span className="text-[13.5px] text-tinta-suave">Hecho</span>}
+                <ChevronRight aria-hidden className="size-4 shrink-0 text-tinta-suave" />
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }

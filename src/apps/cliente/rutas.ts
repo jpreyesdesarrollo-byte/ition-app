@@ -41,6 +41,20 @@ export function rutaEntrenamientos(): string {
   return '/cliente/entrenamientos'
 }
 
+/** Entrenar › Ejercicios: la biblioteca de ejercicios del club, con la búsqueda en la dirección. */
+export function rutaEjercicios(f: { q?: string; zona?: string } = {}): string {
+  const q = new URLSearchParams()
+  if (f.q) q.set('q', f.q)
+  if (f.zona) q.set('zona', f.zona)
+  const texto = q.toString()
+  return texto ? `/cliente/entrenamientos/ejercicios?${texto}` : '/cliente/entrenamientos/ejercicios'
+}
+
+/** La ficha de un ejercicio de la biblioteca (video, cómo se hace y qué tener en cuenta). */
+export function rutaEjercicio(id: string): string {
+  return `/cliente/ejercicio/${encodeURIComponent(id)}`
+}
+
 /** Historial de entrenamientos (por ahora, la ruta y su lugar en la navegación). */
 export function rutaHistorial(): string {
   return '/cliente/entrenamientos/historial'

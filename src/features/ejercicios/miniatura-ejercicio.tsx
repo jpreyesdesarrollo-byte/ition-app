@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn'
  * visual) o un recurso provisorio que lo dice. Nunca la foto de otro
  * ejercicio como si fuera la demostración correcta.
  */
-export function MiniaturaEjercicio({ claveFoto, nombre, className }: { claveFoto: string | null | undefined; nombre: string; className?: string }) {
+export function MiniaturaEjercicio({ claveFoto, nombre, className, soloIcono }: { claveFoto: string | null | undefined; nombre: string; className?: string; soloIcono?: boolean }) {
   const foto = useFotoDeEjercicio(claveFoto)
   if (foto) {
     const chica = foto.tamanos[0]?.src ?? foto.src
@@ -29,9 +29,11 @@ export function MiniaturaEjercicio({ claveFoto, nombre, className }: { claveFoto
       className={cn('flex flex-col items-center justify-center gap-0.5 border border-linea bg-fondo text-tinta-tenue', className)}
     >
       <Dumbbell aria-hidden className="size-[18px] rotate-45" strokeWidth={1.6} />
-      <span aria-hidden className="text-[10px] leading-none">
-        Foto pendiente
-      </span>
+      {!soloIcono && (
+        <span aria-hidden className="text-[10px] leading-none">
+          Foto pendiente
+        </span>
+      )}
     </span>
   )
 }

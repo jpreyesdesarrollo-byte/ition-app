@@ -8,7 +8,7 @@ import { useEnLinea } from '@/core/ui/usar-en-linea'
 
 const NAVEGACION: ItemNavegacion[] = [
   { a: '/cliente', etiqueta: 'Inicio', icono: House, exacta: true, rellenoActivo: true },
-  { a: '/cliente/entrenamientos', etiqueta: 'Rutina', icono: Dumbbell, claseIcono: 'rotate-45' },
+  { a: '/cliente/entrenamientos', etiqueta: 'Entrenar', icono: Dumbbell, claseIcono: 'rotate-45' },
   { a: '/cliente/acceso', etiqueta: 'Acceso', icono: QrCode },
   { a: '/cliente/progreso', etiqueta: 'Progreso', icono: ChartNoAxesColumnIncreasing },
   { a: '/cliente/perfil', etiqueta: 'Perfil', icono: UserRound },
