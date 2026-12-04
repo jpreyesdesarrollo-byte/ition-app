@@ -24,6 +24,9 @@ Piel nueva (03/12/2026), la misma que el panel de ITION. El diseño anterior
 - El azul de la marca `#07566D` es la barra de abajo, flotante a 14 px de los
   bordes; lo elegido en turquesa `#077685` con borde o subrayado, nunca
   relleno. Rojo `#C2412D` para lo vencido.
+- Excepción en Entrenar (04/12, Juan Pablo eligió la E2): la serie de ahora va
+  en turquesa claro `#E4F0F2` con borde turquesa y el botón principal en el
+  azul de la marca.
 - Títulos de pantalla (`h1`) en Jost; el resto en Inter. Solo tema claro (el
   oscuro se sacó por ahora).
 - Íconos de lucide-react con el mismo grosor. Espaciado en múltiplos de 4/8.
@@ -122,4 +125,27 @@ el Inicio del 02/12 (semana para tocar y tarjeta del día).
 - *Acceso y Perfil* usan la misma cuota (`cuotaDeLaDemo`): Acceso muestra el QR
   en una hoja con el socio, su plan y «Cuota al día hasta…» (o vencida, en
   rojo); Perfil suma la fila «Cuota» y «ver la cuota vencida» en la demo.
+
+## Rutina, Entrenar y Progreso como el lienzo (04/12/2026)
+
+Diseño y plan en `docs/superpowers/` (`2026-12-04-rutina-entreno-progreso`).
+Lienzo: página «Rutina, entreno y progreso».
+- *Detalle de la rutina (A):* `EncabezadoRutina` es la foto a todo el ancho con
+  «Día X de Y» (o «Del club») y el nombre en Jost; la hoja blanca sube encima con
+  las pestañas por día (`nav` «Días de la rutina», links al mismo detalle de otro
+  día; no en sueltos ni planes de un día) y la lista.
+- *Entrenar (E2):* `DemostracionEjercicio` con `portada` (foto a todo el ancho,
+  velo de la marca, barra con volver, avance, pausa y opciones). Las series:
+  `SerieAbierta` (la de ahora, o la que se tocó: kilos de a 2,5 y repeticiones
+  grandes, «La vez pasada» con `vezPasada`) y `SerieCerrada` (una línea; tocarla
+  la abre). Abajo, «Ejercicios» y «Hice la serie N» en el azul de la marca;
+  sin pendientes, «Siguiente ejercicio» / «Finalizar». «Pasar al siguiente
+  ejercicio» deja series sin hacer.
+- *Progreso (P3):* con historial, `PortadaProgreso` (foto con velo, el mes con
+  «Tu mejor mes hasta ahora» solo si es cierto, tres cifras de vidrio, esta
+  semana, por semana con la meta y los últimos, que abren su resumen). Debajo,
+  «Más detalle» con el período y Fuerza, Constancia y Rendimiento de siempre.
+  Sin historial, el estado inicial de antes.
+- Cálculos en `src/domain/resumen-progreso.ts`: `vezPasada`, `resumenDelMes`,
+  `semanaDeLaRutina`, `porSemana`.
 

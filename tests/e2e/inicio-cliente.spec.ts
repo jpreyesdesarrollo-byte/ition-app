@@ -47,14 +47,19 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     await page.locator('section[aria-labelledby="titulo-portada"]').getByRole('button', { name: 'Ver rutina' }).click()
     const filas = page.getByRole('list', { name: 'Ejercicios' }).getByRole('button')
     await expect(filas.first()).toBeVisible()
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
-    const ultimo = await filas.last().boundingBox()
-    const boton = await page
-      .getByRole('button', {
-        name: /^(Comenzar entrenamiento|Ver resumen|Registrar entrenamiento|Continuar entrenamiento|Disponible el .+)$/,
+    const boton = page.getByRole('button', {
+      name: /^(Comenzar entrenamiento|Ver resumen|Registrar entrenamiento|Continuar entrenamiento|Disponible el .+)$/,
+    })
+    // Abajo de todo, la última fila queda arriba del botón fijo (se vuelve a bajar
+    // por si la pantalla todavía se estaba acomodando al abrir).
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+        const ultimo = await filas.last().boundingBox()
+        const caja = await boton.boundingBox()
+        return !!ultimo && !!caja && ultimo.y + ultimo.height <= caja.y
       })
-      .boundingBox()
-    expect(ultimo && boton && ultimo.y + ultimo.height <= boton.y).toBeTruthy()
+      .toBe(true)
 
     // Ficha del ejercicio.
     await filas.first().click()
