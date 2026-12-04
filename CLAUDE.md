@@ -149,3 +149,18 @@ Lienzo: página «Rutina, entreno y progreso».
 - Cálculos en `src/domain/resumen-progreso.ts`: `vezPasada`, `resumenDelMes`,
   `semanaDeLaRutina`, `porSemana`.
 
+
+## Panel con el diseño anterior (04/12/2026)
+
+Juan Pablo quiere mostrar las dos versiones del panel a la vez para que su
+socio elija. El panel nuevo es `app-ition.automatia-uy.workers.dev`; el
+anterior (rama `panel-diseno-anterior` del panel, congelada el 02/12) se
+publica con esta demo en `…github.io/ition-app/panel-anterior/`.
+- `public/panel-anterior/` es el build de esa rama (solo datos de
+  demostración), hecho con `vite build --base /ition-app/panel-anterior/` y
+  `BrowserRouter` con `basename` = `BASE_URL` (cambio local, sin commit en la rama).
+- `public/404.html` es una copia de su `index.html`: GitHub Pages lo sirve en
+  las direcciones del panel (`/panel-anterior/socios`…) y el panel las resuelve.
+  La app usa rutas con `#`, así que no le afecta.
+- Para rehacerlo: worktree de la rama, `npm ci`, el cambio del `basename`,
+  el build y copiar `dist` a `public/panel-anterior/` (sin `_headers`).
