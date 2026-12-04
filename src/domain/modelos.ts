@@ -103,6 +103,11 @@ export interface AsignacionRutina {
    * o un entrenamiento suelto (no es una asignación: se arma para entrenarlo y registrarlo).
    */
   origen?: 'profe' | 'socio' | 'suelto'
+  /**
+   * Cómo la sigue el socio (0030 del panel): en orden (el día que sigue al último)
+   * o con días fijos (el calendario). Sin el campo: días fijos si hay calendario.
+   */
+  seguimiento?: 'orden' | 'dias_fijos'
 }
 
 export type EstadoSesion = 'en_curso' | 'completada' | 'abandonada'

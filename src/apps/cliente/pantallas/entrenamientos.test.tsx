@@ -13,7 +13,7 @@ import { rutaEntrenamientos } from '../rutas'
  * Demo: Fuerza (lunes Piernas, miércoles Torso, viernes Cuerpo completo) y
  * Movilidad (sábados). Hoy es el lunes 16/11/2026 al mediodía.
  */
-const fuerza = ASIGNACIONES_DEMO[0]!
+const fuerza = { ...ASIGNACIONES_DEMO[0]!, seguimiento: 'dias_fijos' as const } // esta prueba es de días fijos
 const movilidad = ASIGNACIONES_DEMO[1]!
 const dia = (a: AsignacionRutina, nombre: string) => a.plantilla.dias.find((d) => d.nombre === nombre)!
 const HOY = '2026-11-16'
@@ -25,7 +25,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 function conAsignaciones(asignaciones: AsignacionRutina[]): Repositorios {
-  const base = crearRepositoriosDemo()
+  const base = crearRepositoriosDemo({ diasFijos: true })
   return { ...base, asignaciones: { delCliente: async () => asignaciones } }
 }
 
@@ -53,7 +53,7 @@ const tarjeta = () => screen.findByRole('region', { name: 'Entrenamiento destaca
 describe('Entrenamientos', () => {
   it('pendiente de hoy: se destaca para iniciar y no se repite en la lista', async () => {
     const usuario = userEvent.setup()
-    const { router } = montarCliente(crearRepositoriosDemo(), rutaEntrenamientos())
+    const { router } = montarCliente(crearRepositoriosDemo({ diasFijos: true }), rutaEntrenamientos())
     const t = await tarjeta()
     expect(within(t).getByText('Para hoy')).toBeInTheDocument()
     expect(within(t).getByRole('heading', { name: 'Piernas' })).toBeInTheDocument()
@@ -82,7 +82,7 @@ describe('Entrenamientos', () => {
   it('sesión en curso: tiene prioridad y se continúa, aunque sea de otro día', async () => {
     const usuario = userEvent.setup()
     await guardarSesion(fuerza, 'Cuerpo completo', '2026-11-13')
-    const { router } = montarCliente(crearRepositoriosDemo(), rutaEntrenamientos())
+    const { router } = montarCliente(crearRepositoriosDemo({ diasFijos: true }), rutaEntrenamientos())
     const t = await tarjeta()
     expect(within(t).getByText('En curso · Vie 13')).toBeInTheDocument()
     expect(within(t).getByRole('heading', { name: 'Cuerpo completo' })).toBeInTheDocument()
@@ -95,7 +95,7 @@ describe('Entrenamientos', () => {
   it('con lo de hoy hecho, destaca el próximo: se consulta, pero no se inicia', async () => {
     const usuario = userEvent.setup()
     const hecha = await guardarSesion(fuerza, 'Piernas', HOY, true)
-    const { router } = montarCliente(crearRepositoriosDemo(), rutaEntrenamientos())
+    const { router } = montarCliente(crearRepositoriosDemo({ diasFijos: true }), rutaEntrenamientos())
     const t = await tarjeta()
     expect(within(t).getByText('Próximo · Mié 18')).toBeInTheDocument()
     expect(within(t).queryByRole('button', { name: /Iniciar|Continuar/ })).not.toBeInTheDocument()
@@ -154,7 +154,7 @@ describe('Entrenamientos', () => {
 
   it('Historial tiene su ruta y no lleva a una pantalla rota', async () => {
     const usuario = userEvent.setup()
-    const { router } = montarCliente(crearRepositoriosDemo(), rutaEntrenamientos())
+    const { router } = montarCliente(crearRepositoriosDemo({ diasFijos: true }), rutaEntrenamientos())
     await tarjeta()
     await usuario.click(screen.getByRole('button', { name: /Historial/ }))
     expect(router.state.location.pathname).toBe('/cliente/entrenamientos/historial')

@@ -2,6 +2,7 @@ import { aFechaISO, desdeFechaISO, diaSemanaISO, sumarDias, type FechaISO } from
 import type { AsignacionRutina, DiaEntrenamiento, DiaSemana, Id } from './modelos'
 import { constancia } from './progreso'
 import { lunesDe } from './semana'
+import { seguimientoDe } from './seguimiento'
 import type { SesionActiva } from './sesion-activa'
 import { dentroDelPrograma, estadoDelPrograma, programaVigenteEn, type EstadoPrograma } from './vigencia'
 
@@ -12,6 +13,7 @@ import { dentroDelPrograma, estadoDelPrograma, programaVigenteEn, type EstadoPro
  */
 
 /** Una sesión programada: una rutina en una fecha. La identidad es la asignación y la fecha. */
+
 export interface SesionProgramada {
   id: string
   asignacionId: Id
@@ -22,6 +24,7 @@ export interface SesionProgramada {
 export const idSesionProgramada = (asignacionId: Id, fecha: FechaISO) => `${asignacionId}|${fecha}`
 
 function citaEn(a: AsignacionRutina, fecha: Date): DiaEntrenamiento | null {
+  if (seguimientoDe(a) === 'orden') return null
   const diaSemana = diaSemanaISO(fecha) as DiaSemana
   const cita = a.calendario.find((c) => c.diaSemana === diaSemana)
   return (cita && a.plantilla.dias.find((d) => d.id === cita.diaId)) ?? null

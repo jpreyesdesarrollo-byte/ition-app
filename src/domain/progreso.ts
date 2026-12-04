@@ -1,5 +1,6 @@
 import { aFechaISO, desdeFechaISO, diaSemanaISO, sumarDias, type FechaISO } from '@/lib/fechas'
 import type { AsignacionRutina, Id, UnidadCarga } from './modelos'
+import { metaSemanal, seguimientoDe } from './seguimiento'
 import { lunesDe } from './semana'
 import { programaVigenteEn } from './vigencia'
 import type { EjercicioSesion, SerieSesion, SesionActiva } from './sesion-activa'
@@ -213,7 +214,7 @@ export function programadaEn(
   const iso = aFechaISO(fecha)
   const diaSemana = diaSemanaISO(fecha)
   for (const a of asignaciones) {
-    if (!programaVigenteEn(a, iso, hoyISO)) continue
+    if (seguimientoDe(a) === 'orden' || !programaVigenteEn(a, iso, hoyISO)) continue
     const cita = a.calendario.find((c) => c.diaSemana === diaSemana)
     if (cita && a.plantilla.dias.some((d) => d.id === cita.diaId)) return { asignacionId: a.id, diaId: cita.diaId }
   }
@@ -269,6 +270,14 @@ function contarSemana(
     // Hoy no cuenta como faltado mientras el día no terminó.
     if (iso === hoyISO && !completadas.some((s) => s.fecha === iso && s.asignacionId === toca.asignacionId)) continue
     programadasPor.set(toca.asignacionId, (programadasPor.get(toca.asignacionId) ?? 0) + 1)
+  }
+  // En orden la meta de la semana es la cantidad de días de la rutina; mientras la
+  // semana no terminó, lo que falta todavía no cuenta como faltado.
+  for (const a of asignaciones) {
+    if (seguimientoDe(a) !== 'orden' || !programaVigenteEn(a, desde, hoyISO) && !programaVigenteEn(a, hasta, hoyISO)) continue
+    const hechas = hechasPor.get(a.id) ?? 0
+    const meta = metaSemanal(a)
+    programadasPor.set(a.id, hasta < hoyISO ? meta : Math.min(meta, hechas))
   }
   let programadas = 0
   let cumplidas = 0

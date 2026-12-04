@@ -87,7 +87,7 @@ function crearRouter(config: ConfigApp) {
 function crearRepositorios(config: ConfigApp): Repositorios {
   if (config.modo === 'demo') {
     const escenario = escenarioDemo()
-    return crearRepositoriosDemo({ sinHistorial: escenario === 'nuevo', sinRutina: escenario === 'sin-rutina' })
+    return crearRepositoriosDemo({ sinHistorial: escenario === 'nuevo', sinRutina: escenario === 'sin-rutina', diasFijos: escenario === 'dias-fijos' })
   }
   // Los repositorios sobre Supabase llegan cuando exista el proyecto.
   const pendiente = () => Promise.reject(new Error('La conexión con Supabase todavía no está implementada.'))

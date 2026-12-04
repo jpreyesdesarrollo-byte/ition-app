@@ -1,5 +1,6 @@
 import { aFechaISO, diaSemanaISO, sumarDias, type FechaISO } from '@/lib/fechas'
 import type { AsignacionRutina, DiaEntrenamiento, DiaSemana, Id } from './modelos'
+import { seguimientoDe } from './seguimiento'
 import { programaVigenteEn } from './vigencia'
 
 export type EstadoDia = 'completado' | 'en_curso' | 'programado' | 'no_realizado' | 'descanso'
@@ -44,7 +45,8 @@ export function construirSemana(
 
     let entrenamiento: DiaDeSemana['entrenamiento'] = null
     for (const a of asignaciones) {
-      if (!programaVigenteEn(a, iso, hoyISO)) continue
+      // En orden no hay días de la semana: no se programa ni se marca «no realizado».
+      if (seguimientoDe(a) === 'orden' || !programaVigenteEn(a, iso, hoyISO)) continue
       const cita = a.calendario.find((c) => c.diaSemana === diaSemana)
       const dia = cita && a.plantilla.dias.find((d) => d.id === cita.diaId)
       if (dia) {

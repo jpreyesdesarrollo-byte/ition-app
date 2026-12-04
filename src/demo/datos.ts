@@ -136,6 +136,8 @@ export const ASIGNACIONES_DEMO: AsignacionRutina[] = [
     fechaInicio: '2026-01-05',
     fechaFin: null,
     estado: 'activa',
+    // En orden (0030): el calendario queda para el historial de la demo y para `?escenario=dias-fijos`.
+    seguimiento: 'orden',
     calendario: [
       { diaSemana: 1, diaId: inferior.id },
       { diaSemana: 3, diaId: superior.id },

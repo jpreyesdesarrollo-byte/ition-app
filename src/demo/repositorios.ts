@@ -26,12 +26,16 @@ export function crearRepositoriosDemo(
     sinHibrido?: boolean
     /** Un socio sin profe ni rutina: elige un plan del catálogo. */
     sinRutina?: boolean
+    /** La rutina del profe en días fijos (lunes, miércoles y viernes) en vez de en orden. */
+    diasFijos?: boolean
     /** Otro catálogo (pruebas): por defecto, el copiado del panel. */
     catalogo?: Catalogo
   } = {},
 ): Repositorios {
   const hoy = opciones.hoy ?? (() => new Date())
-  const asignaciones = opciones.sinAsignaciones || opciones.sinRutina ? [] : ASIGNACIONES_DEMO
+  const asignaciones = opciones.sinAsignaciones || opciones.sinRutina
+    ? []
+    : opciones.diasFijos ? ASIGNACIONES_DEMO.map((x) => (x.seguimiento ? { ...x, seguimiento: 'dias_fijos' as const } : x)) : ASIGNACIONES_DEMO
   const catalogo = opciones.catalogo ?? (catalogoJson as Catalogo)
   const propia = (clienteId: string) => {
     const p = leerPlanPropio(clienteId)

@@ -9,7 +9,7 @@ import { aFechaISO, sumarDias } from '@/lib/fechas'
 import { montarCliente } from '@/test/montar'
 import { rutaPrograma } from '../rutas'
 
-const fuerza = ASIGNACIONES_DEMO[0]!
+const fuerza = { ...ASIGNACIONES_DEMO[0]!, seguimiento: 'dias_fijos' as const } // esta prueba es de días fijos
 const movilidad = ASIGNACIONES_DEMO[1]!
 const dia = (nombre: string) => [...fuerza.plantilla.dias, ...movilidad.plantilla.dias].find((d) => d.nombre === nombre)!
 const lunesPasado = sumarDias(lunesDe(new Date()), -7)
@@ -33,7 +33,7 @@ function sesion(asignacionId: string, nombreDia: string, fecha: string, estado: 
 }
 
 function repos(historial: SesionActiva[]) {
-  const base = crearRepositoriosDemo()
+  const base = crearRepositoriosDemo({ diasFijos: true })
   return { ...base, sesiones: { ...base.sesiones, historial: async () => historial } }
 }
 

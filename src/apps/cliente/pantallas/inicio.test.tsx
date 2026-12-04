@@ -10,7 +10,7 @@ const montar = (repos: Repositorios) => montarCliente(repos)
 
 describe('Inicio del cliente', () => {
   it('muestra el saludo, la semana completa y el programa', async () => {
-    montar(crearRepositoriosDemo())
+    montar(crearRepositoriosDemo({ diasFijos: true }))
     expect(await screen.findByRole('heading', { name: 'Hola, Martín' })).toBeInTheDocument()
     const semana = await screen.findByRole('region', { name: /tu semana/i })
     expect(within(semana).getAllByRole('button')).toHaveLength(7)
@@ -24,7 +24,7 @@ describe('Inicio del cliente', () => {
 
   it('Mi programa abre la rutina de cada fila', async () => {
     const usuario = userEvent.setup()
-    montar(crearRepositoriosDemo())
+    montar(crearRepositoriosDemo({ diasFijos: true }))
     const programa = await screen.findByRole('region', { name: 'Mi programa' })
     await usuario.click(within(programa).getByRole('button', { name: /Fuerza/ }))
     // La pantalla del programa de esa rutina.
@@ -33,7 +33,7 @@ describe('Inicio del cliente', () => {
 
   it('cambia el día seleccionado y el botón lleva al detalle de ese entrenamiento', async () => {
     const usuario = userEvent.setup()
-    montar(crearRepositoriosDemo())
+    montar(crearRepositoriosDemo({ diasFijos: true }))
     const semana = await screen.findByRole('region', { name: /tu semana/i })
     const dias = within(semana).getAllByRole('button')
     // El domingo nunca tiene entrenamiento en la demo.
@@ -57,7 +57,7 @@ describe('Inicio del cliente', () => {
     vi.setSystemTime(new Date(2026, 10, 18, 12))
     try {
       const usuario = userEvent.setup()
-      montar(crearRepositoriosDemo())
+      montar(crearRepositoriosDemo({ diasFijos: true }))
       const semana = await screen.findByRole('region', { name: /tu semana/i })
       await usuario.click(within(semana).getAllByRole('button')[4]!)
       expect(await screen.findByRole('heading', { name: 'Cuerpo completo' })).toBeInTheDocument()
@@ -75,7 +75,7 @@ describe('Inicio del cliente', () => {
 
   it('el botón sigue el estado real del día y el descanso no tiene botón', async () => {
     const usuario = userEvent.setup()
-    const repos = crearRepositoriosDemo()
+    const repos = crearRepositoriosDemo({ diasFijos: true })
     // Una sesión empezada el lunes de esta semana.
     montar({
       ...repos,
@@ -97,7 +97,7 @@ describe('Inicio del cliente', () => {
 
   it('un día completado lo marca con un tilde en la semana y en el entrenamiento', async () => {
     const usuario = userEvent.setup()
-    const repos = crearRepositoriosDemo()
+    const repos = crearRepositoriosDemo({ diasFijos: true })
     montar({ ...repos, sesiones: { fechasCompletadas: async (_c, desde) => [desde], fechasEnCurso: async () => [], historial: async () => [] } })
     const semana = await screen.findByRole('region', { name: /tu semana/i })
     const lunes = within(semana).getAllByRole('button')[0]!
@@ -108,7 +108,7 @@ describe('Inicio del cliente', () => {
 
   it('marca hoy aparte del día elegido y no presenta otro día como si fuera hoy', async () => {
     const usuario = userEvent.setup()
-    montar(crearRepositoriosDemo())
+    montar(crearRepositoriosDemo({ diasFijos: true }))
     const semana = await screen.findByRole('region', { name: /tu semana/i })
     const hoy = within(semana)
       .getAllByRole('button')
@@ -127,7 +127,7 @@ describe('Inicio del cliente', () => {
   it('la foto de tren inferior sigue la preferencia y no se usa en otros entrenamientos', async () => {
     const usuario = userEvent.setup()
     window.localStorage.setItem(`ition.preferencia-fotos.${PERFIL_DEMO.usuarioId}`, 'masculina')
-    montar(crearRepositoriosDemo())
+    montar(crearRepositoriosDemo({ diasFijos: true }))
     const semana = await screen.findByRole('region', { name: /tu semana/i })
     const dias = within(semana).getAllByRole('button')
     await usuario.click(dias[0]!) // lunes: Piernas, fuerza de tren inferior
@@ -145,7 +145,7 @@ describe('Inicio del cliente', () => {
   it('sin preferencia elegida, no deduce nada: usa la predeterminada', async () => {
     const usuario = userEvent.setup()
     window.localStorage.clear()
-    montar(crearRepositoriosDemo())
+    montar(crearRepositoriosDemo({ diasFijos: true }))
     const semana = await screen.findByRole('region', { name: /tu semana/i })
     await usuario.click(within(semana).getAllByRole('button')[0]!)
     const piernas = await screen.findByRole('region', { name: 'Piernas' })
@@ -155,7 +155,7 @@ describe('Inicio del cliente', () => {
   it('cada categoría usa su portada en la tarjeta y en el día, según la preferencia', async () => {
     const usuario = userEvent.setup()
     window.localStorage.setItem(`ition.preferencia-fotos.${PERFIL_DEMO.usuarioId}`, 'masculina')
-    montar(crearRepositoriosDemo())
+    montar(crearRepositoriosDemo({ diasFijos: true }))
     const semana = await screen.findByRole('region', { name: /tu semana/i })
     const dias = within(semana).getAllByRole('button')
     await usuario.click(dias[5]!) // sábado: Movilidad activa
@@ -183,7 +183,7 @@ describe('Inicio del cliente', () => {
     ] as const) {
       window.localStorage.setItem(clave, preferencia)
       const usuario = userEvent.setup()
-      const { unmount } = montar(crearRepositoriosDemo())
+      const { unmount } = montar(crearRepositoriosDemo({ diasFijos: true }))
       const semana = await screen.findByRole('region', { name: /tu semana/i })
       await usuario.click(within(semana).getAllByRole('button')[0]!) // lunes: Piernas
       const piernas = await screen.findByRole('region', { name: 'Piernas' })
@@ -206,7 +206,7 @@ describe('Inicio del cliente', () => {
     vi.setSystemTime(new Date(2026, 10, 18, 12))
     try {
       const usuario = userEvent.setup()
-      montar(crearRepositoriosDemo())
+      montar(crearRepositoriosDemo({ diasFijos: true }))
       expect(await screen.findByText('Entrenamiento de hoy')).toBeInTheDocument()
       expect(screen.getByRole('heading', { name: 'Torso' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Elegí tu plan' })).not.toBeInTheDocument()
@@ -239,7 +239,7 @@ describe('Inicio del cliente', () => {
   })
 
   it('si falla la carga, ofrece reintentar', async () => {
-    const repos = crearRepositoriosDemo()
+    const repos = crearRepositoriosDemo({ diasFijos: true })
     montar({ ...repos, asignaciones: { delCliente: () => Promise.reject(new Error('sin red')) } })
     expect(await screen.findByRole('button', { name: /reintentar/i })).toBeInTheDocument()
   })

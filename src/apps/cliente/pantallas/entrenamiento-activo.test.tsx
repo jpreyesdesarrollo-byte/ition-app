@@ -40,7 +40,7 @@ describe('Entrenamiento activo', () => {
   })
 
   it('con historial, sugiere lo que se registró la última vez en ese día de rutina', async () => {
-    const repos = crearRepositoriosDemo()
+    const repos = crearRepositoriosDemo({ diasFijos: true })
     const anteriores = await repos.sesiones.historial(CLIENTE_DEMO.id, '2000-01-01', hoy)
     const ultima = anteriores.filter((s) => s.diaId === torso.id).at(-1)!
     const banca = ultima.ejercicios.find((e) => e.nombre === 'Press de banca')!.series[0]!
