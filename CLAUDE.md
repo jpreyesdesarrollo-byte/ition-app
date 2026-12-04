@@ -68,6 +68,28 @@ Según la referencia de Juan Pablo: semana con tilde (hecho) y punto
 debajo, «Cambiar entrenamiento por hoy» (solo hoy: sueltos, o con plan propio
 otro día del plan). «Mi programa» en filas con ícono.
 
+## Entrenar libre y bibliotecas (03/12/2026)
+
+Diseño y plan en `docs/superpowers/` del panel (`2026-12-03-entrenar-libre`).
+- *En orden o días fijos* (`src/domain/seguimiento.ts`): `seguimientoDe`,
+  `queToca` (el día que sigue, o el próximo día fijo), `cicloEnOrden`,
+  `metaSemanal`. En orden no hay «sin registro» por días salteados; Inicio
+  dice «Te sigue en tu rutina · día X de Y», y con días fijos y hoy sin nada,
+  «El viernes te toca …» con «Hacerla hoy». Mi programa en orden muestra los
+  días en secuencia (Hecho / Sigue). La demo va en orden;
+  `?escenario=dias-fijos` muestra días fijos.
+- *Entrenar* (barra): pestañas Rutinas (`entrenamientos.tsx`: tu rutina, elegir
+  plan, las del club) y Ejercicios (`ejercicios.tsx`, búsqueda con sinónimos
+  y filtros en la dirección; ficha en `/cliente/ejercicio/:id`).
+- *¿Hoy otra cosa?* (`/cliente/entrenar-hoy`, sin barra): zonas → tiempo y
+  equipo → «Para hoy te sirven» (primero el día de tu rutina si trabaja esa
+  zona, después las del club). Desde Inicio, las 4 zonas con más rutinas y
+  «Ver todo». El detalle de una del club dice «Qué trabaja», que tu rutina
+  sigue, y «Hacer esta hoy». `src/features/biblioteca/`.
+- Demo: `npm run catalogo` copia también `zonas`, `equipo` y
+  `src/demo/ejercicios.json`. El historial de la demo sale del calendario aunque
+  la rutina vaya en orden.
+
 ## Verificar antes de cada commit
 
 `npm run verificar` (tipos, lint, pruebas y build) y `npm run test:e2e`.
