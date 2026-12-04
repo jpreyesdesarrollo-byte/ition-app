@@ -78,7 +78,7 @@ export function VistaFuerza({ sesiones, rango, ejercicio, alElegirEjercicio, alV
                 className={cn('block rounded-[20px] text-left active:opacity-85', activa && 'outline-2 outline-offset-3 outline-marca-elegido')}
               >
                 <TarjetaFoto claveFoto={e.claveFoto} className="h-[176px] w-[150px] rounded-[20px]">
-                  <span className="line-clamp-2 block text-[13.5px] leading-tight font-semibold">{e.nombre}</span>
+                  <span data-varias-lineas className="line-clamp-2 block text-[13.5px] leading-tight font-semibold">{e.nombre}</span>
                   <span className="mt-1 block font-display text-[26px] leading-none font-light tabular-nums">{textoValor(ultimo.valor, e.unidad)}</span>
                   <Cambio ev={e} />
                 </TarjetaFoto>

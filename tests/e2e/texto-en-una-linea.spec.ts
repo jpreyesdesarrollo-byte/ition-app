@@ -4,6 +4,8 @@ import { expect, test, type Page } from '@playwright/test'
  * Regla de diseño: el texto de botones, enlaces, pestañas y etiquetas cortas
  * nunca se parte en dos líneas. Se mira en el celular más angosto que
  * soportamos (320 px), en uno común (360 px) y en el de referencia (390 px).
+ * Excepción: el título de una tarjeta con foto (`data-varias-lineas`), que
+ * por diseño va en hasta dos renglones.
  */
 const PANTALLAS = [
   '/cliente',
@@ -37,6 +39,8 @@ async function controlesEnDosLineas(page: Page): Promise<string[]> {
       for (let nodo = caminante.nextNode(); nodo; nodo = caminante.nextNode()) {
         const t = nodo.textContent?.trim()
         if (!t) continue
+        // El título de una tarjeta con foto puede ir en dos renglones (lienzo R3, M3, F1).
+        if (nodo.parentElement?.closest('[data-varias-lineas]')) continue
         const r = document.createRange()
         r.selectNodeContents(nodo)
         const rects = [...r.getClientRects()].filter((x) => x.width > 0 && x.height > 0)

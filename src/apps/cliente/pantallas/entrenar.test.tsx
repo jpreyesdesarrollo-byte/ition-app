@@ -112,7 +112,7 @@ describe('Entrenar › Ejercicios', () => {
     expect(screen.getByText('Siempre con alguien que asista en cargas altas.')).toBeInTheDocument()
     const rutina = await screen.findByRole('link', { name: /Está en tu rutina/ })
     expect(rutina).toHaveTextContent(/Torso · día 2 de 3/)
-    expect(rutina).toHaveTextContent(/series/)
+    expect(rutina).toHaveTextContent(/\d+ × \d+(–\d+)? repeticiones · .* de descanso/)
     expect(rutina.getAttribute('href')).toContain('/cliente/rutina/')
     expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument()
   })

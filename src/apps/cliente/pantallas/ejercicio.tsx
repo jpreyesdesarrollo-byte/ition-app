@@ -12,7 +12,7 @@ import { enTuRutina } from '@/features/biblioteca/destacadas'
 import { textoEquipoEjercicio, textoNivel, textoZona, type EjercicioBiblioteca } from '@/features/biblioteca/modelos'
 import { useEjercicios } from '@/features/catalogo/usar-catalogo'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
-import { textoDescanso, textoRepeticiones, textoSeries } from '@/features/ejercicios/formato'
+import { textoDescanso, textoRepeticiones } from '@/features/ejercicios/formato'
 import { MiniaturaEjercicio } from '@/features/ejercicios/miniatura-ejercicio'
 import { TarjetaFoto } from '@/features/imagenes/tarjeta-foto'
 import { DemostracionEjercicio } from '@/features/sesiones/entrenamiento/demostracion'
@@ -172,7 +172,7 @@ function Contenido({ e, otros, alVolver }: { e: EjercicioBiblioteca; otros: Ejer
                 <li key={o.id} className="shrink-0">
                   <Link to={rutaEjercicio(o.id)} className="block active:opacity-80">
                     <TarjetaFoto claveFoto={o.media} className="h-[170px] w-[150px] rounded-[18px]">
-                      <span className="block text-[15px] leading-tight font-semibold">{o.nombre}</span>
+                      <span data-varias-lineas className="line-clamp-2 block text-[15px] leading-tight font-semibold">{o.nombre}</span>
                       <span className="mt-0.5 block text-[12px] text-white/85">
                         {[textoEquipoEjercicio(o.equipo), textoNivel(o.nivel)].filter(Boolean).join(' · ')}
                       </span>
@@ -210,8 +210,8 @@ function EnTuRutina({ e }: { e: EjercicioBiblioteca }) {
         <span className="block truncate text-[15px] font-medium">
           {donde.diaNombre} · día {donde.numero} de {donde.total}
         </span>
-        <span className="block text-[12.5px] leading-snug text-tinta-suave">
-          {textoSeries(item.series)} de {textoRepeticiones(item)} · {textoDescanso(item.descansoSegundos)} de descanso
+        <span className="block truncate text-[12.5px] text-tinta-suave">
+          {item.series} × {textoRepeticiones(item)} · {textoDescanso(item.descansoSegundos)} de descanso
         </span>
       </span>
       <ChevronRight aria-hidden className="size-4 shrink-0 text-tinta-suave" />

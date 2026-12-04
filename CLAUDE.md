@@ -164,3 +164,26 @@ publica con esta demo en `…github.io/ition-app/panel-anterior/`.
   La app usa rutas con `#`, así que no le afecta.
 - Para rehacerlo: worktree de la rama, `npm ci`, el cambio del `basename`,
   el build y copiar `dist` a `public/panel-anterior/` (sin `_headers`).
+
+## Entrenar, Más detalle y la ficha como el lienzo (04/12/2026)
+
+Lienzo: página «Entrenar, más detalle y ejercicio». Juan Pablo eligió R3, M3 y F1. Diseño y
+plan en `docs/superpowers/` (`2026-12-04-entrenar-detalle-ejercicio`).
+- *Pieza común:* `TarjetaFoto` (`features/imagenes/tarjeta-foto.tsx`): foto del ejercicio (o la
+  de la categoría), velo de la marca, texto blanco abajo y `arriba` opcional.
+- *Entrenar › Rutinas (R3):* los días de tu rutina en fotos que se deslizan (primero el que
+  sigue, o con días fijos el que toca, con «Empezar»; los hechos, apagados); zonas en círculos
+  con foto (`claveFotoDeZona`) que filtran como antes; «Cortas, para hoy» (`cortasDelClub`: hasta
+  6 de 30 min o menos), que se esconde al buscar o elegir zona; «Del club» con miniaturas.
+  Historial pasó a un link arriba de la tira.
+- *Progreso › Más detalle (M3):* en Fuerza, una tarjeta con foto por ejercicio (cifra actual y
+  «Subió/Bajó/Igual»; con un registro, nada) que elige el gráfico (en el azul de la marca); y
+  «Récords del período» (`recordsDelPeriodo`: superar la mejor marca de antes del período; sin
+  historia previa no hay récord). Se fueron el selector de ejercicio, los indicadores y «Tus
+  principales avances». Pestañas en turquesa para las tres vistas.
+- *Ficha del ejercicio (F1):* la foto o el video a todo el ancho con el nombre encima (el volver
+  va sobre la foto), datos en fila, «Cómo se hace» con números grandes, «A tener en cuenta»,
+  «Está en tu rutina» (`enTuRutina`, por nombre en la rutina vigente; si no está, no aparece) y
+  «Otros de …» en fotos.
+- *Texto en una línea:* el título de una tarjeta con foto puede ir en dos renglones
+  (`data-varias-lineas` + `line-clamp-2`); el resto de la regla sigue igual.

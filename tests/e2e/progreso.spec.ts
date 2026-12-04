@@ -20,7 +20,7 @@ test.describe('Progreso (modo demostración)', () => {
     await expect(page).toHaveURL(/\/cliente\/progreso$/)
     await expect(nav.getByRole('link', { name: 'Progreso' })).toHaveAttribute('aria-current', 'page')
     await expect(page.getByRole('heading', { name: 'Progreso', level: 1 })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Evolución de fuerza' })).toBeVisible()
+    await expect(page.getByRole('list', { name: 'Ejercicios' })).toBeVisible()
     await expect(page.getByRole('combobox', { name: 'Período' })).toHaveValue('3m')
     await sinDesborde(page)
   })
@@ -33,11 +33,12 @@ test.describe('Progreso (modo demostración)', () => {
     await expect(page).toHaveURL(/periodo=6m/)
     await expect.poll(() => tabla.getByRole('row').count()).toBeGreaterThan(filas3m)
 
-    await page.getByRole('combobox', { name: 'Ejercicio' }).selectOption({ label: 'Press de banca' })
+    const ejercicios = page.getByRole('list', { name: 'Ejercicios' })
+    await ejercicios.getByRole('button', { name: /Press de banca/ }).click()
     await expect(page.getByRole('table', { name: 'Carga máxima en Press de banca' })).toHaveCount(1)
-    await expect(page.getByText('En press de banca', { exact: true })).toBeVisible()
+    await expect(ejercicios.getByRole('button', { name: /Press de banca/ })).toHaveAttribute('aria-pressed', 'true')
     await page.reload()
-    await expect(page.getByText('En press de banca', { exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Press de banca', level: 3 })).toBeVisible()
   })
 
   test('tocar la gráfica muestra la fecha y el valor del punto', async ({ page }) => {

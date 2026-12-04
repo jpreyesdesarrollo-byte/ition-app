@@ -7,7 +7,7 @@ test.describe('Historial (modo demostración)', () => {
     page.on('pageerror', (e) => errores.push(e.message))
     page.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
     await page.goto('/cliente/entrenamientos')
-    await page.getByRole('button', { name: /Historial/ }).click()
+    await page.getByRole('link', { name: 'Historial' }).click()
     await expect(page).toHaveURL(/\/cliente\/entrenamientos\/historial$/)
   })
   test.afterEach(() => expect(errores).toEqual([]))

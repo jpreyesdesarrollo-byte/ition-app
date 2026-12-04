@@ -136,7 +136,7 @@ export default function Entrenamientos() {
                   <li key={s.id} className="shrink-0">
                     <Link to={rutaSuelto(s.id, hoyISO)} className="block active:opacity-80">
                       <TarjetaFoto claveFoto={fotoDeSuelto(s)} className="h-[200px] w-[160px]">
-                        <span className="block text-[15.5px] leading-tight font-semibold">{s.nombre}</span>
+                        <span data-varias-lineas className="line-clamp-2 block text-[15.5px] leading-tight font-semibold">{s.nombre}</span>
                         <span className="mt-0.5 block text-[12.5px] text-white/85">{[s.minutos ? `${s.minutos} min` : null, textoNivel(s.nivel)].filter(Boolean).join(' · ')}</span>
                       </TarjetaFoto>
                     </Link>
@@ -253,7 +253,7 @@ function TuRutina({
                     </span>
                   }
                 >
-                  <span className={cn('block font-display leading-[1.05] font-light break-words', esPrimero ? 'text-[28px]' : 'text-[22px]')}>{d.nombre}</span>
+                  <span data-varias-lineas className={cn('line-clamp-2 block font-display leading-[1.05] font-light break-words', esPrimero ? 'text-[28px]' : 'text-[22px]')}>{d.nombre}</span>
                   {esPrimero && (
                     <span className="mt-2.5 inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[14.5px] font-medium text-tinta">
                       <Play aria-hidden className="size-3.5 fill-current" /> Empezar
