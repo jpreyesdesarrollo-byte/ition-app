@@ -56,18 +56,25 @@ describe('Historial', () => {
       rutaHistorial(),
     )
     expect(await screen.findByRole('heading', { level: 1, name: 'Historial' })).toBeInTheDocument()
-    expect(screen.getByText('Tus entrenamientos realizados')).toBeInTheDocument()
     await filas()
     const meses = screen.getAllByRole('heading', { level: 2 })
-    expect(meses.map((m) => m.textContent)).toEqual(['Noviembre 2026', 'Octubre 2026'])
+    // Del año en curso, sin el año; a la derecha, cuántos y cuánto tiempo.
+    expect(meses.map((m) => m.textContent)).toEqual(['Noviembre', 'Octubre'])
+    expect(screen.getByText('2 entrenamientos · 1 h 30 min')).toBeInTheDocument()
     expect((await filas()).map((f) => f.getAttribute('aria-label'))).toEqual([
       'Sáb 14 nov, Movilidad activa, programa Movilidad, 45 min, 1 ejercicio, completado',
       'Mié 11 nov, Torso, programa Fuerza, 45 min, 1 ejercicio, completado',
       'Lun 26 oct, Piernas, programa Fuerza, 45 min, 1 ejercicio, completado',
     ])
+    // Sobre la foto: el período y las cifras de vidrio.
+    expect(screen.getByText('Últimos 3 meses', { selector: 'p' })).toBeInTheDocument()
     const resumen = screen.getByRole('region', { name: 'Resumen' })
-    expect(resumen).toHaveTextContent('3Entrenamientos completados')
-    expect(resumen).toHaveTextContent('2 h 15 minTiempo total entrenado')
+    expect(within(resumen).getByText('entrenamientos').previousSibling).toHaveTextContent('3')
+    expect(within(resumen).getByText('entrenando').previousSibling).toHaveTextContent('2 h 15 min')
+    // 3 en 14 semanas (17 ago – 16 nov).
+    expect(within(resumen).getByText('por semana').previousSibling).toHaveTextContent('0,2')
+    // Sin la etiqueta «Completado» en cada fila: el historial solo tiene completados.
+    expect(screen.queryByText('Completado')).not.toBeInTheDocument()
   })
 
   it('la fecha es la de realización, no la programada', async () => {
@@ -103,7 +110,7 @@ describe('Historial', () => {
     expect(await filas()).toHaveLength(3)
     await usuario.selectOptions(screen.getByRole('combobox', { name: 'Programa' }), 'Movilidad')
     expect(await filas()).toHaveLength(1)
-    expect(screen.getByRole('region', { name: 'Resumen' })).toHaveTextContent(/^1Entrenamientos completados/)
+    expect(within(screen.getByRole('region', { name: 'Resumen' })).getByText('entrenamiento').previousSibling).toHaveTextContent('1')
     await usuario.selectOptions(screen.getByRole('combobox', { name: 'Programa' }), 'Todos los programas')
     await usuario.selectOptions(screen.getByRole('combobox', { name: 'Período' }), 'Últimos 30 días')
     expect(await filas()).toHaveLength(2)

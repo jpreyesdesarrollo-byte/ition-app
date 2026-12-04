@@ -15,11 +15,11 @@ test.describe('Historial (modo demostración)', () => {
   const filas = (page: Page) => page.getByRole('button', { name: /, completado$/ })
 
   test('lista por mes, en español, y abre el resumen de un entrenamiento', async ({ page }) => {
-    await expect(page.getByText('Tus entrenamientos realizados')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Historial' })).toBeVisible()
     await expect(filas(page).first()).toBeVisible()
     const meses = await page.getByRole('heading', { level: 2 }).allTextContents()
     expect(meses[0]).toMatch(
-      /^(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre) \d{4}$/,
+      /^(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre)( \d{4})?$/,
     )
     const etiqueta = (await filas(page).first().getAttribute('aria-label'))!
     expect(etiqueta).toMatch(/^(Lun|Mar|Mié|Jue|Vie|Sáb|Dom) \d{1,2} [a-z]{3}, .+, programa .+, \d+ (min|h)/)

@@ -86,3 +86,9 @@ export function totalesDelHistorial(entradas: readonly EntradaHistorial[]): { co
     tiempoMs: entradas.reduce((t, e) => t + (e.duracionMs ?? 0), 0),
   }
 }
+
+/** Entrenamientos por semana en el período: semanas = días del rango ÷ 7, hacia arriba, mínimo 1. */
+export function promedioSemanal(completados: number, rango: Rango): number {
+  const dias = Math.round((Date.parse(`${rango.hasta}T12:00:00Z`) - Date.parse(`${rango.desde}T12:00:00Z`)) / 86_400_000) + 1
+  return completados / Math.max(1, Math.ceil(dias / 7))
+}

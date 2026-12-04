@@ -1,4 +1,5 @@
 import {
+  promedioSemanal,
   agruparPorMes,
   entradasDelHistorial,
   fechaDeRealizacion,
@@ -114,5 +115,17 @@ describe('historial', () => {
     const entradas = entradasDelHistorial([sesion('2026-11-02'), sesion('2026-11-03', { finalizadaEn: null })])
     // La segunda no tiene fin: cuenta como completada pero no suma tiempo.
     expect(totalesDelHistorial(entradas)).toEqual({ completados: 2, tiempoMs: 60 * 60_000 })
+  })
+})
+
+describe('promedioSemanal', () => {
+  it('entrenamientos ÷ semanas del período (días ÷ 7, hacia arriba, mínimo 1)', () => {
+    // 14 días = 2 semanas.
+    expect(promedioSemanal(5, { desde: '2026-11-01', hasta: '2026-11-14' })).toBe(2.5)
+    // 15 días = 3 semanas.
+    expect(promedioSemanal(6, { desde: '2026-11-01', hasta: '2026-11-15' })).toBe(2)
+    // Un solo día cuenta como una semana.
+    expect(promedioSemanal(1, { desde: '2026-11-01', hasta: '2026-11-01' })).toBe(1)
+    expect(promedioSemanal(0, { desde: '2026-11-01', hasta: '2026-11-30' })).toBe(0)
   })
 })
