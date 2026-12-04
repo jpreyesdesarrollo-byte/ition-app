@@ -62,11 +62,7 @@ marca el día del plan.
 
 ## Inicio (rediseño 02/12/2026)
 
-Según la referencia de Juan Pablo: semana con tilde (hecho) y punto
-(programado), «Entrenamiento de hoy» (o del día elegido) con título grande,
-«tipo · minutos · ejercicios», foto 2,1:1 y «Ver rutina» a todo el ancho;
-debajo, «Cambiar entrenamiento por hoy» (solo hoy: sueltos, o con plan propio
-otro día del plan). «Mi programa» en filas con ícono.
+Reemplazado el 04/12: ver «Inicio como el lienzo» más abajo.
 
 ## Entrenar libre y bibliotecas (03/12/2026)
 
@@ -105,7 +101,7 @@ elegida) y los pasos 1 y 2 de «Elegí tu plan». El detalle del plan sigue en
 
 `npm run verificar` (tipos, lint, pruebas y build) y `npm run test:e2e`.
 
-## Inicio como el lienzo (05/12/2026)
+## Inicio como el lienzo (04/12/2026)
 
 Lienzo «Inicio 1 · todos los casos» (tableros rdk-* y rde-inicio). Reemplaza
 el Inicio del 02/12 (semana para tocar y tarjeta del día).
