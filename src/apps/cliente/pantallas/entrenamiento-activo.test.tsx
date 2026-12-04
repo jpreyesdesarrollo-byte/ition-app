@@ -212,9 +212,10 @@ describe('Entrenamiento activo', () => {
     await usuario.click(within(hoja).getByRole('button', { name: 'Finalizar igual' }))
     const guardada = await sesionGuardada()
     // Va al resumen de esa sesión, que no dice «completado» porque quedaron series sin hacer.
-    expect(await screen.findByRole('heading', { name: 'Entrenamiento guardado' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Torso' })).toBeInTheDocument()
+    expect(screen.getByText('Entrenamiento guardado')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe(`/cliente/resumen/${guardada.id}`)
-    expect(screen.getByText(/Registraste 1 de 19 series de tu sesión de Torso/)).toBeInTheDocument()
+    expect(screen.getByText('Registraste 1 de 19 series')).toBeInTheDocument()
     expect(guardada.estado).toBe('completada')
     expect(guardada.finalizadaEn).toBeTruthy()
   })

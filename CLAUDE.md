@@ -197,3 +197,16 @@ desde el centro (el telón se agujerea con `mask-image` y `--r`). Espera a que `
 y a las tipografías, con 2,5 s de mínimo y 5 s de máximo (red de seguridad a los 6,5 s). Una vez
 por sesión (`sessionStorage` `ition-carga`); no aparece con «reducir movimiento» ni en las
 pruebas automáticas (`navigator.webdriver`).
+
+## Historial y resumen como el lienzo (04/12/2026)
+
+Lienzo «Historial y resumen»: Juan Pablo eligió H1 y S2. Diseño en
+`docs/superpowers/specs/2026-12-04-historial-resumen-design.md`.
+- *Historial (H1):* la foto del último entrenamiento con el período, «Historial» y tres cifras de
+  vidrio (`CifraVidrio`: entrenamientos, tiempo, por semana con `promedioSemanal`); hoja blanca
+  con los filtros en pastillas y la lista por mes (mes sin año si es el actual, con cuántos y
+  cuánto tiempo). Las filas ya no dicen «Completado».
+- *Resumen (S2):* `BloqueResumen` en el azul de la marca (tilde, completado o guardado, la rutina
+  como h1, duración, series y volumen) con «Mejor que la vez pasada» (`contraLaVezPasada`: cada
+  ejercicio contra la última sesión anterior que lo tiene; si además es récord, abre Progreso).
+  Debajo, la sensación del 1 al 5 y los ejercicios con «Vez pasada: +2,5 kg / igual / −2,5 kg».

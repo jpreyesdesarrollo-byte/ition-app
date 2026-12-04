@@ -64,21 +64,26 @@ describe('Resumen del entrenamiento', () => {
     await crearAlmacenSesiones().guardar(hoy)
     montarCliente(repos([anterior]), rutaResumen('hoy'))
 
-    // No completó todo: no dice «completado».
-    expect(await screen.findByRole('heading', { name: 'Entrenamiento guardado' })).toBeInTheDocument()
-    expect(screen.getByText('Registraste 15 de 19 series de tu sesión de Torso')).toBeInTheDocument()
-    expect(screen.getByText('Duración').nextSibling).toHaveTextContent('56:24')
-    expect(screen.getByText('Series').nextSibling).toHaveTextContent('15')
-    expect(screen.getByText('Volumen total')).toBeInTheDocument()
+    // La rutina es el título; no completó todo: no dice «completado».
+    expect(await screen.findByRole('heading', { level: 1, name: 'Torso' })).toBeInTheDocument()
+    expect(screen.getByText('Entrenamiento guardado')).toBeInTheDocument()
+    expect(screen.getByText('Registraste 15 de 19 series')).toBeInTheDocument()
+    expect(screen.getByText('duración').nextSibling).toHaveTextContent('56:24')
+    expect(screen.getByText('series').nextSibling).toHaveTextContent('15 de 19')
+    expect(screen.getByText('volumen')).toBeInTheDocument()
 
-    // Récord: 65 kg supera los 62,5 kg anteriores en press de banca.
-    const record = screen.getByRole('link', { name: /Nuevo récord personal/ })
-    expect(record).toHaveTextContent(/Press de banca · 65 kg/)
+    // Mejor que la vez pasada: solo banca (62,5 → 65 kg), que además es récord y abre Progreso.
+    const mejor = screen.getByRole('region', { name: 'Mejor que la vez pasada' })
+    expect(within(mejor).getAllByRole('listitem')).toHaveLength(1)
+    const record = within(mejor).getByRole('link', { name: /Nuevo récord personal/ })
+    expect(record).toHaveTextContent(/Press de banca.*\+2,5 kg/)
     expect(record).toHaveAttribute('href', expect.stringContaining('/cliente/progreso?ver=fuerza&periodo=todo&ej='))
 
     // Filas: banca completa con su rango real; remo incompleto; curl omitido, sin check.
     const banca = screen.getByRole('button', { name: /Press de banca/ })
     expect(banca).toHaveTextContent(/4 series · 10 rep · 60–65 kg/)
+    expect(banca).toHaveTextContent('Vez pasada: +2,5 kg')
+    expect(screen.getByRole('button', { name: /Elevaciones laterales/ })).toHaveTextContent('Vez pasada: igual')
     expect(within(banca).getByText('Completo')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Remo con mancuerna/ })).toHaveTextContent('2 de 4')
     const curl = screen.getByRole('button', { name: /Curl de bíceps/ })
@@ -108,13 +113,12 @@ describe('Resumen del entrenamiento', () => {
   it('completa y sin historial previo: título de logro y sin récord inventado', async () => {
     const hoy = torso_('unica', '2026-11-11', [60, 60, 60, 60])
     montarCliente(repos([hoy]), rutaResumen('unica'))
-    expect(
-      await screen.findByRole('heading', {
-        name: '¡Entrenamiento completado!',
-      }),
-    ).toBeInTheDocument()
-    expect(screen.getByText('Terminaste tu sesión de Torso')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Torso' })).toBeInTheDocument()
+    expect(screen.getByText('Entrenamiento completado')).toBeInTheDocument()
+    expect(screen.getByText('Terminaste todas las series')).toBeInTheDocument()
     expect(screen.queryByText(/récord/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Mejor que la vez pasada' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Vez pasada/)).not.toBeInTheDocument()
   })
 
   it('sin volumen calculable muestra otra métrica', async () => {
@@ -122,9 +126,9 @@ describe('Resumen del entrenamiento', () => {
     for (const e of hoy.ejercicios) for (const x of e.series) x.carga = null
     hoy.ejercicios.forEach((e) => (e.conPeso = false))
     montarCliente(repos([hoy]), rutaResumen('sinpeso'))
-    await screen.findByRole('heading', { name: 'Entrenamiento guardado' })
-    expect(screen.queryByText('Volumen total')).not.toBeInTheDocument()
-    expect(screen.getByText('Repeticiones')).toBeInTheDocument()
+    await screen.findByRole('heading', { level: 1, name: 'Torso' })
+    expect(screen.queryByText('volumen')).not.toBeInTheDocument()
+    expect(screen.getByText('repeticiones')).toBeInTheDocument()
   })
 
   it('una sesión que no existe', async () => {

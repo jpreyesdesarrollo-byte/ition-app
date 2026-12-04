@@ -1,5 +1,5 @@
 import { aplicar, type EjercicioSesion, type SesionActiva } from './sesion-activa'
-import { recordsDeSesion, resumenDeSesion } from './resumen'
+import { contraLaVezPasada, recordsDeSesion, resumenDeSesion } from './resumen'
 
 type SerieCorta = [cantidad: number, carga: number | null, hecha?: boolean]
 let n = 0
@@ -152,5 +152,25 @@ describe('sensación', () => {
     expect(aplicar(con, { tipo: 'sesion.sensacion', valor: 'moderado' }, new Date())).toBe(con)
     const enCurso = { ...s, estado: 'en_curso' as const }
     expect(aplicar(enCurso, { tipo: 'sesion.sensacion', valor: 'facil' }, new Date())).toBe(enCurso)
+  })
+})
+
+describe('contraLaVezPasada', () => {
+  it('compara cada ejercicio con la última vez que se hizo, con el mismo criterio', () => {
+    const vieja = sesion('2026-11-01', [ej('banca', [[10, 50]]), ej('remo', [[10, 20]])])
+    const previa = sesion('2026-11-04', [ej('banca', [[10, 55]])])
+    const hoy = sesion('2026-11-11', [ej('banca', [[10, 57.5]]), ej('remo', [[10, 20]]), ej('curl', [[12, 10]])])
+    const c = contraLaVezPasada(hoy, [vieja, previa, hoy])
+    expect(c.get('banca')).toMatchObject({ diferencia: 2.5, anterior: 55, actual: 57.5, unidad: 'kg', fechaAnterior: '2026-11-04' })
+    expect(c.get('remo')).toMatchObject({ diferencia: 0, fechaAnterior: '2026-11-01' })
+    // La primera vez no tiene con qué comparar.
+    expect(c.has('curl')).toBe(false)
+  })
+
+  it('no compara con sesiones posteriores ni sin completar', () => {
+    const despues = sesion('2026-11-20', [ej('banca', [[10, 80]])])
+    const abierta = sesion('2026-11-05', [ej('banca', [[10, 70]])], { estado: 'en_curso' })
+    const hoy = sesion('2026-11-11', [ej('banca', [[10, 57.5]])])
+    expect(contraLaVezPasada(hoy, [despues, abierta, hoy]).size).toBe(0)
   })
 })

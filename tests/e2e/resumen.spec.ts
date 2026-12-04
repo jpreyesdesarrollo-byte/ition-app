@@ -22,7 +22,8 @@ test.describe('Resumen del entrenamiento (modo demostración)', () => {
     await page.getByRole('button', { name: 'Finalizar igual' }).click()
     await expect(page).toHaveURL(/\/cliente\/resumen\//)
     // Quedaron series sin hacer: no dice «completado».
-    await expect(page.getByRole('heading', { name: 'Entrenamiento guardado' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Torso' })).toBeVisible()
+    await expect(page.getByText('Entrenamiento guardado')).toBeVisible()
     await expect(page.getByText(/Registraste 1 de 19 series/)).toBeVisible()
     await expect(page.getByRole('button', { name: /Curl de bíceps/ })).toContainText('Omitido')
 
@@ -70,6 +71,6 @@ test.describe('Resumen del entrenamiento (modo demostración)', () => {
     await expect(page.getByRole('list', { name: 'Tu semana' }).locator('[aria-current="date"]')).toContainText('entrenaste tu rutina')
     await portada.getByRole('button', { name: 'Ver resumen' }).click()
     await expect(page).toHaveURL(resumen)
-    await expect(page.getByRole('heading', { name: 'Ejercicios realizados' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Ejercicios', exact: true })).toBeVisible()
   })
 })

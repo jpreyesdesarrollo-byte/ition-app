@@ -113,6 +113,45 @@ export function recordsDeSesion(s: SesionActiva, historial: readonly SesionActiv
   return records.sort((a, b) => b.valor / b.anterior - a.valor / a.anterior)
 }
 
+export interface ComparacionEjercicio {
+  ejercicioId: string
+  unidad: UnidadProgreso
+  /** La marca de hoy menos la de la vez pasada (con el mismo criterio). */
+  diferencia: number
+  anterior: number
+  actual: number
+  fechaAnterior: string
+}
+
+/**
+ * Cada ejercicio de la sesión frente a la última vez que se hizo (la sesión
+ * completada más reciente anterior a esta que lo tiene, con el mismo criterio
+ * y unidad). La primera vez no tiene con qué comparar y no aparece.
+ */
+export function contraLaVezPasada(s: SesionActiva, historial: readonly SesionActiva[]): Map<string, ComparacionEjercicio> {
+  const anteriores = anterioresA(s, historial).sort((a, b) =>
+    a.fecha === b.fecha ? (b.finalizadaEn ?? b.actualizadaEn).localeCompare(a.finalizadaEn ?? a.actualizadaEn) : b.fecha.localeCompare(a.fecha),
+  )
+  const resultado = new Map<string, ComparacionEjercicio>()
+  for (const e of s.ejercicios) {
+    const actual = marcaDeSesion(e)
+    if (actual === null) continue
+    const { criterio, unidad } = criterioYUnidad(e)
+    for (const a of anteriores) {
+      const x = a.ejercicios.find((y) => {
+        if (y.ejercicioId !== e.ejercicioId) return false
+        const cu = criterioYUnidad(y)
+        return cu.criterio === criterio && cu.unidad === unidad && marcaDeSesion(y) !== null
+      })
+      if (!x) continue
+      const anterior = marcaDeSesion(x)!
+      resultado.set(e.ejercicioId, { ejercicioId: e.ejercicioId, unidad, diferencia: actual - anterior, anterior, actual, fechaAnterior: a.fecha })
+      break
+    }
+  }
+  return resultado
+}
+
 export function resumenDeSesion(s: SesionActiva, historial: readonly SesionActiva[]): ResumenSesion {
   const ejercicios = s.ejercicios.map(resumenDeEjercicio)
   const total = s.ejercicios.reduce((n, e) => n + e.series.length, 0)

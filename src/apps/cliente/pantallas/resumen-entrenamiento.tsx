@@ -4,15 +4,9 @@ import { useSesion } from '@/core/auth/contexto'
 import { AvisoSinConexion, EstadoCarga, EstadoError, EstadoVacio } from '@/core/ui/estados'
 import { LimiteErrores } from '@/core/ui/limite-errores'
 import { useEnLinea } from '@/core/ui/usar-en-linea'
-import { resumenDeSesion } from '@/domain/resumen'
+import { contraLaVezPasada, resumenDeSesion } from '@/domain/resumen'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
-import {
-  ComoTeSentiste,
-  EjerciciosRealizados,
-  EncabezadoLogro,
-  MetricasSesion,
-  TarjetaRecord,
-} from '@/features/sesiones/resumen/componentes'
+import { BloqueResumen, ComoTeSentiste, EjerciciosRealizados } from '@/features/sesiones/resumen/componentes'
 import { useGuardarSensacion, useSesionTerminada } from '@/features/sesiones/usar-sesion-terminada'
 
 /**
@@ -46,6 +40,7 @@ function Contenido() {
   const guardarSensacion = useGuardarSensacion()
   const navegar = useNavigate()
   const resumen = React.useMemo(() => (sesion ? resumenDeSesion(sesion, historial) : null), [sesion, historial])
+  const comparaciones = React.useMemo(() => (sesion ? contraLaVezPasada(sesion, historial) : new Map()), [sesion, historial])
 
   if (cliente.isError || error) {
     return (
@@ -71,17 +66,20 @@ function Contenido() {
     )
   }
 
-  const record = resumen.records[0]
-  const enlaceRecord = record ? `/cliente/progreso?ver=fuerza&periodo=todo&ej=${encodeURIComponent(record.clave)}` : ''
+  const enlaceRecord = (clave: string) => `/cliente/progreso?ver=fuerza&periodo=todo&ej=${encodeURIComponent(clave)}`
+  const mejoras = sesion.ejercicios.flatMap((e) => {
+    const c = comparaciones.get(e.ejercicioId)
+    if (!c || c.diferencia <= 0) return []
+    const record = resumen.records.find((r) => r.clave.startsWith(`${e.ejercicioId}|`)) ?? null
+    return [{ nombre: e.nombre, clave: e.ejercicioAsignadoId, comparacion: c, record }]
+  })
 
   return (
     <>
-      <div className="space-y-4 pb-[calc(env(safe-area-inset-bottom)+6.5rem)]">
-        <EncabezadoLogro completa={resumen.completa} rutina={sesion.rutina} series={resumen.series} />
-        <MetricasSesion r={resumen} />
-        <TarjetaRecord records={resumen.records} enlace={enlaceRecord} />
-        <EjerciciosRealizados ejercicios={resumen.ejercicios} />
+      <div className="space-y-7 pb-[calc(env(safe-area-inset-bottom)+6.5rem)]">
+        <BloqueResumen r={resumen} rutina={sesion.rutina} mejoras={mejoras} enlaceRecord={enlaceRecord} />
         <ComoTeSentiste valor={sesion.sensacion ?? null} alElegir={(v) => void guardarSensacion(sesion, v)} />
+        <EjerciciosRealizados ejercicios={resumen.ejercicios} comparaciones={comparaciones} />
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-40 bg-[linear-gradient(to_top,var(--fondo)_70%,transparent)] pt-5 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
@@ -89,7 +87,7 @@ function Contenido() {
           <button
             type="button"
             onClick={() => navegar('/cliente')}
-            className="h-14 w-full rounded-[16px] bg-accion text-[17px] font-semibold text-accion-texto transition-colors hover:bg-accion-hover"
+            className="h-12 w-full rounded-full bg-accion text-[16px] font-medium text-accion-texto transition-colors hover:bg-accion-hover"
           >
             Volver al inicio
           </button>
