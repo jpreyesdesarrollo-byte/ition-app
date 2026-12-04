@@ -10,6 +10,8 @@ import { useHistorial } from '@/features/sesiones/usar-historial'
 import { VistaConstancia } from '@/features/progreso/vista-constancia'
 import { VistaFuerza } from '@/features/progreso/vista-fuerza'
 import { VistaRendimiento } from '@/features/progreso/vista-rendimiento'
+import { PortadaProgreso } from '@/features/progreso/portada-progreso'
+import { rutaResumen } from '../rutas'
 
 const VISTAS: Vista[] = ['fuerza', 'constancia', 'rendimiento']
 const METRICAS: MetricaRendimiento[] = ['volumen', 'repeticiones', 'series']
@@ -102,27 +104,48 @@ export default function Progreso() {
     }
   }
 
+  const sesionesListas = historial.data ?? []
+  const conPortada = !!cliente.data && !asignaciones.isPending && historial.isSuccess && sesionesListas.some((x) => x.estado === 'completada')
+
+  const selector = (
+    <SelectorPastilla etiqueta="Período" valor={periodo} opciones={PERIODOS} alCambiar={(p) => cambiar({ periodo: p })} className="shrink-0" />
+  )
+  const panel = (
+    <>
+      <PestanasProgreso vista={vista} alCambiar={(v) => cambiar({ ver: v })} />
+      <div role="tabpanel" id={`panel-${vista}`} aria-labelledby={`pestana-${vista}`} className="animate-aparecer">
+        {contenido}
+      </div>
+    </>
+  )
+
+  if (conPortada) {
+    return (
+      <div className="pb-2">
+        <PortadaProgreso historial={sesionesListas} asignaciones={asignaciones.data ?? []} hoy={hoy} rutaResumen={rutaResumen} />
+        <section aria-labelledby="titulo-mas-detalle" className="space-y-4 pt-6">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="titulo-mas-detalle" className="font-display text-[24px] leading-none font-normal">
+              Más detalle
+            </h2>
+            {selector}
+          </div>
+          {panel}
+        </section>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-4 pb-2">
       <header className="pt-1">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="animate-aparecer text-[30px] leading-none font-bold tracking-[-0.025em]">Progreso</h1>
-          <SelectorPastilla
-            etiqueta="Período"
-            valor={periodo}
-            opciones={PERIODOS}
-            alCambiar={(p) => cambiar({ periodo: p })}
-            className="shrink-0"
-          />
+          <h1 className="animate-aparecer font-display text-[30px] leading-none font-normal">Progreso</h1>
+          {selector}
         </div>
         <p className="mt-1 text-[15px] text-tinta-suave">Tu evolución en el tiempo</p>
       </header>
-
-      <PestanasProgreso vista={vista} alCambiar={(v) => cambiar({ ver: v })} />
-
-      <div role="tabpanel" id={`panel-${vista}`} aria-labelledby={`pestana-${vista}`} className="animate-aparecer">
-        {contenido}
-      </div>
+      {panel}
     </div>
   )
 }

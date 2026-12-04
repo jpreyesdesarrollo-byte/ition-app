@@ -51,6 +51,27 @@ function repos(historial: SesionActiva[]) {
 }
 
 describe('Progreso', () => {
+  it('arriba, la portada del mes: cifras, la semana, por semana y los últimos; abajo, más detalle', async () => {
+    const usuario = userEvent.setup()
+    const historial = [torsoCon(haceDias(40), 55), torsoCon(haceDias(1), 60), torsoCon(haceDias(0), 65)]
+    const { router } = montarCliente(repos(historial), '/cliente/progreso')
+    const portada = await screen.findByRole('region', { name: 'Progreso' })
+    expect(within(portada).getByRole('heading', { level: 1, name: 'Progreso' })).toBeInTheDocument()
+    expect(within(portada).getByText('Entrenamientos').nextElementSibling).toHaveTextContent(/^\d+$/)
+    expect(within(portada).getByText('Minutos')).toBeInTheDocument()
+    expect(within(portada).getByText('Semanas seguidas')).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Esta semana' }).querySelectorAll('li')).toHaveLength(7)
+    expect(screen.getByRole('list', { name: 'Entrenamientos por semana' }).querySelectorAll('li')).toHaveLength(8)
+    const ultimos = screen.getByRole('list', { name: 'Últimos entrenamientos' })
+    expect(within(ultimos).getAllByRole('link')).toHaveLength(3)
+    // Más detalle conserva lo de siempre.
+    expect(screen.getByRole('heading', { name: 'Más detalle' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Fuerza/ })).toBeInTheDocument()
+    await usuario.click(within(ultimos).getAllByRole('link')[0]!)
+    expect(router.state.location.pathname).toBe(`/cliente/resumen/t-${haceDias(0)}`)
+  })
+
+
   it('fuerza: gráfica del ejercicio, variación real, indicadores y avances', async () => {
     const historial = [torsoCon(haceDias(60), 55, 20), torsoCon(haceDias(30), 60, 22), torsoCon(haceDias(10), 65, 22)]
     montarCliente(repos(historial), '/cliente/progreso')
@@ -119,7 +140,7 @@ describe('Progreso', () => {
     // Volumen: 4 series × 10 × 60 + 4 × 10 × 65 = 5.000 kg.
     expect(screen.getByText('Volumen total', { selector: 'p' }).previousSibling).toHaveTextContent(/5\.000 kg/)
     // Torso: 2.400 kg → 2.600 kg.
-    expect(screen.getByText('Torso').closest('li')).toHaveTextContent(/2\.400 kg.*2\.600 kg/)
+    expect(within(screen.getByRole('tabpanel')).getByText('Torso').closest('li')).toHaveTextContent(/2\.400 kg.*2\.600 kg/)
     await usuario.click(screen.getByRole('radio', { name: 'Repeticiones' }))
     expect(screen.getByRole('heading', { name: /Repeticiones por semana/ })).toBeInTheDocument()
   })
