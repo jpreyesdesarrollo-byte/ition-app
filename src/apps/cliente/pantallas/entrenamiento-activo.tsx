@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ChevronLeft, ChevronRight, Clock, Dumbbell, Ellipsis, List, Pause, Play, RotateCw } from 'lucide-react'
+import { ChevronLeft, Clock, Ellipsis, List, Pause, Play } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
 import { useAvisos } from '@/core/notifications/avisos'
@@ -15,10 +15,12 @@ import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { FichaEjercicio } from '@/features/ejercicios/ficha-ejercicio'
 import { DemostracionEjercicio } from '@/features/sesiones/entrenamiento/demostracion'
 import { TarjetaDescanso } from '@/features/sesiones/entrenamiento/descanso'
-import { FilaSerie, type EstadoFila } from '@/features/sesiones/entrenamiento/fila-serie'
+import { type EstadoFila } from '@/features/sesiones/entrenamiento/fila-serie'
+import { SerieAbierta, SerieCerrada } from '@/features/sesiones/entrenamiento/serie-abierta'
+import { useHistorial } from '@/features/sesiones/usar-historial'
+import { vezPasada } from '@/domain/resumen-progreso'
 import { HojaEjercicios } from '@/features/sesiones/entrenamiento/lista-ejercicios-sesion'
 import { useSesionActiva } from '@/features/sesiones/usar-sesion-activa'
-import { cn } from '@/lib/cn'
 import { aFechaISO, esFechaISO, fechaDiaMes, type FechaISO } from '@/lib/fechas'
 import { rutaDetalleRutina, rutaResumen } from '../rutas'
 
@@ -40,7 +42,7 @@ export default function EntrenamientoActivo() {
   }, [])
 
   return (
-    <div className="min-h-dvh bg-fondo">
+    <div className="min-h-dvh bg-tarjeta">
       <div className="mx-auto max-w-[480px] px-4">
         {!enLinea && <AvisoSinConexion />}
         <LimiteErrores clave={pathname}>
@@ -135,6 +137,9 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
   const ubicacion = useLocation()
   const { avisar } = useAvisos()
   const [hoja, setHoja] = React.useState<Hojas>(null)
+  // La serie abierta a mano (para corregir o adelantar); null: la de ahora.
+  const [abiertaEn, setAbiertaEn] = React.useState<{ ejercicio: number; serie: number } | null>(null)
+  const historial = useHistorial(clienteId)
   const cerrarHoja = React.useCallback(() => setHoja(null), [])
 
   const sesion = estado.tipo === 'lista' ? estado.sesion : null
@@ -191,6 +196,8 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
   const pendientes = progreso(sesion).total - progreso(sesion).completadas
   const enCurso = sesion.pausada ? null : (ejercicio.series.find((s) => s.estado === 'pendiente')?.numero ?? null)
   const asignado = dia.ejercicios.find((e) => e.id === ejercicio.ejercicioAsignadoId)
+  // Lo de la vez pasada sale del historial ya terminado (nunca de esta sesión).
+  const anterior = vezPasada((historial.data ?? []).filter((x) => x.id !== sesion.id), ejercicio.ejercicioId)
 
   const proxima = (() => {
     const p = sesion.descanso?.proxima
@@ -214,71 +221,124 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
 
   const accion = (a: AccionSesion) => despachar(a)
 
+  // Abierta a mano solo vale en el ejercicio donde se abrió.
+  const abierta = abiertaEn?.ejercicio === actual ? abiertaEn.serie : null
+  const setAbierta = (n: number | null) => setAbiertaEn(n === null ? null : { ejercicio: actual, serie: n })
+  const abiertaNum = abierta ?? enCurso ?? ejercicio.series.find((x) => x.estado === 'pendiente')?.numero ?? null
+  const serieAbierta = ejercicio.series.find((x) => x.numero === abiertaNum) ?? null
+  const confirmar = (n: number) => {
+    accion({ tipo: 'serie.confirmar', ejercicio: actual, serie: n })
+    setAbierta(null)
+  }
+  const principal: { texto: string; alTocar: () => void; deshabilitado: boolean } =
+    serieAbierta && serieAbierta.estado !== 'completada'
+      ? { texto: `Hice la serie ${serieAbierta.numero}`, alTocar: () => confirmar(serieAbierta.numero), deshabilitado: sesion.pausada }
+      : serieAbierta && abierta !== null
+        ? { texto: 'Listo', alTocar: () => setAbierta(null), deshabilitado: false }
+        : {
+            texto: esUltimo ? 'Finalizar' : 'Siguiente ejercicio',
+            alTocar: () => (esUltimo ? pedirFinalizar() : accion({ tipo: 'ejercicio.ir', indice: actual + 1 })),
+            deshabilitado: false,
+          }
+  const quedanEnEste = ejercicio.series.some((x) => x.estado === 'pendiente')
+
   return (
     <>
       <div className="pb-[calc(env(safe-area-inset-bottom)+6rem)]">
-        <Encabezado sesion={sesion} alVolver={volver} alOpciones={() => setHoja('opciones')} />
+        <DemostracionEjercicio
+          key={ejercicio.ejercicioAsignadoId}
+          claveFoto={ejercicio.claveFoto}
+          nombre={ejercicio.nombre}
+          portada={{
+            barra: <Barra sesion={sesion} alVolver={volver} alPausa={() => accion({ tipo: 'pausa.alternar' })} alOpciones={() => setHoja('opciones')} />,
+            encima: (
+              <>
+                <p aria-label={`Ejercicio ${actual + 1} de ${total}`} className="text-[13px] text-white/85">
+                  {sesion.rutina} · ejercicio {actual + 1} de {total}
+                </p>
+                <h1 className="mt-0.5 font-display text-[32px] leading-[1.05] font-normal tracking-[-0.01em]">{ejercicio.nombre}</h1>
+                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[14px] text-white/85">
+                  <Objetivo ejercicio={ejercicio} />
+                  <span aria-hidden>·</span>
+                  <button
+                    type="button"
+                    disabled={!asignado}
+                    onClick={() => asignado && setHoja({ tecnica: asignado })}
+                    className="pointer-events-auto underline underline-offset-4"
+                  >
+                    Técnica
+                  </button>
+                </div>
+              </>
+            ),
+          }}
+        />
 
-        {sesion.pausada && (
-          <p role="status" className="mb-3 flex items-center justify-center gap-2 rounded-[12px] bg-tarjeta py-2 text-[13.5px] font-medium">
-            <Pause aria-hidden className="size-3.5 fill-current" />
-            Entrenamiento en pausa
-          </p>
-        )}
+        <div className="relative -mx-4 -mt-7 min-h-[50dvh] rounded-t-[28px] bg-tarjeta px-4 pt-4">
+          {sesion.pausada && (
+            <p role="status" className="mb-2 flex items-center justify-center gap-2 rounded-[12px] bg-fondo py-2 text-[13.5px] font-medium">
+              <Pause aria-hidden className="size-3.5 fill-current" />
+              Entrenamiento en pausa
+            </p>
+          )}
 
-        <DemostracionEjercicio key={ejercicio.ejercicioAsignadoId} claveFoto={ejercicio.claveFoto} nombre={ejercicio.nombre} />
+          <ol aria-label={`Series de ${ejercicio.nombre}`}>
+            {ejercicio.series.map((s) => {
+              const estadoFila: EstadoFila = s.estado === 'completada' ? 'completada' : s.numero === enCurso ? 'en_curso' : 'pendiente'
+              const comunes = {
+                ejercicio,
+                serie: s,
+                estado: estadoFila,
+                bloqueada: sesion.pausada,
+                alConfirmar: () => confirmar(s.numero),
+                alDesmarcar: () => accion({ tipo: 'serie.desmarcar', ejercicio: actual, serie: s.numero }),
+              }
+              return s.numero === abiertaNum ? (
+                <SerieAbierta
+                  key={s.id}
+                  {...comunes}
+                  vezPasada={anterior?.[s.numero - 1] ?? undefined}
+                  alCambiar={(campo, valor) => accion({ tipo: 'serie.valor', ejercicio: actual, serie: s.numero, campo, valor })}
+                />
+              ) : (
+                <SerieCerrada key={s.id} {...comunes} alAbrir={() => setAbierta(s.numero)} />
+              )
+            })}
+          </ol>
 
-        <div className="mt-3.5 flex items-center justify-between gap-3">
-          <h2 className="min-w-0 text-[22px] leading-tight font-bold tracking-[-0.02em]">{ejercicio.nombre}</h2>
-          <button
-            type="button"
-            disabled={!asignado}
-            onClick={() => asignado && setHoja({ tecnica: asignado })}
-            className="flex h-11 shrink-0 items-center gap-1.5 text-[14px] font-medium underline underline-offset-4"
-          >
-            Ver técnica
-          </button>
-        </div>
-        <Objetivo ejercicio={ejercicio} />
-
-        <ol aria-label={`Series de ${ejercicio.nombre}`} className="mt-3 border-t border-linea">
-          {ejercicio.series.map((s) => {
-            const estadoFila: EstadoFila = s.estado === 'completada' ? 'completada' : s.numero === enCurso ? 'en_curso' : 'pendiente'
-            return (
-              <FilaSerie
-                key={s.id}
-                ejercicio={ejercicio}
-                serie={s}
-                estado={estadoFila}
-                bloqueada={sesion.pausada}
-                alCambiar={(campo, valor) => accion({ tipo: 'serie.valor', ejercicio: actual, serie: s.numero, campo, valor })}
-                alConfirmar={() => accion({ tipo: 'serie.confirmar', ejercicio: actual, serie: s.numero })}
-                alDesmarcar={() => accion({ tipo: 'serie.desmarcar', ejercicio: actual, serie: s.numero })}
+          {sesion.descanso ? (
+            <div ref={alAparecerDescanso} className="mt-3.5 scroll-mb-[calc(env(safe-area-inset-bottom)+6rem)]">
+              <TarjetaDescanso
+                sesion={sesion}
+                proxima={proxima}
+                alAjustar={(segundos) => accion({ tipo: 'descanso.ajustar', segundos })}
+                alOmitir={terminarDescanso}
+                alTerminar={terminarDescanso}
               />
+            </div>
+          ) : (
+            quedanEnEste &&
+            ejercicio.descansoSegundos > 0 && (
+              <p className="mt-3 flex h-11 items-center justify-center gap-2 rounded-full bg-[#E4F0F2] text-[14px] text-marca">
+                <Clock aria-hidden className="size-4" strokeWidth={1.9} />
+                Después, <b className="font-semibold">{ejercicio.descansoSegundos} s</b> de descanso
+              </p>
             )
-          })}
-        </ol>
+          )}
+          {quedanEnEste && !esUltimo && (
+            <button
+              type="button"
+              onClick={() => accion({ tipo: 'ejercicio.ir', indice: actual + 1 })}
+              className="mt-1 h-11 text-[14px] text-tinta-suave underline underline-offset-4"
+            >
+              Pasar al siguiente ejercicio
+            </button>
+          )}
 
-        {sesion.descanso && (
-          <div ref={alAparecerDescanso} className="mt-3.5 scroll-mb-[calc(env(safe-area-inset-bottom)+6rem)]">
-            <TarjetaDescanso
-              sesion={sesion}
-              proxima={proxima}
-              alAjustar={(segundos) => accion({ tipo: 'descanso.ajustar', segundos })}
-              alOmitir={terminarDescanso}
-              alTerminar={terminarDescanso}
-            />
-          </div>
-        )}
+        </div>
       </div>
 
-      <BarraAcciones
-        pausada={sesion.pausada}
-        esUltimo={esUltimo}
-        alEjercicios={() => setHoja('ejercicios')}
-        alPausa={() => accion({ tipo: 'pausa.alternar' })}
-        alSiguiente={() => (esUltimo ? pedirFinalizar() : accion({ tipo: 'ejercicio.ir', indice: actual + 1 }))}
-      />
+      <BarraAcciones alEjercicios={() => setHoja('ejercicios')} principal={principal} />
 
       {hoja === 'ejercicios' && (
         <HojaEjercicios
@@ -344,138 +404,91 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
   )
 }
 
-function Encabezado({ sesion, alVolver, alOpciones }: { sesion: SesionActiva; alVolver: () => void; alOpciones: () => void }) {
-  const total = sesion.ejercicios.length
+function Barra({ sesion, alVolver, alPausa, alOpciones }: { sesion: SesionActiva; alVolver: () => void; alPausa: () => void; alOpciones: () => void }) {
   const { completadas, total: series } = progreso(sesion)
+  const redondo = 'flex size-11 shrink-0 items-center justify-center rounded-full border border-white/50 text-white'
   return (
-    <header className="pt-[max(env(safe-area-inset-top),0.75rem)] pb-3">
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={alVolver}
-          aria-label="Volver"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tarjeta text-tinta"
-        >
-          <ChevronLeft aria-hidden className="size-5" strokeWidth={2.25} />
-        </button>
-        <div className="min-w-0 flex-1 text-center">
-          <h1 className="text-[17px] leading-tight font-bold tracking-[-0.01em]">Entrenamiento</h1>
-          <p className="truncate text-[12.5px] text-tinta-suave">Rutina: {sesion.rutina}</p>
-        </div>
-        <button
-          type="button"
-          onClick={alOpciones}
-          aria-label="Opciones del entrenamiento"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-tarjeta text-tinta"
-        >
-          <Ellipsis aria-hidden className="size-5" strokeWidth={2.25} />
-        </button>
+    <div className="flex items-center gap-2">
+      <button type="button" onClick={alVolver} aria-label="Volver" className={redondo}>
+        <ChevronLeft aria-hidden className="size-5" strokeWidth={2} />
+      </button>
+      <div
+        role="progressbar"
+        aria-label="Series completadas"
+        aria-valuemin={0}
+        aria-valuemax={series}
+        aria-valuenow={completadas}
+        aria-valuetext={`${completadas} de ${series} series`}
+        className="flex flex-1 gap-1"
+      >
+        {sesion.ejercicios.map((e) => {
+          const hechas = e.series.filter((s) => s.estado === 'completada').length
+          return (
+            <span key={e.ejercicioAsignadoId} className="h-[4px] flex-1 overflow-hidden rounded-full bg-white/30">
+              <span className="block h-full rounded-full bg-white transition-[width] duration-300" style={{ width: `${e.series.length ? (hechas / e.series.length) * 100 : 0}%` }} />
+            </span>
+          )
+        })}
       </div>
-
-      <div className="mt-3 flex items-center gap-3">
-        <div
-          role="progressbar"
-          aria-label="Series completadas"
-          aria-valuemin={0}
-          aria-valuemax={series}
-          aria-valuenow={completadas}
-          aria-valuetext={`${completadas} de ${series} series`}
-          className="flex flex-1 gap-1"
-        >
-          {sesion.ejercicios.map((e) => {
-            const hechas = e.series.filter((s) => s.estado === 'completada').length
-            return (
-              <span key={e.ejercicioAsignadoId} className="h-[5px] flex-1 overflow-hidden rounded-full bg-tarjeta-fuerte">
-                <span
-                  className="block h-full rounded-full bg-activo transition-[width] duration-300"
-                  style={{ width: `${e.series.length ? (hechas / e.series.length) * 100 : 0}%` }}
-                />
-              </span>
-            )
-          })}
-        </div>
-        <p
-          aria-label={`Ejercicio ${sesion.ejercicioActual + 1} de ${total}`}
-          className="shrink-0 text-[12.5px] text-tinta-suave tabular-nums"
-        >
-          {sesion.ejercicioActual + 1} de {total}
-        </p>
-      </div>
-    </header>
+      <button
+        type="button"
+        onClick={alPausa}
+        aria-label={sesion.pausada ? 'Reanudar entrenamiento' : 'Pausar entrenamiento'}
+        aria-pressed={sesion.pausada}
+        className={redondo}
+      >
+        {sesion.pausada ? <Play aria-hidden className="ml-0.5 size-4 fill-current" /> : <Pause aria-hidden className="size-4 fill-current" />}
+      </button>
+      <button type="button" onClick={alOpciones} aria-label="Opciones del entrenamiento" className={redondo}>
+        <Ellipsis aria-hidden className="size-5" strokeWidth={2} />
+      </button>
+    </div>
   )
 }
 
+/** «4 series · 8–12 repeticiones · 90 s de descanso». */
 function Objetivo({ ejercicio: e }: { ejercicio: EjercicioSesion }) {
   const lado = e.porLado ? ' por lado' : ''
   const cantidad =
     e.medida === 'tiempo'
       ? `${e.objetivo.segundos ?? e.objetivo.repeticionesMax} s${lado}`
       : `${e.objetivo.repeticionesMin === e.objetivo.repeticionesMax ? e.objetivo.repeticionesMin : `${e.objetivo.repeticionesMin}–${e.objetivo.repeticionesMax}`} repeticiones${lado}`
-  const datos = [
-    { icono: Dumbbell, texto: `${e.objetivo.series} ${e.objetivo.series === 1 ? 'serie' : 'series'}`, etiqueta: 'Series' },
-    { icono: RotateCw, texto: cantidad, etiqueta: e.medida === 'tiempo' ? 'Duración' : 'Repeticiones' },
-    { icono: Clock, texto: e.descansoSegundos > 0 ? `${e.descansoSegundos} seg` : 'Sin descanso', etiqueta: 'Descanso' },
-  ]
+  const partes = [`${e.objetivo.series} ${e.objetivo.series === 1 ? 'serie' : 'series'}`, cantidad, e.descansoSegundos > 0 ? `${e.descansoSegundos} s de descanso` : 'Sin descanso']
   return (
-    <ul className="mt-1.5 flex items-center text-[12.5px] whitespace-nowrap text-tinta-suave">
-      {datos.map(({ icono: Icono, texto, etiqueta }, i) => (
-        <li
-          key={etiqueta}
-          className={cn(
-            'flex min-w-0 items-center gap-1.5',
-            i > 0 && 'ml-2.5 border-l border-linea-fuerte pl-2.5',
-            i === 1 && 'shrink truncate',
-          )}
-        >
-          <Icono aria-hidden className={cn('size-[15px]', etiqueta === 'Series' && 'rotate-45')} strokeWidth={1.8} />
-          <span className="sr-only">{etiqueta}: </span>
-          {texto}
-        </li>
+    <>
+      {partes.map((t, i) => (
+        <React.Fragment key={t}>
+          {i > 0 && <span aria-hidden>·</span>}
+          <span>{t}</span>
+        </React.Fragment>
       ))}
-    </ul>
+    </>
   )
 }
 
-interface PropsBarra {
-  pausada: boolean
-  esUltimo: boolean
-  alEjercicios: () => void
-  alPausa: () => void
-  alSiguiente: () => void
-}
-
-function BarraAcciones({ pausada, esUltimo, alEjercicios, alPausa, alSiguiente }: PropsBarra) {
+function BarraAcciones({ alEjercicios, principal }: { alEjercicios: () => void; principal: { texto: string; alTocar: () => void; deshabilitado: boolean } }) {
   return (
     <nav
       aria-label="Acciones del entrenamiento"
       data-ocultar-con-teclado
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-fondo pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+      className="fixed inset-x-0 bottom-0 z-40 bg-tarjeta pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
     >
-      <div className="mx-auto flex max-w-[480px] items-center justify-between gap-2 px-4">
+      <div className="mx-auto flex max-w-[480px] items-center gap-2.5 px-4">
         <button
           type="button"
           onClick={alEjercicios}
-          className="flex h-11 items-center justify-center gap-1.5 rounded-full px-2 text-[14px] font-medium"
+          aria-label="Ejercicios"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full border border-linea-fuerte text-tinta"
         >
-          <List aria-hidden className="size-[18px]" strokeWidth={2} />
-          Ejercicios
+          <List aria-hidden className="size-5" strokeWidth={2} />
         </button>
         <button
           type="button"
-          onClick={alPausa}
-          aria-label={pausada ? 'Reanudar entrenamiento' : 'Pausar entrenamiento'}
-          aria-pressed={pausada}
-          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-linea-fuerte text-tinta"
+          onClick={principal.alTocar}
+          disabled={principal.deshabilitado}
+          className="flex h-12 flex-1 items-center justify-center rounded-full bg-marca text-[16px] font-medium text-white disabled:opacity-50"
         >
-          {pausada ? <Play aria-hidden className="ml-0.5 size-4 fill-current" /> : <Pause aria-hidden className="size-4 fill-current" />}
-        </button>
-        <button
-          type="button"
-          onClick={alSiguiente}
-          className="flex h-11 items-center justify-center gap-0.5 rounded-full bg-accion pr-3.5 pl-5 text-[14px] font-medium whitespace-nowrap text-accion-texto"
-        >
-          {esUltimo ? 'Finalizar' : 'Siguiente ejercicio'}
-          <ChevronRight aria-hidden className="size-[18px]" strokeWidth={2} />
+          {principal.texto}
         </button>
       </div>
     </nav>

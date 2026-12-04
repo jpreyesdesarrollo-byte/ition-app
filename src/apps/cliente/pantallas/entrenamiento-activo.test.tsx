@@ -52,12 +52,12 @@ describe('Entrenamiento activo', () => {
 
   it('abre la sesión con lo que indicó el entrenador', async () => {
     await abrir()
-    expect(screen.getByText('Rutina: Torso')).toBeInTheDocument()
+    expect(screen.getByText('Torso · ejercicio 1 de 6')).toBeInTheDocument()
     expect(screen.getByLabelText('Ejercicio 1 de 6')).toBeInTheDocument()
     expect(screen.getByText('4 series')).toBeInTheDocument()
     expect(screen.getByText('8–12 repeticiones')).toBeInTheDocument()
-    expect(within(serie(1)).getByText('En curso')).toBeInTheDocument()
-    expect(within(serie(2)).getByText('Pendiente')).toBeInTheDocument()
+    expect(serie(1)).toHaveAccessibleName('Serie 1, en curso')
+    expect(serie(2)).toHaveAccessibleName('Serie 2, pendiente')
     expect(within(serie(1)).getByRole('textbox', { name: /Repeticiones/ })).toHaveValue('12')
     expect(within(serie(1)).getByRole('textbox', { name: /Carga/ })).toHaveValue('60')
     // Con video: reproducir queda habilitado.
@@ -76,7 +76,7 @@ describe('Entrenamiento activo', () => {
     await usuario.click(within(serie(1)).getByRole('button', { name: 'Confirmar serie 1' }))
 
     expect(within(serie(1)).getByText('Completada')).toBeInTheDocument()
-    expect(within(serie(2)).getByText('En curso')).toBeInTheDocument()
+    expect(serie(2)).toHaveAccessibleName('Serie 2, en curso')
     expect(within(serie(2)).getByRole('textbox', { name: /Carga/ })).toHaveValue('62,5')
     expect(within(serie(2)).getByRole('textbox', { name: /Repeticiones/ })).toHaveValue('11')
     const descanso = screen.getByRole('region', { name: 'Descanso' })
@@ -88,16 +88,34 @@ describe('Entrenamiento activo', () => {
     expect(guardada.descanso?.terminaEn).toBeTruthy()
   })
 
+  it('la serie de ahora va abierta con la vez pasada; el botón de abajo la confirma', async () => {
+    const repos = crearRepositoriosDemo({ diasFijos: true })
+    montarCliente(repos, ruta)
+    const usuario = userEvent.setup()
+    await screen.findByRole('heading', { name: 'Press de banca' })
+    expect(await within(serie(1)).findByText(/^La vez pasada: \d/)).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Hice la serie 1' }))
+    expect(serie(1)).toHaveAccessibleName('Serie 1, completada')
+    expect(screen.getByRole('button', { name: 'Hice la serie 2' })).toBeInTheDocument()
+  })
+
+  it('sin historial no hay vez pasada', async () => {
+    await abrir()
+    expect(within(serie(1)).queryByText(/La vez pasada/)).not.toBeInTheDocument()
+  })
+
   it('una serie completada se puede corregir', async () => {
     const { usuario } = await abrir()
     await usuario.click(within(serie(1)).getByRole('button', { name: 'Confirmar serie 1' }))
+    // Cerrada, se abre para corregirla.
+    await usuario.click(within(serie(1)).getByRole('button', { name: 'Abrir serie 1' }))
     const reps = within(serie(1)).getByRole('textbox', { name: /Repeticiones/ })
     await usuario.clear(reps)
     await usuario.type(reps, '10')
     await usuario.tab()
-    expect(within(serie(1)).getByText('Completada')).toBeInTheDocument()
+    expect(serie(1)).toHaveAccessibleName('Serie 1, completada')
     await usuario.click(within(serie(1)).getByRole('button', { name: /Volver a dejarla pendiente/ }))
-    expect(within(serie(1)).getByText('En curso')).toBeInTheDocument()
+    expect(serie(1)).toHaveAccessibleName('Serie 1, en curso')
     expect((await sesionGuardada()).ejercicios[0]!.series[0]).toMatchObject({ estado: 'pendiente', cantidad: 10 })
   })
 
@@ -120,7 +138,7 @@ describe('Entrenamiento activo', () => {
       await usuario.click(within(serie(2)).getByRole('button', { name: 'Confirmar serie 2' }))
       await usuario.click(screen.getByRole('button', { name: 'Omitir' }))
       expect(screen.queryByRole('region', { name: 'Descanso' })).not.toBeInTheDocument()
-      expect(within(serie(3)).getByText('En curso')).toBeInTheDocument()
+      expect(serie(3)).toHaveAccessibleName('Serie 3, en curso')
     } finally {
       vi.useRealTimers()
     }
@@ -136,6 +154,7 @@ describe('Entrenamiento activo', () => {
       await usuario.click(screen.getByRole('button', { name: 'Pausar entrenamiento' }))
       expect(screen.getByText('Entrenamiento en pausa')).toBeInTheDocument()
       expect(within(serie(2)).getByRole('button', { name: 'Confirmar serie 2' })).toBeDisabled()
+      expect(screen.getByRole('button', { name: 'Hice la serie 2' })).toBeDisabled()
       const reloj = () => within(screen.getByRole('region', { name: 'Descanso' })).getByRole('timer')
       const antes = reloj().getAttribute('aria-label')
       await act(() => vi.advanceTimersByTimeAsync(120_000))
@@ -154,7 +173,7 @@ describe('Entrenamiento activo', () => {
   it('pasa de ejercicio sin completar las series pendientes y conserva lo registrado', async () => {
     const { usuario } = await abrir()
     await usuario.click(within(serie(1)).getByRole('button', { name: 'Confirmar serie 1' }))
-    await usuario.click(screen.getByRole('button', { name: /Siguiente ejercicio/ }))
+    await usuario.click(screen.getByRole('button', { name: /siguiente ejercicio/i }))
     expect(await screen.findByRole('heading', { name: 'Remo con mancuerna' })).toBeInTheDocument()
     expect(screen.getByLabelText('Ejercicio 2 de 6')).toBeInTheDocument()
     expect(screen.getByText('10–12 repeticiones por lado')).toBeInTheDocument()
@@ -171,7 +190,7 @@ describe('Entrenamiento activo', () => {
   it('al recargar recupera la misma sesión, con lo registrado y el ejercicio actual', async () => {
     const { usuario, unmount } = await abrir()
     await usuario.click(within(serie(1)).getByRole('button', { name: 'Confirmar serie 1' }))
-    await usuario.click(screen.getByRole('button', { name: /Siguiente ejercicio/ }))
+    await usuario.click(screen.getByRole('button', { name: /siguiente ejercicio/i }))
     await screen.findByRole('heading', { name: 'Remo con mancuerna' })
     const id = (await sesionGuardada()).id
     unmount()

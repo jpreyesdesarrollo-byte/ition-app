@@ -8,6 +8,12 @@ import { cn } from '@/lib/cn'
 interface Props {
   claveFoto: string | null
   nombre: string
+  /**
+   * Entrenar (lienzo E2): la foto a todo el ancho, sin esquinas, con el velo de
+   * la marca. `encima` va sobre la foto mientras no se reproduce el video;
+   * `barra`, siempre (volver, avance, pausa, opciones).
+   */
+  portada?: { encima: React.ReactNode; barra: React.ReactNode }
 }
 
 /**
@@ -18,7 +24,7 @@ interface Props {
  * otro ejercicio como si fuera la demostración. Se monta con `key`
  * por ejercicio: al cambiar de ejercicio vuelve a la foto.
  */
-export function DemostracionEjercicio({ claveFoto, nombre }: Props) {
+export function DemostracionEjercicio({ claveFoto, nombre, portada }: Props) {
   const foto = useFotoDeEjercicio(claveFoto)
   const video = foto?.video ?? null
   const [reproduciendo, setReproduciendo] = React.useState(false)
@@ -29,7 +35,12 @@ export function DemostracionEjercicio({ claveFoto, nombre }: Props) {
 
   return (
     <>
-      <div className="relative aspect-[16/9.4] overflow-hidden rounded-[16px] bg-superficie-hundida">
+      <div
+        className={cn(
+          'relative overflow-hidden bg-superficie-hundida',
+          portada ? '-mx-4 h-[min(48vh,360px)]' : 'aspect-[16/9.4] rounded-[16px]',
+        )}
+      >
         {video && reproduciendo ? (
           <video
             src={video.src}
@@ -65,6 +76,17 @@ export function DemostracionEjercicio({ claveFoto, nombre }: Props) {
           </div>
         )}
 
+        {portada && !reproduciendo && (
+          <>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(7_86_109/0.55)_0%,rgb(7_86_109/0.05)_35%,rgb(7_86_109/0.88)_100%)]"
+            />
+            <div className="absolute inset-x-0 bottom-0 pr-[72px] pb-11 pl-5 text-white">{portada.encima}</div>
+          </>
+        )}
+        {portada && <div className="absolute inset-x-0 top-0 px-4 pt-[calc(env(safe-area-inset-top)+12px)]">{portada.barra}</div>}
+
         {!reproduciendo && (
           <button
             type="button"
@@ -73,7 +95,8 @@ export function DemostracionEjercicio({ claveFoto, nombre }: Props) {
             aria-label={video ? `Reproducir video de ${nombre}` : 'Video no disponible todavía'}
             title={video ? undefined : 'Video no disponible todavía'}
             className={cn(
-              'absolute bottom-2.5 left-2.5 flex size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm',
+              'absolute flex size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm',
+              portada ? 'right-4 bottom-12 border border-white/50 bg-white/10' : 'bottom-2.5 left-2.5',
               !video && 'opacity-45',
               !foto && 'bg-black/25',
             )}
@@ -81,7 +104,7 @@ export function DemostracionEjercicio({ claveFoto, nombre }: Props) {
             <Play aria-hidden className="ml-0.5 size-[18px] fill-current" />
           </button>
         )}
-        {foto && (
+        {foto && !portada && (
           <button
             type="button"
             onClick={() => setAmpliada(true)}

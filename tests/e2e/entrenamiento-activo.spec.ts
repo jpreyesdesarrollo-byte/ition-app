@@ -42,6 +42,7 @@ test.describe('Entrenamiento activo (modo demostración)', () => {
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Press de banca' })).toBeVisible()
     await expect(serie(page, 1)).toContainText('Completada')
+    await serie(page, 1).getByRole('button', { name: 'Abrir serie 1' }).click()
     await expect(serie(page, 1).getByRole('textbox', { name: /Repeticiones/ })).toHaveValue(String(reps - 1))
     await expect(serie(page, 1).getByRole('textbox', { name: /Carga/ })).toHaveValue('62,5')
     await expect(page.getByRole('region', { name: 'Descanso' })).toBeVisible()
@@ -77,7 +78,7 @@ test.describe('Entrenamiento activo (modo demostración)', () => {
 
   test('navega entre ejercicios sin completar lo pendiente', async ({ page }) => {
     await page.goto(ruta())
-    await page.getByRole('button', { name: /Siguiente ejercicio/ }).click()
+    await page.getByRole('button', { name: /siguiente ejercicio/i }).click()
     await expect(page.getByRole('heading', { name: 'Remo con mancuerna' })).toBeVisible()
     await expect(page.getByLabel('Ejercicio 2 de 6')).toBeVisible()
     await page.getByRole('button', { name: 'Ejercicios', exact: true }).click()
@@ -85,7 +86,8 @@ test.describe('Entrenamiento activo (modo demostración)', () => {
     await expect(hoja.getByRole('button', { name: /Press de banca/ })).toContainText('0 de 4 series')
     await hoja.getByRole('button', { name: /Curl de bíceps/ }).click()
     await expect(page.getByRole('heading', { name: 'Curl de bíceps' })).toBeVisible()
-    await expect(page.getByRole('button', { name: /^Finalizar$/ })).toBeVisible()
+    // En el último, con series pendientes, el botón sigue siendo la serie de ahora.
+    await expect(page.getByRole('button', { name: 'Hice la serie 1' })).toBeVisible()
     await expect(page.getByRole('progressbar', { name: 'Series completadas' })).toHaveAttribute('aria-valuenow', '0')
   })
 })

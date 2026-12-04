@@ -119,7 +119,7 @@ export function FilaSerie({ ejercicio: e, serie: s, estado, bloqueada, alCambiar
   )
 }
 
-function BotonPaso({ etiqueta, disabled, onClick, children }: { etiqueta: string; disabled: boolean; onClick: () => void; children: React.ReactNode }) {
+export function BotonPaso({ etiqueta, disabled, onClick, children }: { etiqueta: string; disabled: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
