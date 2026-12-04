@@ -5,34 +5,53 @@ import { montarCliente } from '@/test/montar'
 import { rutaEjercicios, rutaEntrenamientos } from '../rutas'
 
 describe('Entrenar › Rutinas', () => {
-  it('con la rutina del profe en orden: sus días con el que sigue y las rutinas del club', async () => {
+  it('la rutina del profe en fotos: primero la que sigue, los hechos dicen «Hecho»; y las rutinas del club', async () => {
     montarCliente(crearRepositoriosDemo(), rutaEntrenamientos())
     expect(await screen.findByRole('heading', { level: 1, name: 'Entrenar' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Rutinas' })).toHaveAttribute('aria-selected', 'true')
     const tuya = await screen.findByRole('region', { name: /Tu rutina/ })
-    expect(within(tuya).getByText('En orden, cuando vengas')).toBeInTheDocument()
-    expect(within(tuya).getAllByText('Sigue')).toHaveLength(1)
+    expect(within(tuya).getByText(/En orden, cuando vengas/)).toBeInTheDocument()
+    const dias = within(within(tuya).getByRole('list', { name: 'Días de la rutina' })).getAllByRole('link')
+    expect(dias[0]).toHaveAccessibleName(/^Te sigue/)
+    expect(dias[0]).toHaveAttribute('href', expect.stringContaining('/cliente/rutina/'))
+    expect(dias.filter((d) => /^Te sigue/.test(d.getAttribute('aria-label') ?? ''))).toHaveLength(1)
+    expect(within(tuya).getByRole('link', { name: 'Historial' })).toBeInTheDocument()
     const club = screen.getByRole('region', { name: /Del club/ })
     expect(within(club).getAllByRole('link').length).toBeGreaterThanOrEqual(20)
   })
 
-  it('los chips de zona filtran las rutinas del club', async () => {
+  it('«Cortas, para hoy»: hasta seis rutinas del club de 30 minutos o menos', async () => {
+    montarCliente(crearRepositoriosDemo(), rutaEntrenamientos())
+    const cortas = await screen.findByRole('region', { name: 'Cortas, para hoy' })
+    const links = within(cortas).getAllByRole('link')
+    expect(links.length).toBeGreaterThan(0)
+    expect(links.length).toBeLessThanOrEqual(6)
+    for (const l of links) expect(Number(/(\d+) min/.exec(l.textContent ?? '')?.[1])).toBeLessThanOrEqual(30)
+  })
+
+  it('los círculos de zona filtran las rutinas del club y esconden las cortas; tocar otra vez lo saca', async () => {
     const usuario = userEvent.setup()
     montarCliente(crearRepositoriosDemo(), rutaEntrenamientos())
     const club = await screen.findByRole('region', { name: /Del club/ })
     const antes = within(club).getAllByRole('link').length
-    await usuario.click(screen.getByRole('button', { name: /^Glúteos/ }))
+    const gluteos = screen.getByRole('button', { name: /^Glúteos, \d+ rutinas?$/ })
+    await usuario.click(gluteos)
+    expect(gluteos).toHaveAttribute('aria-pressed', 'true')
     const despues = within(club).getAllByRole('link')
     expect(despues.length).toBeLessThan(antes)
     expect(despues.length).toBeGreaterThan(0)
+    expect(screen.queryByRole('region', { name: 'Cortas, para hoy' })).not.toBeInTheDocument()
+    await usuario.click(gluteos)
+    expect(screen.getByRole('region', { name: 'Cortas, para hoy' })).toBeInTheDocument()
   })
 
-  it('el buscador encuentra por músculo y sin tildes', async () => {
+  it('el buscador encuentra por músculo y sin tildes, y esconde las cortas', async () => {
     const usuario = userEvent.setup()
     montarCliente(crearRepositoriosDemo(), rutaEntrenamientos())
     await usuario.type(await screen.findByRole('searchbox', { name: 'Buscar rutina o músculo' }), 'gluteos')
     const club = screen.getByRole('region', { name: /Del club/ })
     expect(within(club).getAllByRole('link').every((l) => /glúteo|piernas/i.test(l.textContent ?? ''))).toBe(true)
+    expect(screen.queryByRole('region', { name: 'Cortas, para hoy' })).not.toBeInTheDocument()
   })
 
   it('el buscador de rutinas entiende «cola» y «ABDOMINALES»', async () => {
@@ -46,11 +65,13 @@ describe('Entrenar › Rutinas', () => {
     expect(within(screen.getByRole('region', { name: /Del club/ })).getAllByRole('link').length).toBeGreaterThan(0)
   })
 
-  it('con días fijos dice el día de la semana de cada día', async () => {
+  it('con días fijos la primera foto es el próximo día fijo y cada día dice su día de la semana', async () => {
     montarCliente(crearRepositoriosDemo({ diasFijos: true }), rutaEntrenamientos())
     const tuya = await screen.findByRole('region', { name: /Tu rutina/ })
-    expect(within(tuya).getByText('Con días fijos')).toBeInTheDocument()
-    expect(within(tuya).getByText(/^Lunes/)).toBeInTheDocument()
+    expect(within(tuya).getByText(/Con días fijos/)).toBeInTheDocument()
+    const dias = within(within(tuya).getByRole('list', { name: 'Días de la rutina' })).getAllByRole('link')
+    expect(dias[0]).toHaveAccessibleName(/^Te toca (hoy|el (lunes|martes|miércoles|jueves|viernes|sábado|domingo))/)
+    expect(dias.some((d) => /(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)/.test(d.textContent ?? ''))).toBe(true)
   })
 
   it('sin rutina del profe ofrece elegir un plan', async () => {

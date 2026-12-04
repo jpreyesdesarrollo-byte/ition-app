@@ -1,21 +1,25 @@
 import * as React from 'react'
-import { CalendarDays, ChartNoAxesColumnIncreasing, ChevronRight, Search } from 'lucide-react'
+import { CalendarDays, Check, ChevronRight, History, Play, Search } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
 import { EstadoCarga, EstadoError, EstadoVacio } from '@/core/ui/estados'
 import type { AsignacionRutina } from '@/domain/modelos'
-import { cicloEnOrden, seguimientoDe } from '@/domain/seguimiento'
+import { cicloEnOrden, queToca, seguimientoDe } from '@/domain/seguimiento'
 import { programasEnCurso } from '@/domain/vigencia'
 import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
 import { buscarRutinas } from '@/features/biblioteca/buscar'
+import { claveFotoDeZona, cortasDelClub } from '@/features/biblioteca/destacadas'
 import { rutinasPorZona } from '@/features/biblioteca/filtrar'
 import { textoNivel, ZONAS, type Zona } from '@/features/biblioteca/modelos'
 import { EncabezadoEntrenar } from '@/features/biblioteca/pestanas-entrenar'
-import { useCatalogo } from '@/features/catalogo/usar-catalogo'
+import type { ItemCatalogo } from '@/features/catalogo/convertir'
+import { useCatalogo, useEjercicios } from '@/features/catalogo/usar-catalogo'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
-import { Acceso } from '@/features/entrenamientos/componentes'
+import { MiniaturaEjercicio } from '@/features/ejercicios/miniatura-ejercicio'
+import { useFotoDeEjercicio } from '@/features/imagenes/preferencia'
+import { TarjetaFoto } from '@/features/imagenes/tarjeta-foto'
 import { useSesionesDelAlumno } from '@/features/sesiones/usar-sesiones-del-alumno'
-import { aFechaISO, type FechaISO } from '@/lib/fechas'
+import { aFechaISO, desdeFechaISO, nombreDia, type FechaISO } from '@/lib/fechas'
 import { cn } from '@/lib/cn'
 import { rutaDetalleRutina, rutaEjercicios, rutaElegirPlan, rutaEntrenamientos, rutaHistorial, rutaPrograma, rutaSuelto } from '../rutas'
 
@@ -39,6 +43,7 @@ export default function Entrenamientos() {
   const asignaciones = useAsignacionesDelCliente(cliente.data?.id)
   const sesiones = useSesionesDelAlumno(cliente.data?.id)
   const catalogo = useCatalogo()
+  const ejercicios = useEjercicios()
 
   const enCurso = React.useMemo(() => programasEnCurso(asignaciones.data ?? [], hoyISO), [asignaciones.data, hoyISO])
   const delProfe = enCurso.find((a) => a.origen !== 'socio')
@@ -51,6 +56,8 @@ export default function Entrenamientos() {
     const deZona = zona ? sueltos.filter((s) => s.zonas?.includes(zona)) : sueltos
     return buscarRutinas(deZona, texto)
   }, [sueltos, texto, zona])
+  const cortas = React.useMemo(() => cortasDelClub(sueltos), [sueltos])
+  const filtrando = texto.trim() !== '' || zona !== null
 
   const error = cliente.isError || asignaciones.isError || catalogo.isError
   const cargando = cliente.isPending || (cliente.data && asignaciones.isPending) || catalogo.isPending
@@ -81,31 +88,8 @@ export default function Entrenamientos() {
               className="h-11 w-full rounded-full border border-linea-fuerte bg-superficie pr-4 pl-10 text-[15px] outline-none focus:border-marca-elegido"
             />
           </label>
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {ZONAS.filter((z) => conteo[z.id] > 0).map((z) => (
-              <button
-                key={z.id}
-                type="button"
-                aria-pressed={zona === z.id}
-                onClick={() => setZona((x) => (x === z.id ? null : z.id))}
-                className={cn(
-                  'h-10 shrink-0 rounded-full border px-4 text-[14px] whitespace-nowrap transition-colors',
-                  zona === z.id ? 'border-[1.5px] border-marca-elegido font-semibold text-marca-elegido' : 'border-linea-fuerte bg-superficie text-tinta',
-                )}
-              >
-                {z.texto} <span className="text-tinta-tenue">{conteo[z.id]}</span>
-              </button>
-            ))}
-          </div>
-
           {rutina ? (
-            <TuRutina
-              a={rutina}
-              propia={!delProfe}
-              sesiones={sesiones.data ?? []}
-              hoyISO={hoyISO}
-              alAbrirPrograma={() => navegar(rutaPrograma(rutina.id))}
-            />
+            <TuRutina a={rutina} propia={!delProfe} sesiones={sesiones.data ?? []} hoy={hoy} hoyISO={hoyISO} alAbrirPrograma={() => navegar(rutaPrograma(rutina.id))} />
           ) : (
             <Link to={rutaElegirPlan()} className="flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-linea bg-superficie px-4 active:opacity-70">
               <span>
@@ -116,29 +100,74 @@ export default function Entrenamientos() {
             </Link>
           )}
 
-          <nav aria-label="Accesos" className="divide-y divide-linea border-y border-linea">
-            <Acceso icono={ChartNoAxesColumnIncreasing} titulo="Historial" texto="Mis entrenamientos" alTocar={() => navegar(rutaHistorial())} />
-          </nav>
+          <section aria-labelledby="titulo-zonas">
+            <h2 id="titulo-zonas" className="font-display text-[24px] leading-none font-normal">
+              Por zona
+            </h2>
+            <ul className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+              {ZONAS.filter((z) => conteo[z.id] > 0).map((z) => (
+                <li key={z.id} className="shrink-0">
+                  <button
+                    type="button"
+                    aria-pressed={zona === z.id}
+                    aria-label={`${z.texto}, ${conteo[z.id]} ${conteo[z.id] === 1 ? 'rutina' : 'rutinas'}`}
+                    onClick={() => setZona((x) => (x === z.id ? null : z.id))}
+                    className="flex w-[76px] flex-col items-center text-center active:opacity-70"
+                  >
+                    <CirculoZona claveFoto={claveFotoDeZona(ejercicios.data ?? [], z.id)} elegida={zona === z.id} />
+                    <span className={cn('mt-1.5 text-[13.5px] font-medium', zona === z.id && 'text-marca-elegido')}>{z.texto}</span>
+                    <span className="text-[11.5px] text-tinta-tenue tabular-nums">{conteo[z.id]}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {!filtrando && cortas.length > 0 && (
+            <section aria-labelledby="titulo-cortas">
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 id="titulo-cortas" className="font-display text-[24px] leading-none font-normal">
+                  Cortas, para hoy
+                </h2>
+                <span className="text-[13.5px] text-tinta-suave">Del club</span>
+              </div>
+              <ul className="-mx-4 mt-3 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+                {cortas.map((s) => (
+                  <li key={s.id} className="shrink-0">
+                    <Link to={rutaSuelto(s.id, hoyISO)} className="block active:opacity-80">
+                      <TarjetaFoto claveFoto={fotoDeSuelto(s)} className="h-[200px] w-[160px]">
+                        <span className="block text-[15.5px] leading-tight font-semibold">{s.nombre}</span>
+                        <span className="mt-0.5 block text-[12.5px] text-white/85">{[s.minutos ? `${s.minutos} min` : null, textoNivel(s.nivel)].filter(Boolean).join(' · ')}</span>
+                      </TarjetaFoto>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section aria-labelledby="titulo-club">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 id="titulo-club" className="text-[20px] font-semibold tracking-[-0.02em]">Del club</h2>
-              <span className="text-[13.5px] text-tinta-suave">{club.length} {club.length === 1 ? 'rutina' : 'rutinas'}</span>
+              <h2 id="titulo-club" className="font-display text-[24px] leading-none font-normal">
+                Del club
+              </h2>
+              <span className="text-[13.5px] text-tinta-suave">
+                {club.length} {club.length === 1 ? 'rutina' : 'rutinas'}
+              </span>
             </div>
             {club.length === 0 ? (
               <div className="mt-3">
                 <EstadoVacio titulo="No encontramos rutinas" texto="Probá con otra palabra o sacá la zona elegida." />
               </div>
             ) : (
-              <ul className="mt-2 divide-y divide-linea overflow-hidden rounded-[16px] border border-linea bg-superficie">
+              <ul className="mt-2 divide-y divide-linea border-y border-linea">
                 {club.map((s) => (
                   <li key={s.id}>
-                    <Link to={rutaSuelto(s.id, hoyISO)} className="flex min-h-[64px] items-center gap-3 px-4 py-3 active:opacity-70">
+                    <Link to={rutaSuelto(s.id, hoyISO)} className="flex min-h-[72px] items-center gap-3 py-2.5 active:opacity-70">
+                      <MiniaturaEjercicio claveFoto={fotoDeSuelto(s)} nombre={s.nombre} soloIcono className="size-14 shrink-0 rounded-[12px]" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[16px] font-medium">{s.nombre}</span>
-                        <span className="mt-0.5 block truncate text-[13.5px] text-tinta-suave">
-                          {[s.minutos ? `${s.minutos} min` : null, textoNivel(s.nivel), `${s.dias[0]?.items.length ?? 0} ejercicios`].filter(Boolean).join(' · ')}
-                        </span>
+                        <span className="mt-0.5 block truncate text-[13.5px] text-tinta-suave">{datosSuelto(s)}</span>
                       </span>
                       <ChevronRight aria-hidden className="size-4 shrink-0 text-tinta-suave" />
                     </Link>
@@ -157,43 +186,80 @@ function TuRutina({
   a,
   propia,
   sesiones,
+  hoy,
   hoyISO,
   alAbrirPrograma,
 }: {
   a: AsignacionRutina
   propia: boolean
   sesiones: Parameters<typeof cicloEnOrden>[1]
+  hoy: Date
   hoyISO: FechaISO
   alAbrirPrograma: () => void
 }) {
   const fijos = seguimientoDe(a) === 'dias_fijos'
   const ciclo = fijos ? null : cicloEnOrden(a, sesiones)
+  const toca = queToca(a, sesiones, hoy)
   const titulo = propia ? 'Tu plan' : 'Tu rutina'
+  const hechos = ciclo?.filter((c) => c.estado === 'hecho').length ?? 0
+  const dias = a.plantilla.dias.map((d, i) => ({ d, i }))
+  const primero = dias.findIndex(({ d }) => d.id === toca.diaId)
+  const orden = primero > 0 ? [dias[primero]!, ...dias.filter((_, k) => k !== primero)] : dias
+  const textoToca = toca.fecha === null ? 'Te sigue' : toca.fecha === hoyISO ? 'Te toca hoy' : `Te toca el ${nombreDia(desdeFechaISO(toca.fecha), 'long')}`
+
   return (
     <section aria-labelledby="titulo-tu-rutina">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="titulo-tu-rutina" className="text-[20px] font-semibold tracking-[-0.02em]">
-          {titulo} <span className="font-normal text-tinta-suave">· {a.plantilla.nombre}</span>
+        <h2 id="titulo-tu-rutina" className="min-w-0 truncate font-display text-[24px] leading-tight font-normal">
+          {titulo} <span className="text-tinta-suave">· {a.plantilla.nombre}</span>
         </h2>
-        <button type="button" onClick={alAbrirPrograma} className="inline-flex h-11 shrink-0 items-center gap-1 text-[14px] text-tinta-suave">
+        <Link to={rutaHistorial()} className="inline-flex h-11 shrink-0 items-center gap-1.5 text-[14px] text-tinta-suave">
+          <History aria-hidden className="size-4" /> Historial
+        </Link>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 truncate text-[13.5px] text-tinta-suave">
+          {fijos ? 'Con días fijos' : 'En orden, cuando vengas'}
+          {ciclo && hechos > 0 ? ` · ${hechos} de ${ciclo.length} hechos` : ''}
+        </p>
+        <button type="button" onClick={alAbrirPrograma} className="-my-2 inline-flex h-11 shrink-0 items-center gap-1.5 text-[14px] text-tinta-suave">
           <CalendarDays aria-hidden className="size-4" /> Ver
         </button>
       </div>
-      <p className="text-[13.5px] text-tinta-suave">{fijos ? 'Con días fijos' : 'En orden, cuando vengas'}</p>
-      <ul className="mt-2 divide-y divide-linea overflow-hidden rounded-[16px] border border-linea bg-superficie">
-        {a.plantilla.dias.map((d, i) => {
-          const estado = ciclo?.[i]?.estado
-          const dias = a.calendario.filter((c) => c.diaId === d.id).map((c) => NOMBRE_DIA[c.diaSemana]).join(' y ')
+      <ul aria-label="Días de la rutina" className="-mx-4 mt-2 flex gap-2.5 overflow-x-auto px-4 py-2 [scrollbar-width:none]">
+        {orden.map(({ d, i }) => {
+          const esPrimero = d.id === toca.diaId
+          const hecho = !esPrimero && ciclo?.[i]?.estado === 'hecho'
+          const diaSemana = a.calendario.filter((c) => c.diaId === d.id).map((c) => NOMBRE_DIA[c.diaSemana]).join(' y ')
+          const cuando = fijos ? diaSemana || `Día ${i + 1}` : `Día ${i + 1}`
+          const estado = esPrimero ? textoToca : hecho ? 'Hecho' : null
+          const foto = d.ejercicios.find((e) => e.ejercicio.claveFoto)?.ejercicio.claveFoto ?? null
           return (
-            <li key={d.id}>
-              <Link to={rutaDetalleRutina(a.id, d.id, hoyISO)} className="flex min-h-[56px] items-center gap-3 px-4 py-2.5 active:opacity-70">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[16px] font-medium">{d.nombre}</span>
-                  <span className="block text-[13px] text-tinta-suave">{fijos ? dias || `Día ${i + 1}` : `Día ${i + 1}`}</span>
-                </span>
-                {estado === 'sigue' && <span className="text-[13.5px] font-semibold text-marca-elegido">Sigue</span>}
-                {estado === 'hecho' && <span className="text-[13.5px] text-tinta-suave">Hecho</span>}
-                <ChevronRight aria-hidden className="size-4 shrink-0 text-tinta-suave" />
+            <li key={d.id} className="shrink-0">
+              <Link
+                to={rutaDetalleRutina(a.id, d.id, hoyISO)}
+                aria-label={[estado, d.nombre, cuando].filter(Boolean).join(', ')}
+                className={cn('block rounded-[22px] active:opacity-85', esPrimero && 'outline-2 outline-offset-3 outline-marca-elegido')}
+              >
+                <TarjetaFoto
+                  claveFoto={foto}
+                  categoria={d.categoria}
+                  atenuada={hecho}
+                  className={cn('h-[250px]', esPrimero ? 'w-[236px]' : 'w-[150px]')}
+                  arriba={
+                    <span className={cn('flex items-center gap-1 text-[12px]', !esPrimero && 'text-white/85')}>
+                      {hecho && <Check aria-hidden className="size-3.5" strokeWidth={2.5} />}
+                      {[estado, cuando].filter(Boolean).join(' · ')}
+                    </span>
+                  }
+                >
+                  <span className={cn('block font-display leading-[1.05] font-light break-words', esPrimero ? 'text-[28px]' : 'text-[22px]')}>{d.nombre}</span>
+                  {esPrimero && (
+                    <span className="mt-2.5 inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[14.5px] font-medium text-tinta">
+                      <Play aria-hidden className="size-3.5 fill-current" /> Empezar
+                    </span>
+                  )}
+                </TarjetaFoto>
               </Link>
             </li>
           )
@@ -201,4 +267,28 @@ function TuRutina({
       </ul>
     </section>
   )
+}
+
+/** Círculo con la foto de la zona; lo elegido, con borde turquesa. */
+function CirculoZona({ claveFoto, elegida }: { claveFoto: string | null; elegida: boolean }) {
+  const foto = useFotoDeEjercicio(claveFoto)
+  return (
+    <span
+      className={cn(
+        'block size-[68px] overflow-hidden rounded-full border-2 bg-fondo',
+        elegida ? 'border-marca-elegido' : 'border-superficie shadow-[0_0_0_1px_var(--color-linea)]',
+      )}
+    >
+      {foto && <img src={foto.tamanos[0]?.src ?? foto.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: foto.encuadre }} className="size-full object-cover" />}
+    </span>
+  )
+}
+
+/** La foto de una rutina del club: la de su primer ejercicio que tenga. */
+function fotoDeSuelto(s: ItemCatalogo): string | null {
+  return s.dias.flatMap((d) => d.items).find((i) => i.media)?.media ?? null
+}
+
+function datosSuelto(s: ItemCatalogo): string {
+  return [s.minutos ? `${s.minutos} min` : null, textoNivel(s.nivel), `${s.dias[0]?.items.length ?? 0} ejercicios`].filter(Boolean).join(' · ')
 }
