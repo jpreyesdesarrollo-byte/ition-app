@@ -90,6 +90,17 @@ Diseño y plan en `docs/superpowers/` del panel (`2026-12-03-entrenar-libre`).
   `src/demo/ejercicios.json`. El historial de la demo sale del calendario aunque
   la rutina vaya en orden.
 
+## Pasos con foto (04/12/2026)
+
+Juan Pablo eligió la versión 1 del lienzo (página «Pasos con foto»): las
+pantallas de un paso van a pantalla completa sobre la foto de la biblioteca,
+desenfocada y con un velo del azul de la marca. Las opciones son de vidrio
+claro, lo elegido queda en blanco y el botón final es una pastilla blanca.
+`src/features/biblioteca/pantalla-paso.tsx` (`PantallaPaso`, `claseOpcionPaso`,
+`BotonPaso`). La usan «¿Hoy otra cosa?» (la foto sigue a la primera zona
+elegida) y los pasos 1 y 2 de «Elegí tu plan». El detalle del plan sigue en
+`PantallaSimple`.
+
 ## Verificar antes de cada commit
 
 `npm run verificar` (tipos, lint, pruebas y build) y `npm run test:e2e`.
