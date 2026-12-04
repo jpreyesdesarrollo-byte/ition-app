@@ -12,6 +12,18 @@ describe('Perfil', () => {
     expect(screen.queryByRole('radiogroup', { name: /tema|apariencia/i })).not.toBeInTheDocument()
   })
 
+  it('muestra hasta cuándo está paga la cuota y cómo se paga', async () => {
+    montarCliente(crearRepositoriosDemo(), '/cliente/perfil')
+    const plan = await screen.findByRole('list', { name: 'Tu plan' })
+    expect(plan).toHaveTextContent(/Cuota\s*Al día hasta el \d+ de \w+/)
+    expect(screen.getByText('Se paga en la recepción o por transferencia.')).toBeInTheDocument()
+  })
+
+  it('en la demo deja ver la cuota vencida', async () => {
+    montarCliente(crearRepositoriosDemo(), '/cliente/perfil')
+    expect(await screen.findByRole('button', { name: 'ver la cuota vencida' })).toBeInTheDocument()
+  })
+
   it('los estilos no tienen variante oscura', () => {
     const estilos = readFileSync('src/core/theme/estilos.css', 'utf8')
     expect(estilos).not.toMatch(/data-tema/)

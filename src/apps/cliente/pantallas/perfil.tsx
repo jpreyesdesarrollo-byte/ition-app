@@ -5,11 +5,15 @@ import { Boton } from '@/core/ui/boton'
 import { EstadoVacio } from '@/core/ui/estados'
 import { MARCA } from '@/core/theme/marca'
 import { cambiarEscenario, escenarioDemo } from '@/demo/escenario'
-import { SOCIO_DEMO } from '@/demo/socio'
+import { cuotaDeLaDemo, SOCIO_DEMO } from '@/demo/socio'
 import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { SelectorPreferenciaFotos } from '@/features/imagenes/selector-preferencia'
+import { cn } from '@/lib/cn'
+import { aFechaISO, desdeFechaISO } from '@/lib/fechas'
 import { iniciales } from '@/lib/saludo'
+
+const fechaDiaMesLarga = (iso: string) => desdeFechaISO(iso).toLocaleDateString('es-UY', { day: 'numeric', month: 'long' })
 import { rutaElegirPlan } from '../rutas'
 
 export default function PerfilCliente() {
@@ -18,9 +22,12 @@ export default function PerfilCliente() {
   const cliente = useClienteDelPerfil(sesion?.usuarioId ?? '')
   const asignaciones = useAsignacionesDelCliente(cliente.data?.id)
   if (!sesion) return null
+  const hoy = new Date()
+  const cuota = sesion.demo ? cuotaDeLaDemo(hoy) : null
+  const cuotaTexto = cuota && (cuota < aFechaISO(hoy) ? 'Vencida el ' : 'Al día hasta el ') + fechaDiaMesLarga(cuota)
   const propio = asignaciones.data?.find((a) => a.origen === 'socio')
   const escenario = sesion.demo ? escenarioDemo() : null
-  const probar = (e: 'normal' | 'sin-rutina') =>
+  const probar = (e: 'normal' | 'sin-rutina' | 'cuota-vencida') =>
     cambiarEscenario(e, () => {
       navegar('/cliente', { replace: true })
       window.setTimeout(() => window.location.reload(), 0)
@@ -47,14 +54,16 @@ export default function PerfilCliente() {
             {[
               ['Plan', SOCIO_DEMO.plan],
               ['Entrenador', escenario === 'sin-rutina' ? 'Sin asignar' : SOCIO_DEMO.entrenador],
+              ['Cuota', cuotaTexto ?? '—'],
             ].map(([etiqueta, valor]) => (
               <li key={etiqueta} className="flex items-center justify-between gap-4 border-b border-linea py-3.5">
                 <span className="text-tinta-suave">{etiqueta}</span>
-                <span className="font-medium">{valor}</span>
+                <span className={cn('font-medium', etiqueta === 'Cuota' && (cuota && cuota < aFechaISO(hoy) ? 'text-peligro' : 'text-marca-elegido'))}>{valor}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[13px] text-tinta-tenue">Datos de demostración.</p>
+          <p className="mt-2 text-[14px] text-tinta-suave">Se paga en la recepción o por transferencia.</p>
+          <p className="mt-1 text-[13px] text-tinta-tenue">Datos de demostración.</p>
         </section>
       )}
       {propio && (
@@ -74,10 +83,17 @@ export default function PerfilCliente() {
       <SelectorPreferenciaFotos />
       <EstadoVacio titulo="Tus datos" texto="La edición del perfil y las mediciones llegan en una próxima etapa." />
       {sesion.demo && (
-        <p className="text-[14px] text-tinta-suave">
-          Demostración:{' '}
+        <p className="flex flex-wrap items-center gap-x-4 text-[14px] text-tinta-suave">
+          <span>Demostración:</span>
           <button type="button" className="h-11 text-tinta underline underline-offset-4" onClick={() => probar(escenario === 'sin-rutina' ? 'normal' : 'sin-rutina')}>
             {escenario === 'sin-rutina' ? 'ver al socio con profe' : 'ver un socio sin rutina'}
+          </button>
+          <button
+            type="button"
+            className="h-11 text-tinta underline underline-offset-4"
+            onClick={() => probar(escenario === 'cuota-vencida' ? 'normal' : 'cuota-vencida')}
+          >
+            {escenario === 'cuota-vencida' ? 'ver la cuota al día' : 'ver la cuota vencida'}
           </button>
         </p>
       )}

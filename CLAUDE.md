@@ -123,4 +123,7 @@ el Inicio del 02/12 (semana para tocar y tarjeta del día).
 - *Cuota:* en la demo, `cuotaDemo` (`src/demo/socio.ts`); `?escenario=cuota-vencida`
   la muestra vencida. En la base real sale de `mi_app().plan`.
 - Las fotos de fondo van `decorativa` (sin texto alternativo).
+- *Acceso y Perfil* usan la misma cuota (`cuotaDeLaDemo`): Acceso muestra el QR
+  en una hoja con el socio, su plan y «Cuota al día hasta…» (o vencida, en
+  rojo); Perfil suma la fila «Cuota» y «ver la cuota vencida» en la demo.
 
