@@ -5,6 +5,8 @@ import { crearAlmacenSesiones, type AlmacenSesiones } from '@/features/sesiones/
 import { aFechaISO } from '@/lib/fechas'
 import type { Catalogo } from '@/features/catalogo/convertir'
 import catalogoJson from './catalogo.json'
+import ejerciciosJson from './ejercicios.json'
+import type { EjercicioBiblioteca } from '@/features/biblioteca/modelos'
 import { ASIGNACIONES_DEMO, CLIENTE_DEMO } from './datos'
 import { asignacionPropia, guardarPlanPropio, leerPlanPropio } from './plan-propio'
 import { ENTRENADOR_DEMO_ID, movimientosGeneralesDemo, OTROS_CLIENTES_DEMO, PERFIL_ENTRENADOR_DEMO, sembrarHibridoDemo } from './hibrido'
@@ -82,6 +84,9 @@ export function crearRepositoriosDemo(
         // El mismo plan que ya tiene: no se reinicia.
         if (leerPlanPropio(clienteId)?.planId === planId) return
         guardarPlanPropio(clienteId, plan, aFechaISO(hoy()))
+      },
+      async ejercicios() {
+        return ejerciciosJson as EjercicioBiblioteca[]
       },
     },
     sesiones: {

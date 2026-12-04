@@ -1,4 +1,5 @@
 import type { Id } from '@/domain/modelos'
+import type { EjercicioBiblioteca } from '@/features/biblioteca/modelos'
 import type { Catalogo } from './convertir'
 
 /**
@@ -12,8 +13,11 @@ export interface RepositorioCatalogo {
    * Con rutina del profe, se rechaza: «Tu profe ya te armó una rutina.»
    */
   elegirPlan(clienteId: Id, planId: Id): Promise<void>
+  /** La biblioteca de ejercicios del club (0031 del panel: mi_app() → ejercicios). */
+  ejercicios(): Promise<EjercicioBiblioteca[]>
 }
 
 export const clavesCatalogo = {
   catalogo: () => ['catalogo'] as const,
+  ejercicios: () => ['catalogo', 'ejercicios'] as const,
 }

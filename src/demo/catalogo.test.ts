@@ -67,3 +67,18 @@ describe('el plan que elige el socio (demo)', () => {
     window.localStorage.clear()
   })
 })
+
+describe('la biblioteca del club en la demo', () => {
+  it('cada suelto trae sus zonas y su equipo (los copia npm run catalogo)', () => {
+    for (const s of catalogo.sueltos as ItemCatalogo[]) {
+      expect(s.zonas?.length, s.nombre).toBeGreaterThan(0)
+      expect(['sala', 'mancuernas', 'sin_equipo']).toContain(s.equipo)
+    }
+  })
+
+  it('la demo entrega la biblioteca de ejercicios', async () => {
+    const lista = await crearRepositoriosDemo().catalogo.ejercicios()
+    expect(lista.length).toBeGreaterThan(40)
+    expect(lista.every((e) => e.id && e.nombre && e.grupo)).toBe(true)
+  })
+})

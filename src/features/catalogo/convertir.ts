@@ -26,6 +26,9 @@ export interface ItemCatalogo {
   notas: string | null
   /** Solo en los planes: cuántos días tiene la primera semana. */
   dias_semana?: number
+  /** Zonas que trabaja y equipo que necesita (0031 del panel; los calcula la base). */
+  zonas?: string[]
+  equipo?: 'sala' | 'mancuernas' | 'sin_equipo' | string
   dias: { semana: number; dia: number; nombre: string | null; items: ItemCatalogoEjercicio[] }[]
 }
 

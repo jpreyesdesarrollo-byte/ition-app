@@ -102,7 +102,7 @@ function crearRepositorios(config: ConfigApp): Repositorios {
     clientes: { clienteDelPerfil: pendiente },
     asignaciones: { delCliente: pendiente },
     sesiones: { fechasCompletadas: pendiente, fechasEnCurso: pendiente, historial: pendiente },
-    catalogo: { catalogo: pendiente, elegirPlan: pendiente },
+    catalogo: { catalogo: pendiente, elegirPlan: pendiente, ejercicios: pendiente },
   }
 }
 

@@ -20,6 +20,7 @@ const item = (r) => ({
   minutos: r.minutos,
   notas: r.nota,
   dias_semana: r.dias.length,
+  ...(r.zonas ? { zonas: r.zonas, equipo: r.equipo } : {}),
   dias: r.dias.map((d) => ({
     semana: 1,
     dia: d.dia,
@@ -37,3 +38,12 @@ const catalogo = {
 }
 writeFileSync(join(import.meta.dirname, '../src/demo/catalogo.json'), JSON.stringify(catalogo, null, 1) + '\n')
 console.log(`Catálogo copiado: ${catalogo.planes.length} planes y ${catalogo.sueltos.length} sueltos`)
+
+// La biblioteca de ejercicios, con la forma de mi_app() → ejercicios (0031 del panel).
+const slug = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const ejercicios = [...biblioteca.values()]
+  .map((e) => ({ id: slug(e.name), nombre: e.name, grupo: e.muscle_group, secundarios: e.secondary ?? null, equipo: e.equipment, nivel: e.level,
+    tecnica: e.technique ?? null, cuidado: e.safety ?? null, media: e.media ?? null, video: null }))
+  .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+writeFileSync(join(import.meta.dirname, '../src/demo/ejercicios.json'), JSON.stringify(ejercicios, null, 1) + '\n')
+console.log(`Biblioteca copiada: ${ejercicios.length} ejercicios`)

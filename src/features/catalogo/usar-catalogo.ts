@@ -8,6 +8,12 @@ import { clavesAsignaciones } from '../asignaciones/repositorio'
 import { useRepositorios } from '../repositorios'
 import { clavesCatalogo } from './repositorio'
 
+/** La biblioteca de ejercicios del club. */
+export function useEjercicios() {
+  const { catalogo } = useRepositorios()
+  return useQuery({ queryKey: clavesCatalogo.ejercicios(), queryFn: () => catalogo.ejercicios(), staleTime: 10 * 60_000 })
+}
+
 export function useCatalogo(habilitado = true) {
   const { catalogo } = useRepositorios()
   return useQuery({ queryKey: clavesCatalogo.catalogo(), queryFn: () => catalogo.catalogo(), staleTime: 10 * 60_000, enabled: habilitado })
