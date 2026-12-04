@@ -107,6 +107,20 @@ describe('Detalle de rutina', () => {
     expect(await screen.findByText('No encontramos esta rutina')).toBeInTheDocument()
   })
 
+  it('la foto arriba dice el día del plan y la hoja tiene una pestaña por día que lleva a ese día', async () => {
+    const usuario = userEvent.setup()
+    montarCliente(crearRepositoriosDemo({ sinHistorial: true }), rutaDetalleRutina(fuerza.id, torso.id, hoy))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Torso' })).toBeInTheDocument()
+    const n = fuerza.plantilla.dias.indexOf(torso) + 1
+    expect(screen.getByText(`Día ${n} de ${fuerza.plantilla.dias.length}`)).toBeInTheDocument()
+    const dias = screen.getByRole('navigation', { name: 'Días de la rutina' })
+    const pestanas = within(dias).getAllByRole('link')
+    expect(pestanas.map((p) => p.textContent)).toEqual(fuerza.plantilla.dias.map((d) => d.nombre))
+    expect(within(dias).getByRole('link', { name: 'Torso' })).toHaveAttribute('aria-current', 'page')
+    await usuario.click(within(dias).getByRole('link', { name: 'Piernas' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Piernas' })).toBeInTheDocument()
+  })
+
   describe('una rutina del club', () => {
     const suelto = (catalogoDemo as { sueltos: { id: string; nombre: string }[] }).sueltos[0]!
 
@@ -116,6 +130,8 @@ describe('Detalle de rutina', () => {
       expect(screen.getByRole('heading', { name: 'Qué trabaja' })).toBeInTheDocument()
       expect(await screen.findByText('Queda registrada. Tu rutina sigue: la próxima vez te toca Piernas.')).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Hacer esta hoy' })).toBeInTheDocument()
+      // Un suelto es de un solo día: sin pestañas.
+      expect(screen.queryByRole('navigation', { name: 'Días de la rutina' })).not.toBeInTheDocument()
     })
 
     it('sin rutina no promete un próximo día', async () => {

@@ -7,7 +7,7 @@ import { Boton } from '@/core/ui/boton'
 import { AvisoSinConexion, EstadoCarga, EstadoError, EstadoVacio } from '@/core/ui/estados'
 import { LimiteErrores } from '@/core/ui/limite-errores'
 import { useEnLinea } from '@/core/ui/usar-en-linea'
-import { estimarDuracionMinutos } from '@/domain/entrenamiento'
+import { cantidadEjercicios, estimarDuracionMinutos } from '@/domain/entrenamiento'
 import type { EjercicioAsignado } from '@/domain/modelos'
 import { estadoDeSesion, type EstadoSesionDelDia } from '@/domain/semana'
 import { sesionDisponible } from '@/domain/sesion-activa'
@@ -18,10 +18,12 @@ import { FichaEjercicio } from '@/features/ejercicios/ficha-ejercicio'
 import { ListaEjercicios } from '@/features/ejercicios/lista-ejercicios'
 import { EncabezadoRutina } from '@/features/rutinas/encabezado-rutina'
 import { etiquetaAccionSesion } from '@/features/sesiones/accion-sesion'
+import { tipoDeEntrenamiento } from '@/features/sesiones/entrenamiento-del-dia'
 import { useSesionCompletadaDel } from '@/features/sesiones/usar-sesion-terminada'
 import { useFechasCompletadas, useFechasEnCurso } from '@/features/sesiones/usar-sesiones'
 import { aFechaISO, cuandoEs, desdeFechaISO, esFechaISO, fechaDiaMes, nombreDia, type FechaISO } from '@/lib/fechas'
-import { rutaEntrenamientoActivo, rutaResumen } from '../rutas'
+import { cn } from '@/lib/cn'
+import { rutaDetalleRutina, rutaEntrenamientoActivo, rutaResumen } from '../rutas'
 
 /**
  * Detalle de un día de entrenamiento de una rutina asignada.
@@ -43,7 +45,7 @@ export default function DetalleRutina() {
   }, [])
 
   return (
-    <div className="min-h-dvh bg-fondo">
+    <div className="min-h-dvh bg-tarjeta">
       <div className="mx-auto max-w-[480px] px-4">
         {!enLinea && <AvisoSinConexion />}
         <LimiteErrores clave={pathname}>
@@ -136,6 +138,12 @@ function Contenido() {
 
   // Comenzar o continuar abre la sesión de esa fecha (sin fecha: la de hoy);
   // si ya se hizo, su resumen. Registrar un día pasado llega en otra etapa.
+  const dias = asignacion.plantilla.dias
+  const conPestanas = !delClub && dias.length > 1
+  const posicion = dias.findIndex((d) => d.id === dia.id) + 1
+  const antetitulo = delClub ? 'Del club' : dias.length > 1 ? `Día ${posicion} de ${dias.length}` : asignacion.plantilla.nombre
+  const cantidad = cantidadEjercicios(dia)
+
   const alAccion = () => {
     if (estado === 'programado' || estado === 'en_curso') navegar(rutaEntrenamientoActivo(asignacion.id, dia.id, fecha ?? hoyISO))
     else if (estado === 'completado' && terminada) navegar(rutaResumen(terminada.id))
@@ -144,37 +152,61 @@ function Contenido() {
 
   return (
     <>
-      <div className="pt-3 pb-[calc(env(safe-area-inset-bottom)+6.5rem)]">
+      <div className="pb-[calc(env(safe-area-inset-bottom)+6.5rem)]">
         <EncabezadoRutina
           nombre={dia.nombre}
-          tipo={dia.enfoque || null}
-          minutos={estimarDuracionMinutos(dia)}
+          antetitulo={antetitulo}
+          datos={[tipoDeEntrenamiento(dia), `${estimarDuracionMinutos(dia)} min`, `${cantidad} ${cantidad === 1 ? 'ejercicio' : 'ejercicios'}`].filter(Boolean).join(' · ')}
           categoria={dia.categoria}
           fotoPropia={asignacion.plantilla.foto}
           alVolver={volver}
         />
 
-        <p className="mt-4 mb-2.5 flex items-center justify-between gap-3 text-[13px] text-tinta-suave">
-          <span className="truncate">
-            {asignacion.plantilla.nombre}
-            {fecha && ` · ${cuandoEs(fecha, hoyISO)}`}
-          </span>
-          <EstadoSesion estado={estado} conFecha={!!fecha} />
-        </p>
+        <div className="relative -mx-4 -mt-7 min-h-[50dvh] rounded-t-[28px] bg-tarjeta px-4 pt-5">
+          {conPestanas && (
+            <nav aria-label="Días de la rutina" className="-mx-4 mb-1 overflow-x-auto px-4 [scrollbar-width:none]">
+              <ul className="flex gap-6 border-b border-linea">
+                {dias.map((d) => (
+                  <li key={d.id} className="shrink-0">
+                    <Link
+                      to={rutaDetalleRutina(asignacion.id, d.id, fecha ?? undefined)}
+                      replace
+                      aria-current={d.id === dia.id ? 'page' : undefined}
+                      className={cn(
+                        'flex h-11 items-center border-b-2 text-[15px] whitespace-nowrap',
+                        d.id === dia.id ? 'border-marca-elegido font-medium text-tinta' : 'border-transparent text-tinta-suave',
+                      )}
+                    >
+                      {d.nombre}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
 
-        {delClub && <QueTrabaja asignacion={asignacion} />}
-        {delClub && (
-          <p className="mt-3 mb-4 text-[14px] text-tinta-suave">
-            {sigue ? `Queda registrada. Tu rutina sigue: la próxima vez te toca ${sigue}.` : 'Queda registrada en tu progreso.'}
+          <p className="mt-3 mb-2.5 flex items-center justify-between gap-3 text-[13px] text-tinta-suave">
+            <span className="truncate">
+              {asignacion.plantilla.nombre}
+              {fecha && ` · ${cuandoEs(fecha, hoyISO)}`}
+            </span>
+            <EstadoSesion estado={estado} conFecha={!!fecha} />
           </p>
-        )}
 
-        <ListaEjercicios ejercicios={dia.ejercicios} alElegir={setEjercicio} />
+          {delClub && <QueTrabaja asignacion={asignacion} />}
+          {delClub && (
+            <p className="mt-3 mb-4 text-[14px] text-tinta-suave">
+              {sigue ? `Queda registrada. Tu rutina sigue: la próxima vez te toca ${sigue}.` : 'Queda registrada en tu progreso.'}
+            </p>
+          )}
+
+          <ListaEjercicios ejercicios={dia.ejercicios} alElegir={setEjercicio} />
+        </div>
       </div>
 
       <div
         data-ocultar-con-teclado
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-fondo pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+        className="fixed inset-x-0 bottom-0 z-40 bg-tarjeta pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] before:pointer-events-none before:absolute before:inset-x-0 before:-top-10 before:h-10 before:bg-gradient-to-b before:from-white/0 before:to-white"
       >
         <div className="mx-auto max-w-[480px] px-4">
           {disponible ? (
