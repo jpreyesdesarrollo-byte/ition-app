@@ -166,6 +166,47 @@ export function variacionDe(ev: Pick<EvolucionEjercicio, 'puntos'>): Variacion |
   return variacion(primero.valor, ultimo.valor)
 }
 
+export interface RecordPeriodo {
+  clave: string
+  nombre: string
+  claveFoto: string | null
+  unidad: UnidadProgreso
+  /** La mejor marca del período. */
+  valor: number
+  /** Primer día del período en que se logró. */
+  fecha: FechaISO
+  /** La mejor marca de antes del período, la que se superó. */
+  anterior: number
+}
+
+/**
+ * Récords del período: los ejercicios cuya mejor marca en el rango supera la
+ * mejor de todo lo anterior al rango. Sin registros anteriores no hay contra
+ * qué comparar y no cuenta. El más nuevo primero.
+ */
+export function recordsDelPeriodo(sesiones: readonly SesionActiva[], rango: Rango): RecordPeriodo[] {
+  const previas = completadasEn(sesiones, { desde: '0000-01-01', hasta: rango.desde }).filter((s) => s.fecha < rango.desde)
+  const antes = new Map<string, number>()
+  for (const s of previas)
+    for (const e of s.ejercicios) {
+      const marca = marcaDeSesion(e)
+      if (marca === null) continue
+      const { criterio, unidad } = criterioDe(e)
+      const clave = `${e.ejercicioId}|${criterio}|${unidad}`
+      antes.set(clave, Math.max(marca, antes.get(clave) ?? 0))
+    }
+  const records: RecordPeriodo[] = []
+  for (const ev of evolucionesDeFuerza(sesiones, rango)) {
+    const anterior = antes.get(ev.clave)
+    if (anterior === undefined) continue
+    const mejor = Math.max(...ev.puntos.map((p) => p.valor))
+    if (mejor <= anterior) continue
+    const fecha = ev.puntos.find((p) => p.valor === mejor)!.fecha
+    records.push({ clave: ev.clave, nombre: ev.nombre, claveFoto: ev.claveFoto, unidad: ev.unidad, valor: mejor, fecha, anterior })
+  }
+  return records.sort((a, b) => b.fecha.localeCompare(a.fecha) || a.nombre.localeCompare(b.nombre))
+}
+
 /** Con menos registros que esto, un avance va después de los que tienen más historia. */
 export const REGISTROS_PARA_AVANCE = 3
 

@@ -6,6 +6,7 @@ import {
   evolucionesDeFuerza,
   principalesAvances,
   rachaSemanas,
+  recordsDelPeriodo,
   rangoDePeriodo,
   rendimientoPorTramo,
   totalesRendimiento,
@@ -410,5 +411,30 @@ describe('rendimiento', () => {
       actual: { fecha: '2026-03-09', valor: 1250 },
     })
     expect(c[0]!.variacion.porcentaje).toBeCloseTo(15.74, 2)
+  })
+})
+
+describe('recordsDelPeriodo', () => {
+  const rango = { desde: '2026-03-01', hasta: '2026-03-31' }
+  const banca = (fecha: string, kg: number) => sesion(fecha, [{ id: 'banca', nombre: 'Press de banca', series: [[10, kg]] }])
+
+  it('un récord es superar la mejor marca de antes del período, con el día en que se logró', () => {
+    const r = recordsDelPeriodo([banca('2026-02-10', 60), banca('2026-03-05', 55), banca('2026-03-20', 65), banca('2026-03-28', 65)], rango)
+    expect(r).toHaveLength(1)
+    expect(r[0]).toMatchObject({ nombre: 'Press de banca', valor: 65, anterior: 60, fecha: '2026-03-20', unidad: 'kg' })
+  })
+
+  it('sin registros anteriores al período no hay récord', () => {
+    expect(recordsDelPeriodo([banca('2026-03-05', 55), banca('2026-03-20', 65)], rango)).toEqual([])
+  })
+
+  it('igualar la mejor marca no es récord', () => {
+    expect(recordsDelPeriodo([banca('2026-02-10', 65), banca('2026-03-20', 65)], rango)).toEqual([])
+  })
+
+  it('el más nuevo primero', () => {
+    const remo = (fecha: string, kg: number) => sesion(fecha, [{ id: 'remo', nombre: 'Remo', series: [[10, kg]] }])
+    const r = recordsDelPeriodo([banca('2026-02-01', 50), remo('2026-02-01', 20), banca('2026-03-10', 55), remo('2026-03-25', 22)], rango)
+    expect(r.map((x) => x.nombre)).toEqual(['Remo', 'Press de banca'])
   })
 })
