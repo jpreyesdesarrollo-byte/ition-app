@@ -1,5 +1,5 @@
 import type { EjercicioBiblioteca } from './modelos'
-import { buscarEjercicios, normalizar, pasosDeTecnica } from './buscar'
+import { buscarRutinas, buscarEjercicios, normalizar, pasosDeTecnica } from './buscar'
 
 const e = (nombre: string, grupo: string, extra: Partial<EjercicioBiblioteca> = {}): EjercicioBiblioteca => ({
   id: nombre, nombre, grupo, secundarios: null, equipo: 'mancuernas', nivel: 'inicial', tecnica: null, cuidado: null, media: 'x', video: null, ...extra,
@@ -42,5 +42,24 @@ describe('la técnica en pasos', () => {
   })
   it('sin técnica no hay pasos', () => {
     expect(pasosDeTecnica(null)).toEqual([])
+  })
+})
+
+describe('buscarRutinas', () => {
+  const rutinas = [
+    { id: 'a', nombre: 'Glúteos express', zonas: ['gluteos'] },
+    { id: 'b', nombre: 'Core y cardio', zonas: ['core', 'cardio'] },
+    { id: 'c', nombre: 'Brazos en sala', zonas: ['brazos'] },
+  ] as unknown as Parameters<typeof buscarRutinas>[0]
+  const ids = (q: string) => buscarRutinas(rutinas, q).map((r) => r.id)
+  it('entiende sinónimos, mayúsculas y tildes', () => {
+    expect(ids('cola')).toEqual(['a'])
+    expect(ids('ABDOMINALES')).toEqual(['b'])
+    expect(ids('abs')).toEqual(['b'])
+    expect(ids('Tríceps')).toEqual(['c'])
+    expect(ids('gluteos')).toEqual(['a'])
+  })
+  it('sin texto devuelve todas', () => {
+    expect(ids('')).toEqual(['a', 'b', 'c'])
   })
 })

@@ -7,9 +7,9 @@ import type { AsignacionRutina } from '@/domain/modelos'
 import { cicloEnOrden, seguimientoDe } from '@/domain/seguimiento'
 import { programasEnCurso } from '@/domain/vigencia'
 import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
-import { normalizar } from '@/features/biblioteca/buscar'
+import { buscarRutinas } from '@/features/biblioteca/buscar'
 import { rutinasPorZona } from '@/features/biblioteca/filtrar'
-import { textoNivel, textoZona, ZONAS, type Zona } from '@/features/biblioteca/modelos'
+import { textoNivel, ZONAS, type Zona } from '@/features/biblioteca/modelos'
 import { EncabezadoEntrenar } from '@/features/biblioteca/pestanas-entrenar'
 import { useCatalogo } from '@/features/catalogo/usar-catalogo'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
@@ -48,13 +48,8 @@ export default function Entrenamientos() {
   const sueltos = React.useMemo(() => catalogo.data?.sueltos ?? [], [catalogo.data])
   const conteo = React.useMemo(() => rutinasPorZona(sueltos), [sueltos])
   const club = React.useMemo(() => {
-    const q = normalizar(texto)
-    return sueltos.filter((s) => {
-      if (zona && !s.zonas?.includes(zona)) return false
-      if (!q) return true
-      const donde = normalizar(`${s.nombre} ${s.objetivo ?? ''} ${(s.zonas ?? []).map(textoZona).join(' ')}`)
-      return q.split(' ').every((p) => donde.includes(p))
-    })
+    const deZona = zona ? sueltos.filter((s) => s.zonas?.includes(zona)) : sueltos
+    return buscarRutinas(deZona, texto)
   }, [sueltos, texto, zona])
 
   const error = cliente.isError || asignaciones.isError || catalogo.isError

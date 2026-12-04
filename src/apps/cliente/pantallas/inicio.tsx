@@ -141,8 +141,8 @@ export default function InicioCliente() {
         {semana && asignaciones.data && asignaciones.data.length > 0 && (
           <div className="space-y-6">
             <PlanSemanal
-              // En orden los días son sugeridos: uno que pasó sin entrenar no queda «sin registro».
-              semana={enOrden ? semana.map((d) => (d.estado === 'no_realizado' ? { ...d, estado: 'descanso' as const } : d)) : semana}
+              // Lo que no se hizo no se marca: ni en orden ni con días fijos («quedó atrasado» es lo que se evita).
+              semana={semana.map((d) => (d.estado === 'no_realizado' ? { ...d, estado: 'descanso' as const } : d))}
               seleccionado={seleccionado}
               alSeleccionar={setSeleccionado}
             />

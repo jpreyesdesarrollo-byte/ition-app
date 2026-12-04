@@ -279,6 +279,16 @@ describe('Inicio del cliente', () => {
       expect(screen.getByRole('button', { name: 'Hacerla hoy' })).toBeInTheDocument()
     })
 
+    it('días fijos: un día que pasó sin entrenar no queda «sin registro»', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2026, 11, 3, 12)) // jueves: lunes y miércoles pasaron sin entrenar
+      const base = crearRepositoriosDemo({ diasFijos: true })
+      montar({ ...base, sesiones: { ...base.sesiones, fechasCompletadas: async () => [], historial: async () => [] } })
+      const semana = await screen.findByRole('region', { name: /tu semana/i })
+      await screen.findByText('El viernes te toca Cuerpo completo')
+      expect(within(semana).queryAllByRole('button', { name: /sin registro|no realizado/i })).toHaveLength(0)
+    })
+
     it('«¿Hoy otra cosa?» lleva a Entrenar hoy con la zona elegida', async () => {
       const usuario = userEvent.setup()
       const { router } = montar(crearRepositoriosDemo({ sinHistorial: true }))

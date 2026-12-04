@@ -1,4 +1,5 @@
-import { equipoDeEjercicio, type EjercicioBiblioteca, type Equipo, type Zona } from './modelos'
+import type { ItemCatalogo } from '@/features/catalogo/convertir'
+import { equipoDeEjercicio, textoZona, type EjercicioBiblioteca, type Equipo, type Zona } from './modelos'
 
 /** Minúsculas, sin tildes y con espacios simples. */
 export function normalizar(texto: string): string {
@@ -27,6 +28,15 @@ export interface FiltroEjercicios {
  * que aparecer; una palabra que es sinónimo de un grupo también encuentra los
  * ejercicios de ese grupo. Sin texto, todos (con los filtros).
  */
+/** Rutinas del club por nombre, objetivo o zona, con los mismos sinónimos. Sin texto, todas. */
+export function buscarRutinas(lista: readonly ItemCatalogo[], texto: string): ItemCatalogo[] {
+  const palabras = normalizar(texto).split(' ').filter(Boolean)
+  return lista.filter((r) => {
+    const donde = normalizar(`${r.nombre} ${r.objetivo ?? ''} ${(r.zonas ?? []).map(textoZona).join(' ')}`)
+    return palabras.every((p) => donde.includes(p) || SINONIMOS.some(([re, z]) => re.test(p) && !!r.zonas?.includes(z)))
+  })
+}
+
 export function buscarEjercicios(lista: readonly EjercicioBiblioteca[], texto: string, f: FiltroEjercicios): EjercicioBiblioteca[] {
   const palabras = normalizar(texto).split(' ').filter(Boolean)
   return lista.filter((e) => {

@@ -35,6 +35,17 @@ describe('Entrenar › Rutinas', () => {
     expect(within(club).getAllByRole('link').every((l) => /glúteo|piernas/i.test(l.textContent ?? ''))).toBe(true)
   })
 
+  it('el buscador de rutinas entiende «cola» y «ABDOMINALES»', async () => {
+    const usuario = userEvent.setup()
+    montarCliente(crearRepositoriosDemo(), rutaEntrenamientos())
+    const campo = await screen.findByRole('searchbox', { name: 'Buscar rutina o músculo' })
+    await usuario.type(campo, 'cola')
+    expect(within(screen.getByRole('region', { name: /Del club/ })).getAllByRole('link').length).toBeGreaterThan(0)
+    await usuario.clear(campo)
+    await usuario.type(campo, 'ABDOMINALES')
+    expect(within(screen.getByRole('region', { name: /Del club/ })).getAllByRole('link').length).toBeGreaterThan(0)
+  })
+
   it('con días fijos dice el día de la semana de cada día', async () => {
     montarCliente(crearRepositoriosDemo({ diasFijos: true }), rutaEntrenamientos())
     const tuya = await screen.findByRole('region', { name: /Tu rutina/ })
