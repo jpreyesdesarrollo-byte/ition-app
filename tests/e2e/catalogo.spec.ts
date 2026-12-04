@@ -48,7 +48,7 @@ test.describe('Planes y entrenamientos sueltos', () => {
     await expect(page.getByRole('region', { name: /De tu (profe|plan)/ })).toHaveCount(0)
     await page.getByRole('link', { name: /Cardio 30 min/ }).click()
     await page.getByRole('button', { name: /^(Hacer esta hoy|Continuar entrenamiento)$/ }).click()
-    await expect(page.getByRole('heading', { name: 'Bicicleta fija' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Jumping jacks' })).toBeVisible()
     await page.getByRole('listitem', { name: /^Serie 1,/ }).getByRole('button', { name: 'Confirmar serie 1' }).click()
     await page.getByRole('button', { name: 'Opciones del entrenamiento' }).click()
     await page.getByRole('button', { name: 'Finalizar entrenamiento' }).click()

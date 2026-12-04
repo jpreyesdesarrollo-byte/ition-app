@@ -123,10 +123,10 @@
        "nota": "Pausa de un segundo arriba apretando glúteos."
       },
       {
-       "ejercicio": "Curl femoral acostado",
-       "grupo": "piernas",
-       "equipo": "maquina",
-       "media": null,
+       "ejercicio": "Peso muerto rumano",
+       "grupo": "gluteos",
+       "equipo": "mancuernas",
+       "media": "peso-muerto-rumano",
        "series": 3,
        "reps": "10-12",
        "descanso": 60,
@@ -336,10 +336,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Extensión de tríceps en polea",
-       "grupo": "brazos",
-       "equipo": "polea",
-       "media": null,
+       "ejercicio": "Press de hombros con mancuernas",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "press-hombros-mancuernas",
        "series": 2,
        "reps": "12",
        "descanso": 60,
@@ -385,10 +385,10 @@
        "nota": "Escápulas juntas y pies firmes; la barra baja a la parte baja del pecho."
       },
       {
-       "ejercicio": "Press inclinado con mancuernas",
+       "ejercicio": "Press de pecho en máquina",
        "grupo": "pecho",
-       "equipo": "mancuernas",
-       "media": null,
+       "equipo": "maquina",
+       "media": "press-pecho-maquina",
        "series": 3,
        "reps": "8-10",
        "descanso": 120,
@@ -415,10 +415,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Extensión de tríceps en polea",
-       "grupo": "brazos",
-       "equipo": "polea",
-       "media": null,
+       "ejercicio": "Plancha dinámica",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-dinamica",
        "series": 3,
        "reps": "10-12",
        "descanso": 60,
@@ -442,14 +442,14 @@
      "nombre": "Tirón",
      "items": [
       {
-       "ejercicio": "Remo con barra",
+       "ejercicio": "Remo sentado en polea",
        "grupo": "espalda",
-       "equipo": "barra",
-       "media": null,
+       "equipo": "polea",
+       "media": "remo-sentado",
        "series": 4,
        "reps": "6-8",
        "descanso": 150,
-       "nota": "Torso a 45 grados y espalda neutra durante toda la serie."
+       "nota": null
       },
       {
        "ejercicio": "Jalón al pecho",
@@ -472,10 +472,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Face pull",
+       "ejercicio": "Elevaciones laterales",
        "grupo": "hombros",
-       "equipo": "polea",
-       "media": null,
+       "equipo": "mancuernas",
+       "media": "elevaciones-laterales",
        "series": 3,
        "reps": "12-15",
        "descanso": 60,
@@ -539,20 +539,20 @@
        "nota": null
       },
       {
-       "ejercicio": "Curl femoral acostado",
-       "grupo": "piernas",
-       "equipo": "maquina",
-       "media": null,
+       "ejercicio": "Puente de glúteos",
+       "grupo": "gluteos",
+       "equipo": "peso_corporal",
+       "media": "puente-gluteos",
        "series": 3,
        "reps": "10-12",
        "descanso": 60,
        "nota": null
       },
       {
-       "ejercicio": "Extensión de cuádriceps",
+       "ejercicio": "Sentadilla goblet",
        "grupo": "piernas",
-       "equipo": "maquina",
-       "media": null,
+       "equipo": "mancuernas",
+       "media": "sentadilla-goblet",
        "series": 3,
        "reps": "12-15",
        "descanso": 60,
@@ -598,10 +598,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Remo con barra",
+       "ejercicio": "Remo con mancuerna",
        "grupo": "espalda",
-       "equipo": "barra",
-       "media": null,
+       "equipo": "mancuernas",
+       "media": "remo-mancuerna",
        "series": 4,
        "reps": "6-8",
        "descanso": 150,
@@ -638,10 +638,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Extensión de tríceps en polea",
-       "grupo": "brazos",
-       "equipo": "polea",
-       "media": null,
+       "ejercicio": "Flexiones de brazos",
+       "grupo": "pecho",
+       "equipo": "peso_corporal",
+       "media": "flexiones",
        "series": 2,
        "reps": "10-12",
        "descanso": 60,
@@ -685,10 +685,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Curl femoral acostado",
-       "grupo": "piernas",
-       "equipo": "maquina",
-       "media": null,
+       "ejercicio": "Puente de glúteos",
+       "grupo": "gluteos",
+       "equipo": "peso_corporal",
+       "media": "puente-gluteos",
        "series": 3,
        "reps": "10-12",
        "descanso": 60,
@@ -712,10 +712,10 @@
      "nombre": "Torso B",
      "items": [
       {
-       "ejercicio": "Press inclinado con mancuernas",
+       "ejercicio": "Press de pecho en máquina",
        "grupo": "pecho",
-       "equipo": "mancuernas",
-       "media": null,
+       "equipo": "maquina",
+       "media": "press-pecho-maquina",
        "series": 4,
        "reps": "8-10",
        "descanso": 120,
@@ -762,10 +762,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Face pull",
-       "grupo": "hombros",
-       "equipo": "polea",
-       "media": null,
+       "ejercicio": "Superman",
+       "grupo": "espalda",
+       "equipo": "peso_corporal",
+       "media": "superman",
        "series": 3,
        "reps": "15",
        "descanso": 60,
@@ -789,14 +789,14 @@
        "nota": null
       },
       {
-       "ejercicio": "Hip thrust",
+       "ejercicio": "Puente de glúteos",
        "grupo": "gluteos",
-       "equipo": "barra",
-       "media": null,
+       "equipo": "peso_corporal",
+       "media": "puente-gluteos",
        "series": 4,
        "reps": "8-10",
        "descanso": 120,
-       "nota": "Mentón hacia el pecho y pausa arriba apretando glúteos."
+       "nota": null
       },
       {
        "ejercicio": "Estocada atrás",
@@ -809,10 +809,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Extensión de cuádriceps",
+       "ejercicio": "Sentadilla goblet",
        "grupo": "piernas",
-       "equipo": "maquina",
-       "media": null,
+       "equipo": "mancuernas",
+       "media": "sentadilla-goblet",
        "series": 3,
        "reps": "12-15",
        "descanso": 60,
@@ -848,14 +848,14 @@
      "nombre": "Glúteos y piernas",
      "items": [
       {
-       "ejercicio": "Hip thrust",
+       "ejercicio": "Puente de glúteos",
        "grupo": "gluteos",
-       "equipo": "barra",
-       "media": null,
+       "equipo": "peso_corporal",
+       "media": "puente-gluteos",
        "series": 4,
        "reps": "8-10",
        "descanso": 120,
-       "nota": "Pausa de un segundo arriba; no arquees la espalda baja."
+       "nota": null
       },
       {
        "ejercicio": "Sentadilla goblet",
@@ -1012,10 +1012,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Curl femoral acostado",
-       "grupo": "piernas",
-       "equipo": "maquina",
-       "media": null,
+       "ejercicio": "Peso muerto rumano",
+       "grupo": "gluteos",
+       "equipo": "mancuernas",
+       "media": "peso-muerto-rumano",
        "series": 3,
        "reps": "12",
        "descanso": 60,
@@ -1049,14 +1049,14 @@
      "nombre": "Cuerpo completo y core",
      "items": [
       {
-       "ejercicio": "Swing con kettlebell",
-       "grupo": "cuerpo_completo",
-       "equipo": "kettlebell",
-       "media": null,
+       "ejercicio": "Peso muerto rumano",
+       "grupo": "gluteos",
+       "equipo": "mancuernas",
+       "media": "peso-muerto-rumano",
        "series": 4,
        "reps": "15",
        "descanso": 60,
-       "nota": "La fuerza sale de la cadera; los brazos solo acompañan."
+       "nota": null
       },
       {
        "ejercicio": "Zancadas con mancuernas",
@@ -1138,10 +1138,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Remo con barra",
+       "ejercicio": "Remo con mancuerna",
        "grupo": "espalda",
-       "equipo": "barra",
-       "media": null,
+       "equipo": "mancuernas",
+       "media": "remo-mancuerna",
        "series": 4,
        "reps": "6-8",
        "descanso": 150,
@@ -1178,10 +1178,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Face pull",
-       "grupo": "hombros",
+       "ejercicio": "Remo sentado en polea",
+       "grupo": "espalda",
        "equipo": "polea",
-       "media": null,
+       "media": "remo-sentado",
        "series": 3,
        "reps": "15",
        "descanso": 60,
@@ -1225,10 +1225,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Curl femoral acostado",
-       "grupo": "piernas",
-       "equipo": "maquina",
-       "media": null,
+       "ejercicio": "Puente de glúteos",
+       "grupo": "gluteos",
+       "equipo": "peso_corporal",
+       "media": "puente-gluteos",
        "series": 3,
        "reps": "10-12",
        "descanso": 60,
@@ -1252,10 +1252,10 @@
      "nombre": "Empuje",
      "items": [
       {
-       "ejercicio": "Press inclinado con mancuernas",
+       "ejercicio": "Flexiones de brazos",
        "grupo": "pecho",
-       "equipo": "mancuernas",
-       "media": null,
+       "equipo": "peso_corporal",
+       "media": "flexiones",
        "series": 4,
        "reps": "8-10",
        "descanso": 120,
@@ -1282,20 +1282,20 @@
        "nota": null
       },
       {
-       "ejercicio": "Aperturas en polea",
+       "ejercicio": "Press de banca",
        "grupo": "pecho",
-       "equipo": "polea",
-       "media": null,
+       "equipo": "barra",
+       "media": "press-banca",
        "series": 3,
        "reps": "12-15",
        "descanso": 60,
        "nota": null
       },
       {
-       "ejercicio": "Extensión de tríceps en polea",
-       "grupo": "brazos",
-       "equipo": "polea",
-       "media": null,
+       "ejercicio": "Press de hombros con mancuernas",
+       "grupo": "hombros",
+       "equipo": "mancuernas",
+       "media": "press-hombros-mancuernas",
        "series": 3,
        "reps": "10-12",
        "descanso": 60,
@@ -1386,10 +1386,10 @@
      "nombre": "Piernas y glúteos",
      "items": [
       {
-       "ejercicio": "Hip thrust",
+       "ejercicio": "Puente de glúteos",
        "grupo": "gluteos",
-       "equipo": "barra",
-       "media": null,
+       "equipo": "peso_corporal",
+       "media": "puente-gluteos",
        "series": 4,
        "reps": "8",
        "descanso": 120,
@@ -1416,10 +1416,10 @@
        "nota": null
       },
       {
-       "ejercicio": "Extensión de cuádriceps",
+       "ejercicio": "Sentadilla goblet",
        "grupo": "piernas",
-       "equipo": "maquina",
-       "media": null,
+       "equipo": "mancuernas",
+       "media": "sentadilla-goblet",
        "series": 3,
        "reps": "12-15",
        "descanso": 60,
@@ -1463,7 +1463,7 @@
    "zonas": [
     "cardio"
    ],
-   "equipo": "sala",
+   "equipo": "sin_equipo",
    "dias": [
     {
      "semana": 1,
@@ -1471,32 +1471,22 @@
      "nombre": "Cardio",
      "items": [
       {
-       "ejercicio": "Bicicleta fija",
+       "ejercicio": "Jumping jacks",
        "grupo": "cardio",
-       "equipo": "maquina",
-       "media": null,
-       "series": 1,
-       "reps": "12 min",
-       "descanso": 60,
-       "nota": "Empezá suave los primeros minutos y subí de a poco."
+       "equipo": "peso_corporal",
+       "media": "jumping-jacks",
+       "series": 3,
+       "reps": "45 s",
+       "descanso": 30,
+       "nota": "Arrancá suave para entrar en calor."
       },
       {
        "ejercicio": "Salto de cuerda",
        "grupo": "cardio",
        "equipo": "otro",
        "media": "salto-cuerda",
-       "series": 5,
+       "series": 6,
        "reps": "1 min",
-       "descanso": 30,
-       "nota": null
-      },
-      {
-       "ejercicio": "Jumping jacks",
-       "grupo": "cardio",
-       "equipo": "peso_corporal",
-       "media": "jumping-jacks",
-       "series": 4,
-       "reps": "45 s",
        "descanso": 30,
        "nota": null
       },
@@ -1505,9 +1495,19 @@
        "grupo": "cardio",
        "equipo": "otro",
        "media": "battle-ropes",
-       "series": 4,
+       "series": 5,
        "reps": "30 s",
        "descanso": 45,
+       "nota": null
+      },
+      {
+       "ejercicio": "Plancha dinámica",
+       "grupo": "core",
+       "equipo": "peso_corporal",
+       "media": "plancha-dinamica",
+       "series": 3,
+       "reps": "30 s",
+       "descanso": 30,
        "nota": null
       }
      ]
@@ -1691,16 +1691,6 @@
        "nota": null
       },
       {
-       "ejercicio": "Movilidad de cadera 90/90",
-       "grupo": "movilidad",
-       "equipo": "peso_corporal",
-       "media": null,
-       "series": 2,
-       "reps": "8 por lado",
-       "descanso": 15,
-       "nota": null
-      },
-      {
        "ejercicio": "Cobra a perro boca abajo",
        "grupo": "movilidad",
        "equipo": "peso_corporal",
@@ -1725,7 +1715,7 @@
        "grupo": "movilidad",
        "equipo": "peso_corporal",
        "media": "estiramiento-sentado",
-       "series": 2,
+       "series": 3,
        "reps": "45 s",
        "descanso": 15,
        "nota": null

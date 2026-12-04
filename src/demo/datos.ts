@@ -89,11 +89,11 @@ const completo: DiaEntrenamiento = {
   enfoque: 'Fuerza y potencia',
   categoria: 'fuerza-cuerpo-completo',
   ejercicios: [
-    ej('Peso muerto con barra hexagonal', 4, 5, 6, 120, { kg: 80 }),
+    ej('Peso muerto con barra', 4, 5, 6, 120, { kg: 80, claveFoto: 'peso-muerto-barra' }),
     ej('Flexiones', 3, 10, 12, 60, { claveFoto: 'flexiones' }),
-    ej('Sentadilla búlgara', 3, 8, 10, 75, { kg: 14, porLado: true }),
-    ej('Remo invertido', 3, 10, 12, 60),
-    ej('Paseo del granjero', 3, 40, 40, 60, { kg: 24, medida: 'tiempo', duracionSegundos: 40 }),
+    ej('Estocada atrás', 3, 8, 10, 75, { porLado: true, claveFoto: 'estocada-atras' }),
+    ej('Remo sentado en polea', 3, 10, 12, 60, { kg: 40, claveFoto: 'remo-sentado' }),
+    ej('Battle ropes', 3, 30, 30, 60, { medida: 'tiempo', duracionSegundos: 30, claveFoto: 'battle-ropes' }),
   ],
 }
 
@@ -103,11 +103,11 @@ const movilidad: DiaEntrenamiento = {
   enfoque: 'Movilidad y core',
   categoria: 'movilidad',
   ejercicios: [
-    ej('Gato y camello', 2, 10, 10, 30),
-    ej('Rotación de cadera 90/90', 2, 8, 8, 30, { porLado: true }),
-    ej('Dead bug', 3, 10, 12, 45, { porLado: true }),
-    ej('Pallof press', 3, 10, 12, 45, { kg: 8, porLado: true }),
-    ej('Rotación torácica', 2, 8, 8, 30, { porLado: true, claveFoto: 'rotacion-toracica' }),
+    ej('Cobra a perro boca abajo', 2, 8, 8, 30, { claveFoto: 'cobra-perro' }),
+    ej('Estiramiento sentado', 2, 45, 45, 30, { medida: 'tiempo', duracionSegundos: 45, claveFoto: 'estiramiento-sentado' }),
+    ej('Bicicleta abdominal', 3, 12, 16, 45, { claveFoto: 'bicicleta-abdominal' }),
+    ej('Plancha lateral', 3, 30, 30, 45, { porLado: true, medida: 'tiempo', duracionSegundos: 30, claveFoto: 'plancha-lateral' }),
+    ej('Círculos de brazos', 2, 30, 30, 30, { medida: 'tiempo', duracionSegundos: 30, claveFoto: 'circulos-brazos' }),
   ],
 }
 
