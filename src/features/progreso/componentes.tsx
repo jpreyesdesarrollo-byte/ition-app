@@ -39,7 +39,7 @@ export function SelectorPastilla<T extends string>({
   className?: string
 }) {
   return (
-    <label className={cn('relative inline-flex h-9 items-center rounded-full border border-linea bg-superficie', className)}>
+    <label className={cn('relative inline-flex h-10 items-center rounded-full border border-linea bg-superficie', className)}>
       <span className="sr-only">{etiqueta}</span>
       <select
         value={valor}
@@ -123,7 +123,7 @@ export function PestanasProgreso({ vista, alCambiar }: { vista: Vista; alCambiar
             }}
             className={cn(
               '-mb-px flex h-11 shrink-0 items-center border-b-2 text-[15px] whitespace-nowrap transition-colors duration-200',
-              activa ? 'border-tinta font-semibold text-tinta' : 'border-transparent font-medium text-tinta-tenue',
+              activa ? 'border-marca-elegido font-semibold text-marca-elegido' : 'border-transparent font-medium text-tinta-suave',
             )}
           >
             {etiqueta}
@@ -134,7 +134,7 @@ export function PestanasProgreso({ vista, alCambiar }: { vista: Vista; alCambiar
   )
 }
 
-/** Variación con flecha: en negro si sube, más suave si baja o se mantiene. Nunca sin base válida. */
+/** Variación con flecha: turquesa si sube, rojo si baja, suave si se mantiene. Nunca sin base válida. */
 export function InsigniaVariacion({ porcentaje, className }: { porcentaje: number; className?: string }) {
   const sube = porcentaje > 0.05
   const baja = porcentaje < -0.05
@@ -143,7 +143,7 @@ export function InsigniaVariacion({ porcentaje, className }: { porcentaje: numbe
     <span
       className={cn(
         'inline-flex h-7 shrink-0 items-center gap-0.5 text-[14px] font-semibold tabular-nums',
-        sube ? 'text-tinta' : 'text-tinta-suave',
+        sube ? 'text-marca-elegido' : baja ? 'text-peligro' : 'text-tinta-suave',
         className,
       )}
     >

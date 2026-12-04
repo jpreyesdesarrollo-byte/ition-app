@@ -72,63 +72,75 @@ describe('Progreso', () => {
   })
 
 
-  it('fuerza: gráfica del ejercicio, variación real, indicadores y avances', async () => {
+  it('fuerza: un ejercicio por tarjeta, el gráfico del elegido con su variación real', async () => {
     const historial = [torsoCon(haceDias(60), 55, 20), torsoCon(haceDias(30), 60, 22), torsoCon(haceDias(10), 65, 22)]
     montarCliente(repos(historial), '/cliente/progreso')
 
-    expect(await screen.findByRole('heading', { name: 'Evolución de fuerza' })).toBeInTheDocument()
+    const lista = await screen.findByRole('list', { name: 'Ejercicios' })
     expect(screen.getByRole('combobox', { name: 'Período' })).toHaveValue('3m')
     expect(screen.getByRole('tab', { name: /Fuerza/ })).toHaveAttribute('aria-selected', 'true')
-    // Banca: 55 → 65 kg = +18,2 %; diferencia +10 kg.
-    expect(screen.getByRole('combobox', { name: 'Ejercicio' })).toHaveDisplayValue('Press de banca')
-    const tarjeta = screen.getByRole('region', { name: 'Evolución de fuerza' })
-    expect(within(tarjeta).getByText(/18,2/)).toBeInTheDocument()
-    expect(screen.getByText('+10 kg')).toBeInTheDocument()
-    expect(screen.getByText('En press de banca')).toBeInTheDocument()
-    expect(screen.getByText('3')).toBeInTheDocument()
-    // La tabla de la gráfica tiene los tres registros.
-    const tabla = screen.getByRole('table', { name: /Carga máxima en Press de banca/ })
+    // El elegido de entrada es banca (más registros y más carga): 55 → 65 kg.
+    const banca = within(lista).getByRole('button', { name: /Press de banca/ })
+    expect(banca).toHaveAttribute('aria-pressed', 'true')
+    expect(banca).toHaveTextContent('65 kg')
+    expect(banca).toHaveTextContent('Subió 10 kg')
+    expect(within(lista).getByRole('button', { name: /Remo con mancuerna/ })).toHaveTextContent('Subió 2 kg')
+    // El gráfico lleva el nombre del ejercicio y el porcentaje: +18,2 %.
+    const grafico = screen.getByRole('region', { name: 'Press de banca' })
+    expect(within(grafico).getByText(/18,2/)).toBeInTheDocument()
+    const tabla = within(grafico).getByRole('table', { name: /Carga máxima en Press de banca/ })
     expect(within(tabla).getAllByRole('row')).toHaveLength(4)
-
-    // Avances: banca +18,2 % antes que remo +10 % (20 → 22 kg).
-    const avances = within(screen.getByRole('region', { name: 'Tus principales avances' })).getAllByRole('button')
-    expect(avances[0]).toHaveTextContent(/Press de banca.*55 kg.*65 kg/)
-    expect(avances[1]).toHaveTextContent(/Remo con mancuerna.*20 kg.*22 kg/)
+    // Lo que se fue.
+    expect(screen.queryByRole('region', { name: 'Tus principales avances' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Ejercicio' })).not.toBeInTheDocument()
   })
 
   it('el período cambia los cálculos', async () => {
     const usuario = userEvent.setup()
     const historial = [torsoCon(haceDias(60), 55), torsoCon(haceDias(25), 60), torsoCon(haceDias(10), 65)]
     montarCliente(repos(historial), '/cliente/progreso')
-    await screen.findByRole('heading', { name: 'Evolución de fuerza' })
+    await screen.findByRole('list', { name: 'Ejercicios' })
     await usuario.selectOptions(screen.getByRole('combobox', { name: 'Período' }), '30d')
     // En 30 días: 60 → 65 kg.
-    expect(await screen.findByText('+5 kg')).toBeInTheDocument()
-    expect(screen.getByText('2')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Evolución de fuerza' })).getByText(/8,3/)).toBeInTheDocument()
+    expect(await screen.findByText('Subió 5 kg')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Press de banca' })).getByText(/8,3/)).toBeInTheDocument()
   })
 
-  it('tocar un avance elige ese ejercicio en la gráfica', async () => {
+  it('tocar una tarjeta elige ese ejercicio y queda en la dirección', async () => {
     const usuario = userEvent.setup()
-    montarCliente(repos([torsoCon(haceDias(40), 55, 20), torsoCon(haceDias(10), 60, 22)]), '/cliente/progreso')
-    await screen.findByRole('heading', { name: 'Evolución de fuerza' })
-    await usuario.click(screen.getByRole('button', { name: /Remo con mancuerna/ }))
-    expect(screen.getByRole('combobox', { name: 'Ejercicio' })).toHaveDisplayValue('Remo con mancuerna')
-    expect(screen.getByText('En remo con mancuerna')).toBeInTheDocument()
+    const { router } = montarCliente(repos([torsoCon(haceDias(40), 55, 20), torsoCon(haceDias(10), 60, 22)]), '/cliente/progreso')
+    const lista = await screen.findByRole('list', { name: 'Ejercicios' })
+    await usuario.click(within(lista).getByRole('button', { name: /Remo con mancuerna/ }))
+    expect(within(lista).getByRole('button', { name: /Remo con mancuerna/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('region', { name: 'Remo con mancuerna' })).toBeInTheDocument()
+    expect(router.state.location.search).toContain('ej=')
+  })
+
+  it('récords del período: superar la mejor marca de antes; sin historia previa, no hay', async () => {
+    montarCliente(repos([torsoCon(haceDias(120), 55), torsoCon(haceDias(60), 60), torsoCon(haceDias(10), 65)]), '/cliente/progreso')
+    const records = await screen.findByRole('region', { name: 'Récords del período' })
+    expect(within(records).getByRole('listitem')).toHaveTextContent(/Press de banca.*65 kg/)
+  })
+
+  it('sin historia antes del período no muestra récords', async () => {
+    montarCliente(repos([torsoCon(haceDias(60), 60), torsoCon(haceDias(10), 65)]), '/cliente/progreso')
+    await screen.findByRole('list', { name: 'Ejercicios' })
+    expect(screen.queryByRole('region', { name: 'Récords del período' })).not.toBeInTheDocument()
   })
 
   it('con un solo registro no inventa una variación', async () => {
     montarCliente(repos([torsoCon(haceDias(5), 60)]), '/cliente/progreso')
     expect(await screen.findByText(/Con un registro más de este ejercicio/)).toBeInTheDocument()
-    expect(screen.getByText('Falta otro registro')).toBeInTheDocument()
-    expect(screen.queryByText(/%/, { selector: 'span.rounded-full' })).not.toBeInTheDocument()
-    expect(screen.getByText('Todavía no hay mejoras para comparar en este período.')).toBeInTheDocument()
+    const banca = within(screen.getByRole('list', { name: 'Ejercicios' })).getByRole('button', { name: /Press de banca/ })
+    expect(banca).toHaveTextContent('60 kg')
+    expect(banca).not.toHaveTextContent(/Subió|Bajó|Igual/)
+    expect(within(screen.getByRole('region', { name: 'Press de banca' })).queryByText(/%/)).not.toBeInTheDocument()
   })
 
   it('constancia y rendimiento', async () => {
     const usuario = userEvent.setup()
     montarCliente(repos([torsoCon(haceDias(30), 60), torsoCon(haceDias(10), 65)]), '/cliente/progreso')
-    await screen.findByRole('heading', { name: 'Evolución de fuerza' })
+    await screen.findByRole('list', { name: 'Ejercicios' })
 
     await usuario.click(screen.getByRole('tab', { name: /Constancia/ }))
     expect(await screen.findByRole('heading', { name: /Entrenamientos por semana/ })).toBeInTheDocument()
