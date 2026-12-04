@@ -89,6 +89,19 @@ export function rutaElegirPlan(dias?: number, planId?: Id): string {
   return texto ? `/cliente/elegir-plan?${texto}` : '/cliente/elegir-plan'
 }
 
+/**
+ * «¿Hoy otra cosa?» en tres pasos: zonas → tiempo y equipo → resultados. El paso
+ * sale de lo que ya está elegido en la dirección.
+ */
+export function rutaEntrenarHoy(f: { zonas?: readonly string[]; minutos?: number; equipo?: string } = {}): string {
+  const q = new URLSearchParams()
+  if (f.zonas?.length) q.set('zonas', f.zonas.join(','))
+  if (f.minutos) q.set('min', String(f.minutos))
+  if (f.equipo) q.set('equipo', f.equipo)
+  const texto = q.toString()
+  return texto ? `/cliente/entrenar-hoy?${texto}` : '/cliente/entrenar-hoy'
+}
+
 /** «¿Hoy querés hacer otra cosa?»: los entrenamientos sueltos. */
 export function rutaSueltos(): string {
   return '/cliente/sueltos'

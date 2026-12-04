@@ -1,0 +1,34 @@
+import { expect, test } from '@playwright/test'
+
+test.describe('Entrenar hoy (modo demostración)', () => {
+  test.skip(({ viewport }) => (viewport?.width ?? 0) > 600, 'en el celular')
+
+  test('Inicio → Piernas → 45 min, sala → una del club → «Hacer esta hoy» abre el entrenamiento, sin barra en el flujo', async ({ page }) => {
+    await page.goto('/cliente')
+    const otra = page.getByRole('region', { name: '¿Hoy otra cosa?' })
+    await otra.getByRole('link', { name: /^Piernas/ }).click()
+    await expect(page).toHaveURL(/\/cliente\/entrenar-hoy\?zonas=piernas$/)
+    const barra = page.getByRole('navigation', { name: 'Navegación principal' })
+    await expect(barra).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 1, name: '¿Cuánto tiempo tenés?' })).toBeVisible()
+    await page.getByRole('radio', { name: '45 min' }).click()
+    await page.getByRole('radio', { name: /Sala completa/ }).click()
+    await page.getByRole('button', { name: 'Ver rutinas' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Para hoy te sirven' })).toBeVisible()
+    await expect(barra).toHaveCount(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    await page.getByRole('region', { name: 'Del club' }).getByRole('link').first().click()
+    await expect(page.getByRole('heading', { name: 'Qué trabaja' })).toBeVisible()
+    await page.getByRole('button', { name: 'Hacer esta hoy' }).click()
+    await expect(page).toHaveURL(/\/cliente\/entrenar\/suelto/)
+  })
+
+  test('paso 1: elegir dos zonas y seguir', async ({ page }) => {
+    await page.goto('/cliente/entrenar-hoy')
+    await expect(page.getByRole('button', { name: 'Seguir' })).toBeDisabled()
+    await page.getByRole('button', { name: /^Piernas/ }).click()
+    await page.getByRole('button', { name: /^Glúteos/ }).click()
+    await page.getByRole('button', { name: 'Seguir · 2 elegidos' }).click()
+    await expect(page).toHaveURL(/zonas=piernas%2Cgluteos/)
+  })
+})

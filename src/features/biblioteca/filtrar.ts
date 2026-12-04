@@ -1,3 +1,4 @@
+import type { DiaEntrenamiento } from '@/domain/modelos'
 import type { ItemCatalogo } from '@/features/catalogo/convertir'
 import { ZONAS, type Equipo, type Zona } from './modelos'
 
@@ -47,4 +48,15 @@ export function filtrarRutinas(sueltos: readonly ItemCatalogo[], f: FiltroRutina
 /** Cuántas rutinas del club hay de cada zona. */
 export function rutinasPorZona(sueltos: readonly ItemCatalogo[]): Record<Zona, number> {
   return Object.fromEntries(ZONAS.map((z) => [z.id, sueltos.filter((s) => s.zonas?.includes(z.id)).length])) as Record<Zona, number>
+}
+
+/** Zonas de un día de la rutina del profe, por su categoría visual (la app no tiene el grupo de cada ejercicio). */
+const ZONAS_DE_CATEGORIA: Record<string, Zona[]> = {
+  'fuerza-tren-inferior': ['piernas', 'gluteos'],
+  'fuerza-tren-superior': ['pecho', 'espalda', 'hombros', 'brazos'],
+  'fuerza-cuerpo-completo': ['piernas', 'pecho', 'espalda'],
+  movilidad: ['movilidad', 'core'],
+}
+export function zonasDeDia(dia: Pick<DiaEntrenamiento, 'categoria'>): Zona[] {
+  return dia.categoria ? (ZONAS_DE_CATEGORIA[dia.categoria] ?? []) : []
 }

@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 
 test.describe('Inicio del cliente (modo demostración)', () => {
   test.beforeEach(async ({ page }) => {
+    // La semana con fechas es de la rutina en días fijos (la de la demo va en orden).
+    await page.addInitScript(() => window.localStorage.setItem('ition.demo.escenario', 'dias-fijos'))
     const errores: string[] = []
     page.on('pageerror', (e) => errores.push(e.message))
     page.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
@@ -91,7 +93,8 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     const nav = page.getByRole('navigation', { name: 'Navegación principal' })
     await expect(nav.getByRole('link')).toHaveCount(5)
 
-    // El final del programa queda por encima de la barra al bajar del todo.
+    // El final del programa queda por encima de la barra al bajar del todo (ya cargado todo).
+    await expect(page.getByRole('region', { name: '¿Hoy otra cosa?' })).toBeVisible()
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
     const ultimo = page.getByRole('region', { name: 'Mi programa' }).getByRole('button', { name: /Movilidad/ })
     const cajaUltimo = await ultimo.boundingBox()
@@ -222,6 +225,8 @@ test.describe('Fechas con el navegador en inglés', () => {
   test.use({ locale: 'en-US' })
 
   test('días y fechas siguen en español', async ({ page }) => {
+    // La semana con fechas es de la rutina en días fijos (la de la demo va en orden).
+    await page.addInitScript(() => window.localStorage.setItem('ition.demo.escenario', 'dias-fijos'))
     await page.goto('/cliente')
     const semana = page.getByRole('region', { name: /tu semana/i })
     await expect(semana.getByRole('button')).toHaveCount(7)

@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Check, ChevronRight } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
 import { AvisoSinConexion, EstadoCarga, EstadoError, EstadoVacio } from '@/core/ui/estados'
@@ -8,6 +8,7 @@ import { useEnLinea } from '@/core/ui/usar-en-linea'
 import { cantidadEjercicios } from '@/domain/entrenamiento'
 import type { AsignacionRutina, Cliente } from '@/domain/modelos'
 import { avanceDelPrograma, limitesDelPrograma, numeroDeSemana, semanaDelPrograma, type DiaDelPrograma } from '@/domain/programa'
+import { cicloEnOrden, seguimientoDe } from '@/domain/seguimiento'
 import { lunesDe } from '@/domain/semana'
 import type { SesionActiva } from '@/domain/sesion-activa'
 import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
@@ -192,7 +193,11 @@ function Contenido({
 
       <SelectorVista vista={vista} alCambiar={(v) => cambiar({ ver: v === 'detalle' ? 'detalle' : null })} />
 
-      {vista === 'semana' ? (
+      {vista === 'semana' && seguimientoDe(a) === 'orden' ? (
+        <div role="tabpanel" id="panel-semana" aria-labelledby="pestana-semana" className="animate-aparecer space-y-2.5">
+          <DiasEnOrden asignacion={a} sesiones={sesiones} alAbrir={(diaId) => navegar(rutaDetalleRutina(a.id, diaId, hoyISO))} />
+        </div>
+      ) : vista === 'semana' ? (
         <div role="tabpanel" id="panel-semana" aria-labelledby="pestana-semana" className="animate-aparecer space-y-2.5">
           <NavegacionSemanas
             lunes={semana}
@@ -224,5 +229,39 @@ function Contenido({
         </div>
       )}
     </div>
+  )
+}
+
+/** Rutina en orden: los días en secuencia, sin fechas. Lo hecho en esta vuelta, el que sigue y lo que falta. */
+function DiasEnOrden({ asignacion, sesiones, alAbrir }: { asignacion: AsignacionRutina; sesiones: SesionActiva[]; alAbrir: (diaId: string) => void }) {
+  const ciclo = cicloEnOrden(asignacion, sesiones)
+  return (
+    <>
+      <p className="px-1 text-[14px] text-tinta-suave">En orden, cuando vengas</p>
+      <ol aria-label="Días en orden" className="divide-y divide-linea overflow-hidden rounded-[16px] border border-linea bg-superficie">
+        {ciclo.map((c, i) => {
+          const d = asignacion.plantilla.dias.find((x) => x.id === c.diaId)!
+          const n = cantidadEjercicios(d)
+          return (
+            <li key={c.diaId} aria-label={`Día ${i + 1}: ${d.nombre}`}>
+              <button type="button" onClick={() => alAbrir(c.diaId)} className="flex min-h-[64px] w-full items-center gap-3 px-4 py-3 text-left active:opacity-70">
+                <span className="w-6 shrink-0 text-[15px] text-tinta-suave tabular-nums">{i + 1}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[16px] font-medium">{d.nombre}</span>
+                  <span className="block text-[13.5px] text-tinta-suave">{n} {n === 1 ? 'ejercicio' : 'ejercicios'}</span>
+                </span>
+                {c.estado === 'hecho' && (
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[13px] text-hecho">
+                    <Check aria-hidden className="size-3.5" strokeWidth={2.5} /> Hecho
+                  </span>
+                )}
+                {c.estado === 'sigue' && <span className="shrink-0 border-b-[1.5px] border-marca-elegido text-[13px] font-medium text-marca-elegido">Sigue</span>}
+                <ChevronRight aria-hidden className="size-4 shrink-0 text-tinta-suave" />
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </>
   )
 }

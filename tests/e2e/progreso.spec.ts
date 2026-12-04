@@ -15,7 +15,7 @@ test.describe('Progreso (modo demostración)', () => {
   test('se llega desde la barra inferior original y muestra Fuerza', async ({ page }) => {
     await page.goto('/cliente')
     const nav = page.getByRole('navigation', { name: 'Navegación principal' })
-    await expect(nav.getByRole('link')).toHaveText(['Inicio', 'Rutina', 'Acceso', 'Progreso', 'Perfil'])
+    await expect(nav.getByRole('link')).toHaveText(['Inicio', 'Entrenar', 'Acceso', 'Progreso', 'Perfil'])
     await nav.getByRole('link', { name: 'Progreso' }).click()
     await expect(page).toHaveURL(/\/cliente\/progreso$/)
     await expect(nav.getByRole('link', { name: 'Progreso' })).toHaveAttribute('aria-current', 'page')

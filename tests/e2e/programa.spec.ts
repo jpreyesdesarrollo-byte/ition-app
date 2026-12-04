@@ -4,6 +4,8 @@ test.describe('Mi programa (modo demostración)', () => {
   let errores: string[]
   test.beforeEach(async ({ page }) => {
     errores = []
+    // La semana con fechas es de la rutina en días fijos (la de la demo va en orden).
+    await page.addInitScript(() => window.localStorage.setItem('ition.demo.escenario', 'dias-fijos'))
     page.on('pageerror', (e) => errores.push(e.message))
     page.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
   })

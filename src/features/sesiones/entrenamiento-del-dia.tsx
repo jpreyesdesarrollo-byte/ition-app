@@ -37,8 +37,8 @@ interface Props {
   /** Foto propia de la rutina; sin foto, la de la biblioteca según la categoría. */
   foto: string | null
   alVerRutina: () => void
-  /** «Cambiar entrenamiento por hoy»: solo si se puede ese día. */
-  alCambiar?: (() => void) | null
+  /** «Te sigue en tu rutina · día 2 de 4» cuando la rutina va en orden. */
+  contexto?: string | null
 }
 
 /**
@@ -46,7 +46,7 @@ interface Props {
  * duración y ejercicios en una línea, la foto panorámica y «Ver rutina».
  * El detalle es el que deja empezar (o no, si el día todavía no llegó).
  */
-export function EntrenamientoDelDia({ fecha, hoyISO, estado, dia, foto, alVerRutina, alCambiar }: Props) {
+export function EntrenamientoDelDia({ fecha, hoyISO, estado, dia, foto, alVerRutina, contexto }: Props) {
   const minutos = estimarDuracionMinutos(dia)
   const ejercicios = cantidadEjercicios(dia)
   const datos = [tipoDeEntrenamiento(dia), `${minutos} min`, `${ejercicios} ${ejercicios === 1 ? 'ejercicio' : 'ejercicios'}`].filter(Boolean).join(' · ')
@@ -58,6 +58,7 @@ export function EntrenamientoDelDia({ fecha, hoyISO, estado, dia, foto, alVerRut
         <span className="truncate text-[15px] font-semibold text-marca-elegido">{etiquetaDelDia(fecha, hoyISO)}</span>
         <Estado estado={estado} />
       </p>
+      {contexto && <p className="mt-0.5 truncate text-[14px] text-tinta-suave">{contexto}</p>}
       <h2 id="titulo-entrenamiento" className="mt-1 text-[36px] leading-[1.05] font-semibold tracking-[-0.03em] break-words [text-wrap:balance]">
         {dia.nombre}
       </h2>
@@ -85,20 +86,41 @@ export function EntrenamientoDelDia({ fecha, hoyISO, estado, dia, foto, alVerRut
         <ArrowRight strokeWidth={2} aria-hidden />
       </Boton>
 
-      {alCambiar && <FilaAccion texto="Cambiar entrenamiento por hoy" alTocar={alCambiar} className="mt-3" />}
     </section>
   )
 }
 
-/** Día sin entrenamiento: lo dice, y hoy deja entrenar algo igual. */
-export function DescansoDelDia({ fecha, hoyISO, alEntrenar }: { fecha: FechaISO; hoyISO: FechaISO; alEntrenar?: (() => void) | null }) {
+/**
+ * Día sin entrenamiento: lo dice, y hoy deja entrenar algo igual. Con días
+ * fijos, hoy dice cuándo es el próximo y deja hacerlo hoy.
+ */
+export function DescansoDelDia({
+  fecha,
+  hoyISO,
+  alEntrenar,
+  proximo,
+}: {
+  fecha: FechaISO
+  hoyISO: FechaISO
+  alEntrenar?: (() => void) | null
+  proximo?: { texto: string; alHacerHoy: () => void } | null
+}) {
   return (
     <section aria-labelledby="titulo-entrenamiento" className="animate-aparecer" key={fecha}>
       <p className="text-[15px] font-semibold text-accion">{cuandoEs(fecha, hoyISO)}</p>
       <h2 id="titulo-entrenamiento" className="mt-1 text-[36px] leading-[1.05] font-semibold tracking-[-0.03em]">
         Descanso
       </h2>
-      <p className="mt-2 text-[15px] text-tinta-suave">No hay entrenamiento asignado para este día.</p>
+      {proximo ? (
+        <>
+          <p className="mt-2 text-[15px] text-tinta-suave">{proximo.texto}</p>
+          <Boton variante="secundario" className="mt-4" onClick={proximo.alHacerHoy}>
+            Hacerla hoy
+          </Boton>
+        </>
+      ) : (
+        <p className="mt-2 text-[15px] text-tinta-suave">No hay entrenamiento asignado para este día.</p>
+      )}
       {alEntrenar && <FilaAccion texto="Entrenar algo hoy" alTocar={alEntrenar} className="mt-4" />}
     </section>
   )

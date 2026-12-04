@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import catalogo from '../../src/demo/catalogo.json' with { type: 'json' }
 
 /**
  * Planes precargados y entrenamientos sueltos (modo demostración).
@@ -35,17 +36,18 @@ test.describe('Planes y entrenamientos sueltos', () => {
     await expect(page.getByRole('heading', { name: 'Empuje', exact: true })).toBeVisible()
     await expect(page.getByText('Entrenamiento de hoy')).toBeVisible()
 
-    // Otro día del mismo plan
-    await page.getByRole('button', { name: 'Cambiar entrenamiento por hoy' }).click()
-    await page.getByRole('dialog').getByRole('button', { name: /Piernas/ }).click()
-    await expect(page.getByRole('heading', { name: 'Piernas', exact: true })).toBeVisible()
+    await expect(page.getByText('Te sigue en tu plan · día 1 de 3')).toBeVisible()
 
-    // Un suelto
-    await page.getByRole('button', { name: 'Cambiar entrenamiento por hoy' }).click()
-    await page.getByRole('dialog').getByRole('link', { name: /Otro entrenamiento/ }).click()
-    await expect(page.getByRole('heading', { name: 'Hoy hacé otra cosa' })).toBeVisible()
+    // Una del club, desde «¿Hoy otra cosa?»
+    await page.getByRole('region', { name: '¿Hoy otra cosa?' }).getByRole('link', { name: 'Ver todo' }).click()
+    await page.getByRole('button', { name: /^Cardio/ }).click()
+    await page.getByRole('button', { name: 'Seguir · 1 elegido' }).click()
+    await page.getByRole('radio', { name: '30 min' }).click()
+    await page.getByRole('radio', { name: /Sala completa/ }).click()
+    await page.getByRole('button', { name: 'Ver rutinas' }).click()
+    await expect(page.getByRole('region', { name: /De tu (profe|plan)/ })).toHaveCount(0)
     await page.getByRole('link', { name: /Cardio 30 min/ }).click()
-    await page.getByRole('button', { name: /^(Comenzar|Continuar) entrenamiento$/ }).click()
+    await page.getByRole('button', { name: /^(Hacer esta hoy|Continuar entrenamiento)$/ }).click()
     await expect(page.getByRole('heading', { name: 'Bicicleta fija' })).toBeVisible()
     await page.getByRole('listitem', { name: /^Serie 1,/ }).getByRole('button', { name: 'Confirmar serie 1' }).click()
     await page.getByRole('button', { name: 'Opciones del entrenamiento' }).click()
@@ -73,7 +75,7 @@ test.describe('Planes y entrenamientos sueltos', () => {
     await expect(page.getByRole('heading', { name: 'Mi programa' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Elegí tu plan' })).toHaveCount(0)
     await page.goto('/cliente/sueltos')
-    await expect(page.getByRole('list', { name: 'Entrenamientos sueltos' }).getByRole('link')).toHaveCount(6)
+    await expect(page.getByRole('list', { name: 'Entrenamientos sueltos' }).getByRole('link')).toHaveCount(catalogo.sueltos.length)
     await page.goto('/cliente/elegir-plan')
     await expect(page.getByText('Tu profe ya te armó una rutina')).toBeVisible()
     await page.goto('/cliente/perfil')

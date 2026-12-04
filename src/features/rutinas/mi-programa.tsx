@@ -1,6 +1,7 @@
 import { ChevronRight, Dumbbell, PersonStanding } from 'lucide-react'
 import { categoriaDePortada } from '@/domain/entrenamiento'
 import type { AsignacionRutina } from '@/domain/modelos'
+import { seguimientoDe } from '@/domain/seguimiento'
 
 interface Props {
   asignaciones: AsignacionRutina[]
@@ -9,6 +10,10 @@ interface Props {
 
 /** Dato del programa (no de una sesión suelta): cuántos días por semana se entrena. */
 function resumen(a: AsignacionRutina): string {
+  if (seguimientoDe(a) === 'orden') {
+    const n = a.plantilla.dias.length
+    return `${n} ${n === 1 ? 'día' : 'días'} · en orden`
+  }
   const dias = new Set(a.calendario.map((c) => c.diaSemana)).size
   return dias === 1 ? '1 día por semana' : `${dias} días por semana`
 }

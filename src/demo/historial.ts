@@ -127,8 +127,11 @@ export function historialDemo(hoy: Date, asignaciones: readonly AsignacionRutina
   const lunesActual = lunesDe(hoy)
   const sesiones: SesionActiva[] = []
 
+  // La historia sale del calendario de cada rutina, también de las que van en
+  // orden: el socio de la demo venía lunes, miércoles y viernes.
+  const conCalendario = asignaciones.map((a) => ({ ...a, seguimiento: 'dias_fijos' as const }))
   for (let f = inicio; aFechaISO(f) < hoyISO; f = sumarDias(f, 1)) {
-    const toca = programadaEn(asignaciones, f, hoyISO)
+    const toca = programadaEn(conCalendario, f, hoyISO)
     if (!toca) continue
     const iso = aFechaISO(f)
     const semana = Math.floor((f.getTime() - inicio.getTime()) / (7 * 86_400_000))

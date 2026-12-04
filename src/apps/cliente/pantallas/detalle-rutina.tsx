@@ -11,6 +11,7 @@ import { estimarDuracionMinutos } from '@/domain/entrenamiento'
 import type { EjercicioAsignado } from '@/domain/modelos'
 import { estadoDeSesion, type EstadoSesionDelDia } from '@/domain/semana'
 import { sesionDisponible } from '@/domain/sesion-activa'
+import { QueTrabaja, useSigueEnTuRutina } from '@/features/biblioteca/suelto-del-club'
 import { useAsignacionesParaEntrenar } from '@/features/catalogo/usar-catalogo'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { FichaEjercicio } from '@/features/ejercicios/ficha-ejercicio'
@@ -72,6 +73,7 @@ function Contenido() {
   // El estado es de la sesión de esa fecha; sin fecha no se consulta nada.
   const completadas = useFechasCompletadas(fecha ? clienteId : undefined, fecha ?? '', fecha ?? '')
   const enCurso = useFechasEnCurso(fecha ? clienteId : undefined, fecha ?? '', fecha ?? '')
+  const sigue = useSigueEnTuRutina(asignacionId.startsWith('suelto:') ? clienteId : undefined)
   const terminada = useSesionCompletadaDel(fecha ? clienteId : undefined, asignacionId, diaId, fecha)
 
   const volver = () => (ubicacion.key !== 'default' ? navegar(-1) : navegar('/cliente'))
@@ -127,7 +129,8 @@ function Contenido() {
         ? 'completado'
         : 'programado'
       : estadoDeSesion(fecha, hoyISO, completadas.data ?? new Set(), enCurso.data ?? new Set())
-  const accion = etiquetaAccionSesion(estado) ?? 'Comenzar entrenamiento'
+  const delClub = asignacion.origen === 'suelto'
+  const accion = delClub && estado === 'programado' ? 'Hacer esta hoy' : (etiquetaAccionSesion(estado) ?? 'Comenzar entrenamiento')
   // Una rutina de un día que todavía no llegó se consulta, pero no se empieza.
   const disponible = sesionDisponible(fecha ?? hoyISO, hoyISO)
 
@@ -158,6 +161,13 @@ function Contenido() {
           </span>
           <EstadoSesion estado={estado} conFecha={!!fecha} />
         </p>
+
+        {delClub && <QueTrabaja asignacion={asignacion} />}
+        {delClub && (
+          <p className="mt-3 mb-4 text-[14px] text-tinta-suave">
+            {sigue ? `Queda registrada. Tu rutina sigue: la próxima vez te toca ${sigue}.` : 'Queda registrada en tu progreso.'}
+          </p>
+        )}
 
         <ListaEjercicios ejercicios={dia.ejercicios} alElegir={setEjercicio} />
       </div>

@@ -30,6 +30,7 @@ const ElegirPlan = React.lazy(() => import('./cliente/pantallas/elegir-plan'))
 const Sueltos = React.lazy(() => import('./cliente/pantallas/sueltos'))
 const Ejercicios = React.lazy(() => import('./cliente/pantallas/ejercicios'))
 const Ejercicio = React.lazy(() => import('./cliente/pantallas/ejercicio'))
+const EntrenarHoy = React.lazy(() => import('./cliente/pantallas/entrenar-hoy'))
 const Entrenamientos = React.lazy(() => import('./cliente/pantallas/entrenamientos'))
 const Historial = React.lazy(() => import('./cliente/pantallas/historial'))
 const Progreso = React.lazy(() => import('./cliente/pantallas/progreso'))
@@ -80,6 +81,7 @@ function crearRouter(config: ConfigApp) {
         { path: '/cliente/elegir-plan', element: conCarga(<ElegirPlan />) },
         { path: '/cliente/sueltos', element: conCarga(<Sueltos />) },
         { path: '/cliente/ejercicio/:id', element: conCarga(<Ejercicio />) },
+        { path: '/cliente/entrenar-hoy', element: conCarga(<EntrenarHoy />) },
       ],
     },
     // Galería de estados de interfaz: solo existe en modo demostración.

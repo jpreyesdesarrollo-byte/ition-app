@@ -4,7 +4,8 @@ import { ASIGNACIONES_DEMO } from '@/demo/datos'
 import { crearRepositoriosDemo } from '@/demo/repositorios'
 import { aFechaISO, sumarDias } from '@/lib/fechas'
 import { montarCliente } from '@/test/montar'
-import { rutaDetalleRutina } from '../rutas'
+import { rutaDetalleRutina, rutaSuelto } from '../rutas'
+import catalogoDemo from '@/demo/catalogo.json'
 
 const fuerza = ASIGNACIONES_DEMO[0]!
 const torso = fuerza.plantilla.dias.find((d) => d.nombre === 'Torso')!
@@ -104,5 +105,23 @@ describe('Detalle de rutina', () => {
   it('una rutina que no existe lo dice', async () => {
     montarCliente(crearRepositoriosDemo(), rutaDetalleRutina('no-existe', 'tampoco'))
     expect(await screen.findByText('No encontramos esta rutina')).toBeInTheDocument()
+  })
+
+  describe('una rutina del club', () => {
+    const suelto = (catalogoDemo as { sueltos: { id: string; nombre: string }[] }).sueltos[0]!
+
+    it('dice qué trabaja, que tu rutina sigue y deja hacerla hoy', async () => {
+      montarCliente(crearRepositoriosDemo({ sinHistorial: true }), rutaSuelto(suelto.id, hoy))
+      expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Qué trabaja' })).toBeInTheDocument()
+      expect(await screen.findByText('Queda registrada. Tu rutina sigue: la próxima vez te toca Piernas.')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Hacer esta hoy' })).toBeInTheDocument()
+    })
+
+    it('sin rutina no promete un próximo día', async () => {
+      montarCliente(crearRepositoriosDemo({ sinRutina: true }), rutaSuelto(suelto.id, hoy))
+      expect(await screen.findByRole('button', { name: 'Hacer esta hoy' })).toBeInTheDocument()
+      expect(screen.queryByText(/Tu rutina sigue/)).not.toBeInTheDocument()
+    })
   })
 })

@@ -63,8 +63,8 @@ describe('Inicio del cliente', () => {
       expect(await screen.findByRole('heading', { name: 'Cuerpo completo' })).toBeInTheDocument()
       expect(screen.getByText('Entrenamiento del viernes')).toBeInTheDocument()
       expect(screen.getByText('Disponible el viernes 20 de noviembre')).toBeInTheDocument()
-      // Otro día no se cambia «por hoy».
-      expect(screen.queryByRole('button', { name: 'Cambiar entrenamiento por hoy' })).not.toBeInTheDocument()
+      // Otro día no ofrece «¿Hoy otra cosa?».
+      expect(screen.queryByRole('region', { name: '¿Hoy otra cosa?' })).not.toBeInTheDocument()
       await usuario.click(screen.getByRole('button', { name: 'Ver rutina' }))
       expect(await screen.findByRole('heading', { level: 1, name: 'Cuerpo completo' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Disponible el viernes 20 de noviembre' })).toBeDisabled()
@@ -200,7 +200,7 @@ describe('Inicio del cliente', () => {
     expect(screen.getByRole('button', { name: 'Entrenar algo hoy' })).toBeInTheDocument()
   })
 
-  it('hoy, con rutina del profe, deja cambiar el entrenamiento y no ofrece elegir un plan', async () => {
+  it('hoy, con rutina del profe, ofrece «¿Hoy otra cosa?» y no elegir un plan', async () => {
     // Miércoles: toca Torso.
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 10, 18, 12))
@@ -210,8 +210,9 @@ describe('Inicio del cliente', () => {
       expect(await screen.findByText('Entrenamiento de hoy')).toBeInTheDocument()
       expect(screen.getByRole('heading', { name: 'Torso' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Elegí tu plan' })).not.toBeInTheDocument()
-      await usuario.click(screen.getByRole('button', { name: 'Cambiar entrenamiento por hoy' }))
-      expect(await screen.findByRole('heading', { name: 'Hoy hacé otra cosa' })).toBeInTheDocument()
+      const otra = await screen.findByRole('region', { name: '¿Hoy otra cosa?' })
+      await usuario.click(within(otra).getByRole('link', { name: 'Ver todo' }))
+      expect(await screen.findByRole('heading', { level: 1, name: '¿Qué querés entrenar hoy?' })).toBeInTheDocument()
     } finally {
       vi.useRealTimers()
     }
@@ -242,5 +243,49 @@ describe('Inicio del cliente', () => {
     const repos = crearRepositoriosDemo({ diasFijos: true })
     montar({ ...repos, asignaciones: { delCliente: () => Promise.reject(new Error('sin red')) } })
     expect(await screen.findByRole('button', { name: /reintentar/i })).toBeInTheDocument()
+  })
+
+  describe('en orden y días fijos', () => {
+    afterEach(() => vi.useRealTimers())
+
+    it('en orden: «Te sigue en tu rutina · día 1 de 3» y la semana sin «no realizado»', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2026, 11, 3, 12)) // jueves: lunes y miércoles pasaron sin entrenar
+      montar(crearRepositoriosDemo({ sinHistorial: true }))
+      expect(await screen.findByText('Te sigue en tu rutina · día 1 de 3')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Piernas' })).toBeInTheDocument()
+      const semana = screen.getByRole('region', { name: /tu semana/i })
+      expect(within(semana).queryAllByRole('button', { name: /sin registro|no realizado/i })).toHaveLength(0)
+      expect(screen.getByText('3 días · en orden')).toBeInTheDocument()
+    })
+
+    it('en orden: un día que pasó y se entrenó muestra lo que hizo, y hoy sigue el próximo', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2026, 11, 3, 12)) // jueves: lunes Piernas y miércoles Torso hechos
+      const usuario = userEvent.setup()
+      montar(crearRepositoriosDemo())
+      expect(await screen.findByText('Te sigue en tu rutina · día 3 de 3')).toBeInTheDocument()
+      const semana = screen.getByRole('region', { name: /tu semana/i })
+      await usuario.click(within(semana).getAllByRole('button')[2]!)
+      expect(await screen.findByRole('heading', { name: 'Torso' })).toBeInTheDocument()
+      expect(screen.getByText('Completado')).toBeInTheDocument()
+    })
+
+    it('días fijos y hoy sin entrenamiento: dice cuándo le toca y deja hacerla hoy', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(2026, 11, 3, 12)) // jueves
+      montar(crearRepositoriosDemo({ diasFijos: true, sinHistorial: true }))
+      expect(await screen.findByText('El viernes te toca Cuerpo completo')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Hacerla hoy' })).toBeInTheDocument()
+    })
+
+    it('«¿Hoy otra cosa?» lleva a Entrenar hoy con la zona elegida', async () => {
+      const usuario = userEvent.setup()
+      const { router } = montar(crearRepositoriosDemo({ sinHistorial: true }))
+      const otra = await screen.findByRole('region', { name: '¿Hoy otra cosa?' })
+      await usuario.click(within(otra).getByRole('link', { name: /^Piernas/ }))
+      expect(router.state.location.pathname).toBe('/cliente/entrenar-hoy')
+      expect(router.state.location.search).toContain('zonas=piernas')
+    })
   })
 })

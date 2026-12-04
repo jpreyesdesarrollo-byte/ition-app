@@ -17,7 +17,6 @@ test.describe('Piel nueva', () => {
     await expect(titulo).toBeVisible()
     expect(await titulo.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"?Jost/)
 
-    await page.getByRole('region', { name: /tu semana/i }).getByRole('button').nth(2).click()
     const verRutina = page.getByRole('button', { name: 'Ver rutina' })
     await expect(verRutina).toBeVisible()
     expect(await verRutina.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(20, 25, 27)')

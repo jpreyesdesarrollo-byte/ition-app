@@ -115,4 +115,19 @@ describe('Mi programa', () => {
     montarCliente(repos([]), rutaPrograma('no-existe'))
     expect(await screen.findByText('No encontramos este programa')).toBeInTheDocument()
   })
+
+  describe('en orden', () => {
+    it('muestra los días en secuencia: lo hecho, el que sigue y lo que falta', async () => {
+      const base = crearRepositoriosDemo()
+      montarCliente({ ...base, sesiones: { ...base.sesiones, historial: async () => [sesion(fuerza.id, 'Piernas', de(2))] } }, rutaPrograma(fuerza.id))
+      const lista = await screen.findByRole('list', { name: 'Días en orden' })
+      const filas = within(lista).getAllByRole('listitem')
+      expect(filas).toHaveLength(3)
+      expect(filas[0]).toHaveTextContent(/Piernas.*Hecho/)
+      expect(filas[1]).toHaveTextContent(/Torso.*Sigue/)
+      expect(filas[2]).not.toHaveTextContent(/Hecho|Sigue/)
+      expect(screen.getByText('En orden, cuando vengas')).toBeInTheDocument()
+      expect(screen.queryByRole('list', { name: 'Días de la semana' })).not.toBeInTheDocument()
+    })
+  })
 })
