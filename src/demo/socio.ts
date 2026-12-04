@@ -7,3 +7,13 @@ export const SOCIO_DEMO = {
   plan: 'Libre mensual',
   entrenador: 'Diego',
 } as const
+
+/**
+ * DATOS DE DEMOSTRACIÓN: hasta cuándo está paga la cuota. Al día, vence en
+ * 16 días; con `?escenario=cuota-vencida`, venció hace 12. En la app real
+ * sale de `mi_app().plan` (vencimiento de la suscripción).
+ */
+export function cuotaDemo(hoy: Date, vencida: boolean): string {
+  const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + (vencida ? -12 : 16))
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}

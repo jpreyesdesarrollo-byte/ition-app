@@ -4,12 +4,13 @@
  * - nuevo: recién empezado, sin historial (estados vacíos).
  * - sin-rutina: sin profe ni rutina, para probar los planes precargados.
  * - dias-fijos: el mismo socio con la rutina del profe en días fijos (lunes, miércoles y viernes).
+ * - cuota-vencida: el socio de siempre con la cuota vencida.
  * Se elige con `?escenario=` al abrir la app o desde el Perfil de demostración.
  */
-export type EscenarioDemo = 'normal' | 'nuevo' | 'sin-rutina' | 'dias-fijos'
+export type EscenarioDemo = 'normal' | 'nuevo' | 'sin-rutina' | 'dias-fijos' | 'cuota-vencida'
 
 const CLAVE = 'ition.demo.escenario'
-const valido = (v: string | null): v is EscenarioDemo => v === 'normal' || v === 'nuevo' || v === 'sin-rutina' || v === 'dias-fijos'
+const valido = (v: string | null): v is EscenarioDemo => v === 'normal' || v === 'nuevo' || v === 'sin-rutina' || v === 'dias-fijos' || v === 'cuota-vencida'
 
 export function escenarioDemo(): EscenarioDemo {
   try {

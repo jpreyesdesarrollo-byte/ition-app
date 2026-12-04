@@ -1,11 +1,12 @@
-import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { useCatalogo } from '@/features/catalogo/usar-catalogo'
+import { FotoDeEntrenamiento } from '@/features/imagenes/foto-de-entrenamiento'
 import { rutinasPorZona } from './filtrar'
 import { ZONAS, type Zona } from './modelos'
+import { ZONA_FOTO } from './zona-foto'
 
 /**
- * «¿Hoy otra cosa?» en Inicio: las cuatro zonas con más rutinas del club abren
+ * «¿Hoy otra cosa?» en Inicio: las zonas con más rutinas del club (hasta cuatro, en fotos que se deslizan) abren
  * el paso 2 con esa zona; «Ver todo», el paso 1. Sin catálogo no se muestra.
  */
 export function HoyOtraCosa({ aZona, aTodo }: { aZona: (z: Zona) => string; aTodo: string }) {
@@ -26,20 +27,24 @@ export function HoyOtraCosa({ aZona, aTodo }: { aZona: (z: Zona) => string; aTod
           Ver todo
         </Link>
       </div>
-      <ul className="mt-1 grid grid-cols-2 gap-2">
+      <ul className="-mx-4 mt-1 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {top.map((z) => (
-          <li key={z.id}>
-            <Link
-              to={aZona(z.id)}
-              className="flex min-h-[56px] items-center justify-between gap-2 rounded-[16px] border border-linea bg-superficie px-4 active:opacity-70"
-            >
-              <span className="min-w-0">
-                <span className="block truncate text-[16px] font-medium">{z.texto}</span>
-                <span className="block text-[13px] text-tinta-suave">
+          <li key={z.id} className="w-[124px] shrink-0 snap-start">
+            <Link to={aZona(z.id)} className="block rounded-[16px] active:opacity-80">
+              <FotoDeEntrenamiento
+                categoria={ZONA_FOTO[z.id]}
+                fotoPropia={null}
+                alt=""
+                decorativa
+                sizes="124px"
+                velo
+                className="flex aspect-[4/5] flex-col justify-end rounded-[16px] p-3 text-white"
+              >
+                <span className="block truncate text-[16px] font-semibold">{z.texto}</span>
+                <span className="block text-[13px] text-white/85">
                   {conteo[z.id]} {conteo[z.id] === 1 ? 'rutina' : 'rutinas'}
                 </span>
-              </span>
-              <ChevronRight aria-hidden className="size-4 shrink-0 text-tinta-suave" />
+              </FotoDeEntrenamiento>
             </Link>
           </li>
         ))}

@@ -10,24 +10,13 @@ import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaci
 import { filtrarRutinas, rutinasPorZona, zonasDeDia } from '@/features/biblioteca/filtrar'
 import { EQUIPOS, esEquipo, esZona, TIEMPOS, textoEquipo, textoNivel, textoZona, ZONAS, type Equipo, type Zona } from '@/features/biblioteca/modelos'
 import { BotonPaso, claseOpcionPaso, PantallaPaso } from '@/features/biblioteca/pantalla-paso'
+import { ZONA_FOTO } from '@/features/biblioteca/zona-foto'
 import { useCatalogo } from '@/features/catalogo/usar-catalogo'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { useSesionesDelAlumno } from '@/features/sesiones/usar-sesiones-del-alumno'
 import { aFechaISO } from '@/lib/fechas'
 import { cn } from '@/lib/cn'
 import { rutaDetalleRutina, rutaEntrenarHoy, rutaSuelto } from '../rutas'
-
-const ZONA_FOTO: Record<Zona, CategoriaEntrenamiento> = {
-  piernas: 'fuerza-tren-inferior',
-  gluteos: 'fuerza-tren-inferior',
-  pecho: 'fuerza-tren-superior',
-  espalda: 'fuerza-tren-superior',
-  hombros: 'fuerza-tren-superior',
-  brazos: 'fuerza-tren-superior',
-  core: 'fuerza-cuerpo-completo',
-  cardio: 'fuerza-cuerpo-completo',
-  movilidad: 'movilidad',
-}
 
 /** «¿Hoy otra cosa?»: zona → tiempo y equipo → las rutinas que sirven. Lo elegido queda en la dirección. */
 export default function EntrenarHoy() {

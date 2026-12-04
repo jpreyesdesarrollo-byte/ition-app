@@ -209,7 +209,7 @@ export function EjerciciosRealizados({ ejercicios }: { ejercicios: ResumenEjerci
 
 // ── Sensación ──────────────────────────────────────────────────────────────
 
-const ETIQUETA: Record<Sensacion, string> = {
+export const ETIQUETA_SENSACION: Record<Sensacion, string> = {
   muy_facil: 'Muy fácil',
   facil: 'Fácil',
   moderado: 'Moderado',
@@ -288,7 +288,7 @@ export function ComoTeSentiste({ valor, alElegir }: { valor: Sensacion | null; a
                   elegida ? 'bg-activo-suave font-semibold text-activo' : 'text-tinta-suave',
                 )}
               >
-                {ETIQUETA[s]}
+                {ETIQUETA_SENSACION[s]}
               </span>
             </button>
           )

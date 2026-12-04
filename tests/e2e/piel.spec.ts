@@ -8,7 +8,7 @@ const hoy = () => {
 test.describe('Piel nueva', () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) > 600, 'en el celular')
 
-  test('fondo en tono, título en Jost, botón negro y barra flotante de la marca', async ({ page }) => {
+  test('fondo en tono, título en Jost, botón blanco sobre la foto y barra flotante de la marca', async ({ page }) => {
     await page.goto('/cliente')
     const fondo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     expect(fondo).toBe('rgb(242, 247, 248)')
@@ -19,7 +19,9 @@ test.describe('Piel nueva', () => {
 
     const verRutina = page.getByRole('button', { name: 'Ver rutina' })
     await expect(verRutina).toBeVisible()
-    expect(await verRutina.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(20, 25, 27)')
+    // Sobre la foto de Inicio, la pastilla es blanca; el botón negro va en las pantallas de fondo claro.
+    expect(await verRutina.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 255, 255)')
+    expect(parseFloat(await verRutina.evaluate((e) => getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(20)
 
     const barra = page.getByRole('navigation', { name: 'Navegación principal' })
     const caja = await barra.evaluate((e) => {

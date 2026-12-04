@@ -104,3 +104,23 @@ elegida) y los pasos 1 y 2 de «Elegí tu plan». El detalle del plan sigue en
 ## Verificar antes de cada commit
 
 `npm run verificar` (tipos, lint, pruebas y build) y `npm run test:e2e`.
+
+## Inicio como el lienzo (05/12/2026)
+
+Lienzo «Inicio 1 · todos los casos» (tableros rdk-* y rde-inicio). Reemplaza
+el Inicio del 02/12 (semana para tocar y tarjeta del día).
+- *La foto* (`features/inicio/portada.tsx`): a todo el ancho, saludo arriba y una
+  sola cosa para hoy con su pastilla blanca. Qué va lo decide `heroDeInicio`
+  (`features/inicio/hero.ts`, lógica pura): en curso > ya entrenó > hizo otra
+  cosa (suelto) > le toca > descanso (días fijos); aparte, sin rutina y rutina
+  del profe terminada. El plan propio va siempre en orden. Los textos de cada
+  caso, en `textosDeHero` (`pantallas/inicio.tsx`).
+- *Debajo:* «¿Hoy otra cosa?» con fotos que se deslizan (no mientras entrena),
+  tres cifras (esta semana sobre la meta, semanas seguidas, cuota; sin dato
+  va «—»), la línea roja si la cuota venció, la semana sin tocar (tilde: su
+  rutina; punto hueco: otra cosa; hoy en negro), la fila del caso, la sesión
+  híbrida y Mi programa. Los días ya no se eligen: lo pasado está en Progreso.
+- *Cuota:* en la demo, `cuotaDemo` (`src/demo/socio.ts`); `?escenario=cuota-vencida`
+  la muestra vencida. En la base real sale de `mi_app().plan`.
+- Las fotos de fondo van `decorativa` (sin texto alternativo).
+

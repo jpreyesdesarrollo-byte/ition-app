@@ -20,8 +20,8 @@ test.describe('Planes y entrenamientos sueltos', () => {
   test('el socio sin rutina elige un plan, hace un suelto y el plan sigue donde estaba', async ({ page }) => {
     await sinRutina(page)
     await page.goto('/cliente')
-    await expect(page.getByRole('heading', { name: 'Todavía no tenés una rutina' })).toBeVisible()
-    await page.getByRole('button', { name: 'Elegí tu plan' }).click()
+    await expect(page.getByRole('heading', { name: 'Armemos tu semana' })).toBeVisible()
+    await page.getByRole('button', { name: 'Elegir mi plan' }).click()
 
     await expect(page.getByRole('heading', { name: '¿Cuántos días podés entrenar por semana?' })).toBeVisible()
     await page.getByRole('link', { name: /^3 días/ }).click()
@@ -34,9 +34,7 @@ test.describe('Planes y entrenamientos sueltos', () => {
 
     await expect(page).toHaveURL(/\/cliente$/)
     await expect(page.getByRole('heading', { name: 'Empuje', exact: true })).toBeVisible()
-    await expect(page.getByText('Entrenamiento de hoy')).toBeVisible()
-
-    await expect(page.getByText('Te sigue en tu plan · día 1 de 3')).toBeVisible()
+    await expect(page.getByText('Tu plan · día 1 de 3')).toBeVisible()
 
     // Una del club, desde «¿Hoy otra cosa?»
     await page.getByRole('region', { name: '¿Hoy otra cosa?' }).getByRole('link', { name: 'Ver todo' }).click()
@@ -59,10 +57,11 @@ test.describe('Planes y entrenamientos sueltos', () => {
     await page.goto('/cliente/progreso?ver=constancia')
     await expect(page.getByText('Realizado', { exact: true })).toBeVisible()
 
-    // El plan sigue sugiriendo el mismo día
+    // Inicio dice que hoy hizo otra cosa y que el plan sigue en el mismo día
     await page.goto('/cliente')
-    await expect(page.getByText('Entrenamiento de hoy')).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Empuje', exact: true })).toBeVisible()
+    await expect(page.getByText('Hoy hiciste otra cosa')).toBeVisible()
+    await expect(page.getByText('Tu rutina sigue donde estaba: el próximo es Empuje.')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Hacer también el de hoy' })).toBeVisible()
 
     // Desde Perfil se cambia de plan
     await page.goto('/cliente/perfil')
@@ -73,7 +72,7 @@ test.describe('Planes y entrenamientos sueltos', () => {
   test('el socio con profe no ve la elección de planes, pero puede hacer un suelto', async ({ page }) => {
     await page.goto('/cliente')
     await expect(page.getByRole('heading', { name: 'Mi programa' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Elegí tu plan' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Elegir mi plan' })).toHaveCount(0)
     await page.goto('/cliente/sueltos')
     await expect(page.getByRole('list', { name: 'Entrenamientos sueltos' }).getByRole('link')).toHaveCount(catalogo.sueltos.length)
     await page.goto('/cliente/elegir-plan')

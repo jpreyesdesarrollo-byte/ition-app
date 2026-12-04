@@ -15,6 +15,8 @@ interface Props {
   className?: string
   velo?: boolean
   prioridad?: boolean
+  /** Foto de fondo que no agrega información (el texto encima ya la dice): sin texto alternativo. */
+  decorativa?: boolean
   children?: React.ReactNode
 }
 
@@ -23,12 +25,12 @@ interface Props {
  * biblioteca, muestra la variante que eligió la persona; si no, la foto
  * propia de la rutina. Es el único lugar donde se toma esa decisión.
  */
-export function FotoDeEntrenamiento({ categoria, fotoPropia, alt, sizes, className, velo, prioridad, children }: Props) {
+export function FotoDeEntrenamiento({ categoria, fotoPropia, alt, sizes, className, velo, prioridad, decorativa, children }: Props) {
   const deBiblioteca = useFotoDeCategoria(categoria)
 
   if (!deBiblioteca) {
     return (
-      <Foto src={fotoPropia} alt={alt} velo={velo ?? false} prioridad={prioridad ?? false} className={className ?? ''}>
+      <Foto src={fotoPropia} alt={decorativa ? '' : alt} velo={velo ?? false} prioridad={prioridad ?? false} className={className ?? ''}>
         {children}
       </Foto>
     )
@@ -42,7 +44,7 @@ export function FotoDeEntrenamiento({ categoria, fotoPropia, alt, sizes, classNa
       ancho={deBiblioteca.ancho}
       alto={deBiblioteca.alto}
       encuadre={deBiblioteca.encuadre}
-      alt={deBiblioteca.descripcion}
+      alt={decorativa ? '' : deBiblioteca.descripcion}
       velo={velo ?? false}
       prioridad={prioridad ?? false}
       className={className ?? ''}
