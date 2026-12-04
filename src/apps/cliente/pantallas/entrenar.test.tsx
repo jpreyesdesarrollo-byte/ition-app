@@ -101,6 +101,31 @@ describe('Entrenar › Ejercicios', () => {
     expect(router.state.location.search).toContain('q=cola')
   })
 
+  it('la ficha: el nombre sobre la foto, los datos en fila, cómo se hace y dónde está en tu rutina', async () => {
+    montarCliente(crearRepositoriosDemo(), '/cliente/ejercicio/press-de-banca')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Press de banca' })).toBeInTheDocument()
+    const datos = screen.getByRole('list', { name: 'Datos del ejercicio' })
+    expect(within(datos).getByText('Zona').nextElementSibling).toHaveTextContent('Pecho')
+    expect(within(datos).getByText('Equipo').nextElementSibling).toHaveTextContent('Barra')
+    expect(within(datos).getByText('Nivel').nextElementSibling).toHaveTextContent('Intermedio')
+    expect(within(screen.getByRole('list', { name: 'Cómo se hace' })).getAllByRole('listitem').length).toBeGreaterThan(0)
+    expect(screen.getByText('Siempre con alguien que asista en cargas altas.')).toBeInTheDocument()
+    const rutina = await screen.findByRole('link', { name: /Está en tu rutina/ })
+    expect(rutina).toHaveTextContent(/Torso · día 2 de 3/)
+    expect(rutina).toHaveTextContent(/series/)
+    expect(rutina.getAttribute('href')).toContain('/cliente/rutina/')
+    expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument()
+  })
+
+  it('si el ejercicio no está en tu rutina no lo dice, y ofrece los otros de la zona en fotos', async () => {
+    montarCliente(crearRepositoriosDemo(), '/cliente/ejercicio/battle-ropes')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Battle ropes' })).toBeInTheDocument()
+    const otros = screen.getByRole('region', { name: 'Otros de cardio' })
+    expect(within(within(otros).getByRole('list')).getAllByRole('link')).toHaveLength(3)
+    expect(within(otros).getByRole('link', { name: 'Ver los 3' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Está en tu rutina/ })).not.toBeInTheDocument()
+  })
+
   it('un ejercicio que no existe lo dice', async () => {
     montarCliente(crearRepositoriosDemo(), '/cliente/ejercicio/no-existe')
     expect(await screen.findByText('No encontramos ese ejercicio.')).toBeInTheDocument()
