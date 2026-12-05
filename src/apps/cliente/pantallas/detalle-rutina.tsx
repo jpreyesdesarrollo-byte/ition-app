@@ -23,7 +23,7 @@ import { useSesionCompletadaDel } from '@/features/sesiones/usar-sesion-terminad
 import { useFechasCompletadas, useFechasEnCurso } from '@/features/sesiones/usar-sesiones'
 import { aFechaISO, cuandoEs, desdeFechaISO, esFechaISO, fechaDiaMes, nombreDia, type FechaISO } from '@/lib/fechas'
 import { cn } from '@/lib/cn'
-import { rutaDetalleRutina, rutaEntrenamientoActivo, rutaResumen } from '../rutas'
+import { rutaDetalleRutina, rutaEjercicio, rutaEntrenamientoActivo, rutaResumen } from '../rutas'
 
 /**
  * Detalle de un día de entrenamiento de una rutina asignada.
@@ -223,7 +223,7 @@ function Contenido() {
         </div>
       </div>
 
-      {ejercicio && <FichaEjercicio ejercicio={ejercicio} alCerrar={cerrarFicha} />}
+      {ejercicio && <FichaEjercicio ejercicio={ejercicio} alCerrar={cerrarFicha} aFicha={rutaEjercicio} />}
     </>
   )
 }

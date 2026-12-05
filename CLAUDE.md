@@ -229,3 +229,12 @@ K1 («un poco de toda la app»). Sin foto grande ni bloque azul:
   (`HoyOtraCosa circulos`, 5 zonas) y Mi programa (el único lugar desde donde se abren todos los
   programas). La semana de lunes a domingo y las tres cifras en fila se fueron.
 - Los textos de dos renglones de las piezas van con `data-varias-lineas` + `line-clamp-2`.
+
+## Hoja del ejercicio como la ficha (05/12/2026)
+
+La hoja que se abre al tocar un ejercicio (detalle de la rutina y durante el entrenamiento,
+`features/ejercicios/ficha-ejercicio.tsx`) sigue a F1: la foto o el video a todo el ancho con la
+zona y el nombre en Jost encima y «Cerrar» arriba a la derecha (`Hoja` con `portada`,
+`DemostracionEjercicio` con `portada.enHoja`); abajo, Series · Repeticiones · Descanso · Carga
+en una fila, «Cómo se hace» de la biblioteca (`fichaDeBiblioteca`: por nombre o por la foto) y,
+desde el detalle, «Ver la ficha completa». Ya no hay botón «Cerrar» grande abajo.

@@ -1,5 +1,6 @@
 import type { AsignacionRutina, EjercicioAsignado } from '@/domain/modelos'
-import { claveFotoDeZona, cortasDelClub, enTuRutina } from './destacadas'
+import { claveFotoDeZona, cortasDelClub, enTuRutina, fichaDeBiblioteca } from './destacadas'
+import type { EjercicioBiblioteca } from './modelos'
 
 const item = (id: string, nombre: string): EjercicioAsignado => ({
   id,
@@ -66,5 +67,21 @@ describe('enTuRutina', () => {
 
   it('si no está, null', () => {
     expect(enTuRutina(rutina, 'Battle ropes')).toBeNull()
+  })
+})
+
+describe('fichaDeBiblioteca', () => {
+  const lib = [
+    { id: 'e1', nombre: 'Press de banca', media: 'press-banca' },
+    { id: 'e2', nombre: 'Sentadilla goblet', media: 'goblet' },
+  ] as unknown as EjercicioBiblioteca[]
+  it('encuentra el ejercicio por nombre, sin importar tildes ni mayúsculas', () => {
+    expect(fichaDeBiblioteca(lib, 'PRESS DE BANCA', null)?.id).toBe('e1')
+  })
+  it('si el nombre no coincide, por la foto', () => {
+    expect(fichaDeBiblioteca(lib, 'Goblet squat', 'goblet')?.id).toBe('e2')
+  })
+  it('si no está, null', () => {
+    expect(fichaDeBiblioteca(lib, 'Remo', null)).toBeNull()
   })
 })

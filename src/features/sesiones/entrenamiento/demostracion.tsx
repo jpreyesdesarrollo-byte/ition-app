@@ -13,7 +13,7 @@ interface Props {
    * la marca. `encima` va sobre la foto mientras no se reproduce el video;
    * `barra`, siempre (volver, avance, pausa, opciones).
    */
-  portada?: { encima: React.ReactNode; barra: React.ReactNode }
+  portada?: { encima: React.ReactNode; barra: React.ReactNode; /** En una hoja: más baja y sin el área segura de arriba. */ enHoja?: boolean }
 }
 
 /**
@@ -38,7 +38,7 @@ export function DemostracionEjercicio({ claveFoto, nombre, portada }: Props) {
       <div
         className={cn(
           'relative overflow-hidden bg-superficie-hundida',
-          portada ? '-mx-4 h-[min(48vh,360px)]' : 'aspect-[16/9.4] rounded-[16px]',
+          portada ? (portada.enHoja ? '-mx-4 h-[min(40vh,300px)]' : '-mx-4 h-[min(48vh,360px)]') : 'aspect-[16/9.4] rounded-[16px]',
         )}
       >
         {video && reproduciendo ? (
@@ -82,10 +82,10 @@ export function DemostracionEjercicio({ claveFoto, nombre, portada }: Props) {
               aria-hidden
               className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(7_86_109/0.55)_0%,rgb(7_86_109/0.05)_35%,rgb(7_86_109/0.88)_100%)]"
             />
-            <div className="absolute inset-x-0 bottom-0 pr-[72px] pb-11 pl-5 text-white">{portada.encima}</div>
+            <div className={cn('absolute inset-x-0 bottom-0 pr-[72px] pl-5 text-white', portada.enHoja ? 'pb-5' : 'pb-11')}>{portada.encima}</div>
           </>
         )}
-        {portada && <div className="absolute inset-x-0 top-0 px-4 pt-[calc(env(safe-area-inset-top)+12px)]">{portada.barra}</div>}
+        {portada && !portada.enHoja && <div className="absolute inset-x-0 top-0 px-4 pt-[calc(env(safe-area-inset-top)+12px)]">{portada.barra}</div>}
 
         {!reproduciendo && (
           <button
@@ -96,7 +96,7 @@ export function DemostracionEjercicio({ claveFoto, nombre, portada }: Props) {
             title={video ? undefined : 'Video no disponible todavía'}
             className={cn(
               'absolute flex size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm',
-              portada ? 'right-4 bottom-12 border border-white/50 bg-white/10' : 'bottom-2.5 left-2.5',
+              portada ? cn('right-4 border border-white/50 bg-white/10', portada.enHoja ? 'bottom-5' : 'bottom-12') : 'bottom-2.5 left-2.5',
               !video && 'opacity-45',
               !foto && 'bg-black/25',
             )}

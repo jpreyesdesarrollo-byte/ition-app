@@ -95,6 +95,21 @@ describe('Detalle de rutina', () => {
     expect(screen.queryByText(/hecho|completad/i)).not.toBeInTheDocument()
   })
 
+  it('la hoja del ejercicio como la ficha: el nombre sobre la foto, los datos en fila, cómo se hace y la ficha completa', async () => {
+    const usuario = userEvent.setup()
+    const { router } = montarCliente(crearRepositoriosDemo(), rutaDetalleRutina(fuerza.id, torso.id, manana))
+    const filas = within(await screen.findByRole('list', { name: 'Ejercicios' })).getAllByRole('button')
+    await usuario.click(filas[0]!)
+    const ficha = await screen.findByRole('dialog', { name: 'Press de banca' })
+    const datos = within(ficha).getByRole('list', { name: 'Datos del ejercicio' })
+    expect(within(datos).getAllByRole('listitem').map((li) => li.firstChild?.textContent)).toEqual(['Series', 'Repeticiones', 'Descanso', 'Carga'])
+    expect(within(ficha).getByRole('list', { name: 'Cómo se hace' })).toBeInTheDocument()
+    // Un solo «Cerrar» (sobre la foto): ya no está el botón grande de abajo.
+    expect(within(ficha).getAllByRole('button', { name: 'Cerrar' })).toHaveLength(1)
+    await usuario.click(within(ficha).getByRole('link', { name: 'Ver la ficha completa' }))
+    expect(router.state.location.pathname).toMatch(/^\/cliente\/ejercicio\/.+/)
+  })
+
   it('volver lleva al inicio aunque se haya entrado directo', async () => {
     const usuario = userEvent.setup()
     const { router } = montarCliente(crearRepositoriosDemo(), rutaDetalleRutina(fuerza.id, torso.id, manana))

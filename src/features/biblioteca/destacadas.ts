@@ -1,6 +1,6 @@
 import type { AsignacionRutina, EjercicioAsignado, Id } from '@/domain/modelos'
 import { normalizar } from './buscar'
-import type { Zona } from './modelos'
+import type { EjercicioBiblioteca, Zona } from './modelos'
 
 /** «Cortas, para hoy»: las del club de hasta `maxMinutos`, de la más corta a la más larga. */
 export function cortasDelClub<T extends { minutos?: number | null }>(sueltos: readonly T[], maxMinutos = 30, cuantas = 6): T[] {
@@ -35,4 +35,17 @@ export function enTuRutina(a: AsignacionRutina, nombre: string): EnTuRutina | nu
     if (item) return { diaId: d.id, diaNombre: d.nombre, numero: i + 1, total: dias.length, item }
   }
   return null
+}
+
+/**
+ * La ficha de la biblioteca de un ejercicio de la rutina: por nombre (sin tildes
+ * ni mayúsculas) y, si no coincide, por la foto. Sin ficha, null.
+ */
+export function fichaDeBiblioteca(
+  ejercicios: readonly EjercicioBiblioteca[],
+  nombre: string,
+  claveFoto: string | null | undefined,
+): EjercicioBiblioteca | null {
+  const buscado = normalizar(nombre)
+  return ejercicios.find((e) => normalizar(e.nombre) === buscado) ?? (claveFoto ? ejercicios.find((e) => e.media === claveFoto) : undefined) ?? null
 }
