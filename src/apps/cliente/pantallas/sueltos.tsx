@@ -1,8 +1,11 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { EstadoCarga, EstadoError, EstadoVacio } from '@/core/ui/estados'
-import { FilaOpcion, PantallaSimple } from '@/features/catalogo/pantalla-simple'
+import { PantallaSimple } from '@/features/catalogo/pantalla-simple'
+import type { ItemCatalogo } from '@/features/catalogo/convertir'
 import { useCatalogo } from '@/features/catalogo/usar-catalogo'
+import { textoNivel } from '@/features/biblioteca/modelos'
+import { MiniaturaEjercicio } from '@/features/ejercicios/miniatura-ejercicio'
 import { aFechaISO } from '@/lib/fechas'
 import { rutaSuelto } from '../rutas'
 
@@ -23,22 +26,25 @@ function Lista() {
   const sueltos = catalogo.data.sueltos
   return (
     <section aria-labelledby="titulo-sueltos" className="animate-aparecer">
-      <h1 id="titulo-sueltos" className="mt-2 text-[26px] leading-tight font-semibold tracking-[-0.02em]">Hoy hacé otra cosa</h1>
+      <h1 id="titulo-sueltos" className="mt-2 font-display text-[36px] leading-tight font-normal">Hoy hacé otra cosa</h1>
       <p className="mt-2 text-[15px] text-tinta-suave">Queda registrado. Tu plan sigue donde estaba.</p>
       {sueltos.length === 0 ? (
         <div className="mt-6">
           <EstadoVacio titulo="Todavía no hay entrenamientos sueltos" texto="Cuando el club los publique, los vas a ver acá." />
         </div>
       ) : (
-        <ul aria-label="Entrenamientos sueltos" className="mt-5 border-t border-linea">
+        <ul aria-label="Entrenamientos sueltos" className="mt-5 divide-y divide-linea border-y border-linea">
           {sueltos.map((s) => (
             <li key={s.id}>
-              <Link to={rutaSuelto(s.id, hoy)} className="block active:opacity-70">
-                <FilaOpcion
-                  titulo={s.nombre}
-                  bajada={s.objetivo}
-                  dato={<span className="inline-flex items-center gap-1">{s.minutos ? `${s.minutos} min` : null}<ChevronRight className="size-4" aria-hidden /></span>}
-                />
+              <Link to={rutaSuelto(s.id, hoy)} className="flex min-h-[76px] items-center gap-3 py-2.5 active:opacity-70">
+                <MiniaturaEjercicio claveFoto={fotoDe(s)} nombre={s.nombre} soloIcono className="size-14 shrink-0 rounded-[12px]" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[16px] font-medium">{s.nombre}</span>
+                  <span className="mt-0.5 block truncate text-[13.5px] text-tinta-suave">
+                    {[s.minutos ? `${s.minutos} min` : null, textoNivel(s.nivel), s.objetivo].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+                <ChevronRight aria-hidden className="size-4 shrink-0 text-tinta-suave" />
               </Link>
             </li>
           ))}
@@ -46,4 +52,9 @@ function Lista() {
       )}
     </section>
   )
+}
+
+/** La foto de una rutina del club: la de su primer ejercicio que tenga. */
+function fotoDe(s: ItemCatalogo): string | null {
+  return s.dias.flatMap((d) => d.items).find((i) => i.media)?.media ?? null
 }
