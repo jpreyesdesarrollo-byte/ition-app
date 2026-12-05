@@ -6,7 +6,9 @@ import { Raiz } from '@/apps/raiz'
 import '@fontsource-variable/jost'
 import { ConfiguracionInvalida } from '@/apps/pantallas-sistema'
 import { initViewportFix } from '@/lib/viewport-fix'
+import { corregirEntrada } from '@/lib/entrada'
 
+corregirEntrada()
 initViewportFix()
 
 const raiz = document.getElementById('root')

@@ -238,3 +238,11 @@ zona y el nombre en Jost encima y «Cerrar» arriba a la derecha (`Hoja` con `po
 `DemostracionEjercicio` con `portada.enHoja`); abajo, Series · Repeticiones · Descanso · Carga
 en una fila, «Cómo se hace» de la biblioteca (`fichaDeBiblioteca`: por nombre o por la foto) y,
 desde el detalle, «Ver la ficha completa». Ya no hay botón «Cerrar» grande abajo.
+
+## Se abre en Inicio (05/12/2026)
+
+El ícono del celular guarda la dirección que estaba abierta al agregarlo (con las rutas en el «#»,
+también la pestaña), así que la app se abría siempre en Progreso. `corregirEntrada()`
+(`src/lib/entrada.ts`, en `main.tsx`): la primera vez de cada sesión, si la dirección es una pestaña
+de la barra (Progreso, Entrenar, Acceso, Perfil) pasa a Inicio; las pantallas de una tarea quedan como
+están y recargar no cambia nada. Solo con rutas en el «#» y no en las pruebas automáticas.
