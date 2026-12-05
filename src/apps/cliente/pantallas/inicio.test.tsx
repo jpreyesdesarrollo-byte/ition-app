@@ -20,25 +20,32 @@ describe('Inicio del cliente', () => {
     vi.setSystemTime(d)
   }
 
-  it('muestra el saludo, la foto con lo de hoy, las cifras, la semana y el programa', async () => {
+  it('muestra el saludo, lo de hoy y un poco de toda la app (Acceso, la semana, Progreso, la cuota, el último)', async () => {
     elDia(new Date(2026, 11, 3, 12)) // jueves: lunes Piernas y miércoles Torso hechos
     montar(crearRepositoriosDemo())
-    expect(await screen.findByRole('heading', { name: 'Hola, Martín' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hola, Martín' })).toBeInTheDocument()
     const hoy = await portada('Cuerpo completo')
     expect(within(hoy).getByText('Te sigue en tu rutina · día 3 de 3')).toBeInTheDocument()
     expect(within(hoy).getByTestId('datos-portada')).toHaveTextContent(/^Fuerza · \d+ min · \d+ ejercicios$/)
-    // La semana de lunes a domingo, sin tocar: los días hechos con su tilde y hoy marcado.
-    const semana = screen.getByRole('list', { name: 'Tu semana' })
-    const dias = within(semana).getAllByRole('listitem')
-    expect(dias).toHaveLength(7)
-    expect(dias[0]).toHaveTextContent(/entrenaste tu rutina/)
-    expect(dias[3]).toHaveAttribute('aria-current', 'date')
-    expect(within(semana).queryAllByRole('button')).toHaveLength(0)
-    expect(screen.getByText('Esta semana').nextElementSibling).toHaveTextContent('2 de 3')
-    expect(screen.getByText('Cuota al día')).toBeInTheDocument()
-    const programa = screen.getByRole('region', { name: 'Mi programa' })
-    expect(within(programa).getByText('2 rutinas')).toBeInTheDocument()
-    expect(within(programa).getByRole('button', { name: /Fuerza.*3 días · en orden/ })).toBeInTheDocument()
+    expect(within(hoy).getByRole('button', { name: 'Empezar' })).toBeInTheDocument()
+    expect(within(hoy).getByRole('button', { name: 'Ver rutina' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Acceso.*Mostrá el QR en la entrada/ })).toHaveAttribute('href', '/cliente/acceso')
+    expect(screen.getByRole('link', { name: /^Esta semana\s*2 de 3/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Progreso/ })).toHaveAttribute('href', '/cliente/progreso')
+    expect(screen.getByRole('link', { name: /^Cuota.*al día · Libre mensual/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Último\s*Torso/ }).getAttribute('href')).toMatch(/^\/cliente\/resumen\//)
+    // Ya no está la semana de lunes a domingo; Mi programa queda al final.
+    expect(screen.queryByRole('list', { name: 'Tu semana' })).not.toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Mi programa' })).getByText('2 rutinas')).toBeInTheDocument()
+  })
+
+  it('«Empezar» abre el entrenamiento del día que toca', async () => {
+    elDia(new Date(2026, 11, 3, 12))
+    const usuario = userEvent.setup()
+    const { router } = montar(crearRepositoriosDemo({ sinHistorial: true }))
+    const hoy = await portada('Piernas')
+    await usuario.click(within(hoy).getByRole('button', { name: 'Empezar' }))
+    expect(router.state.location.pathname).toMatch(/^\/cliente\/entrenar\//)
   })
 
   it('«Ver rutina» abre el detalle del día que toca', async () => {
@@ -57,6 +64,11 @@ describe('Inicio del cliente', () => {
     const programa = await screen.findByRole('region', { name: 'Mi programa' })
     await usuario.click(within(programa).getByRole('button', { name: /Fuerza/ }))
     expect(await screen.findByRole('heading', { name: 'Mi programa', level: 1 })).toBeInTheDocument()
+  })
+
+  it('sin historial, el último dice dónde va a aparecer el primero', async () => {
+    montar(crearRepositoriosDemo({ sinHistorial: true }))
+    expect(await screen.findByText('Tu primer entrenamiento va a aparecer acá.')).toBeInTheDocument()
   })
 
   it('días fijos y hoy le toca: «Entrenamiento de hoy»', async () => {
@@ -106,7 +118,7 @@ describe('Inicio del cliente', () => {
     expect(within(hoy).getByText('Todavía no tenés plan')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Entrenar algo hoy' })).toBeInTheDocument()
     expect(screen.getByText(/¿Tenés profe\?/)).toBeInTheDocument()
-    expect(screen.getByText('Esta semana').nextElementSibling).toHaveTextContent('0 entrenos')
+    expect(screen.getByRole('link', { name: /^Esta semana\s*0 entrenos/ })).toBeInTheDocument()
     await usuario.click(within(hoy).getByRole('button', { name: 'Elegir mi plan' }))
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
   })
@@ -133,7 +145,7 @@ describe('Inicio del cliente', () => {
     window.localStorage.setItem(`ition.preferencia-fotos.${PERFIL_DEMO.usuarioId}`, 'masculina')
     montar(crearRepositoriosDemo({ sinHistorial: true })) // toca Piernas: tren inferior
     const hoy = await portada('Piernas')
-    const fotos = hoy.closest('.relative')!.querySelectorAll('img')
+    const fotos = hoy.querySelectorAll('img')
     expect([...fotos].map((f) => f.getAttribute('src'))).toContain('/images/training/lower-body-male.webp')
   })
 

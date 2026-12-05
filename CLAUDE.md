@@ -106,6 +106,8 @@ elegida) y los pasos 1 y 2 de «Elegí tu plan». El detalle del plan sigue en
 
 ## Inicio como el lienzo (04/12/2026)
 
+Reemplazado en parte el 05/12: ver «Inicio K1» más abajo (la lógica de los casos sigue igual).
+
 Lienzo «Inicio 1 · todos los casos» (tableros rdk-* y rde-inicio). Reemplaza
 el Inicio del 02/12 (semana para tocar y tarjeta del día).
 - *La foto* (`features/inicio/portada.tsx`): a todo el ancho, saludo arriba y una
@@ -210,3 +212,20 @@ Lienzo «Historial y resumen»: Juan Pablo eligió H1 y S2. Diseño en
   como h1, duración, series y volumen) con «Mejor que la vez pasada» (`contraLaVezPasada`: cada
   ejercicio contra la última sesión anterior que lo tiene; si además es récord, abre Progreso).
   Debajo, la sensación del 1 al 5 y los ejercicios con «Vez pasada: +2,5 kg / igual / −2,5 kg».
+
+## Inicio K1 (05/12/2026)
+
+El socio de Juan Pablo pidió no mostrar una foto de cuerpo tan grande arriba; Juan Pablo eligió
+K1 («un poco de toda la app»). Sin foto grande ni bloque azul:
+- *Arriba:* `Saludo` (fecha, «Hola, …» en Jost, perfil) y `TarjetaHoy` (`features/inicio/portada.tsx`):
+  hoja blanca con foto chica de 64 px, la línea en turquesa, el título y el botón negro, con el
+  secundario al lado («Empezar» + «Ver rutina» cuando le toca). Los casos siguen en
+  `heroDeInicio` / `textosDeHero`.
+- *Mosaico* (`features/inicio/mosaico.tsx`): Acceso (QR), Esta semana (cifra, barra por la meta,
+  semanas seguidas), Progreso (por semana, la actual en turquesa, y el récord de los últimos 90
+  días o los entrenamientos del mes), Cuota (fecha, al día o vencida, y el plan) y Último
+  (foto de su día, rutina, día y tiempo; lleva al resumen). Cada pieza es un link a su parte.
+- *Debajo:* la fila del caso, la sesión híbrida, «¿Hoy otra cosa?» en círculos
+  (`HoyOtraCosa circulos`, 5 zonas) y Mi programa (el único lugar desde donde se abren todos los
+  programas). La semana de lunes a domingo y las tres cifras en fila se fueron.
+- Los textos de dos renglones de las piezas van con `data-varias-lineas` + `line-clamp-2`.

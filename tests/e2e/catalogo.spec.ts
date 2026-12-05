@@ -71,7 +71,7 @@ test.describe('Planes y entrenamientos sueltos', () => {
 
   test('el socio con profe no ve la elección de planes, pero puede hacer un suelto', async ({ page }) => {
     await page.goto('/cliente')
-    await expect(page.getByRole('heading', { name: 'Mi programa' })).toBeVisible()
+    await expect(page.locator('section[aria-labelledby="titulo-portada"]')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Elegir mi plan' })).toHaveCount(0)
     await page.goto('/cliente/sueltos')
     await expect(page.getByRole('list', { name: 'Entrenamientos sueltos' }).getByRole('link')).toHaveCount(catalogo.sueltos.length)

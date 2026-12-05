@@ -7,27 +7,31 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     page.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
     await page.goto('/')
     await expect(page).toHaveURL(/\/cliente$/)
-    await expect(page.getByRole('heading', { name: 'Mi programa' })).toBeVisible()
+    await expect(page.locator('section[aria-labelledby="titulo-portada"]')).toBeVisible()
     expect(errores).toEqual([])
   })
 
-  test('la semana va de lunes a domingo, sin tocar, con hoy marcado', async ({ page }) => {
-    const semana = page.getByRole('list', { name: 'Tu semana' })
-    await expect(semana.getByRole('listitem')).toHaveCount(7)
-    await expect(semana.getByRole('button')).toHaveCount(0)
-    await expect(semana.locator('[aria-current="date"]')).toHaveCount(1)
-  })
-
-  test('la portada: lo de hoy en la foto, con «Ver rutina» blanco a todo el ancho', async ({ page }) => {
+  test('lo de hoy en una hoja blanca: «Empezar» negro y «Ver rutina» al lado, de la misma altura', async ({ page }) => {
     const portada = page.locator('section[aria-labelledby="titulo-portada"]')
     await expect(portada.getByText(/día \d de \d$/i)).toBeVisible()
     await expect(page.getByTestId('datos-portada')).toHaveText(/^Fuerza · \d+ min · \d+ ejercicios$/)
-    const boton = portada.getByRole('button', { name: 'Ver rutina' })
-    const caja = await boton.boundingBox()
-    const ancho = Math.min(page.viewportSize()!.width, 480)
-    expect(caja!.height).toBeGreaterThanOrEqual(46)
-    expect(caja!.width).toBeGreaterThan(ancho - 60)
-    expect(await boton.evaluate((b) => getComputedStyle(b).backgroundColor)).toBe('rgb(255, 255, 255)')
+    expect(await portada.evaluate((s) => getComputedStyle(s).backgroundColor)).toBe('rgb(255, 255, 255)')
+    const empezar = await portada.getByRole('button', { name: 'Empezar' }).boundingBox()
+    const ver = await portada.getByRole('button', { name: 'Ver rutina' }).boundingBox()
+    expect(empezar!.height).toBeGreaterThanOrEqual(46)
+    expect(Math.abs(empezar!.height - ver!.height)).toBeLessThan(1)
+    expect(Math.abs(empezar!.y - ver!.y)).toBeLessThan(1)
+  })
+
+  test('el mosaico lleva a Acceso, Progreso y al último entrenamiento', async ({ page }) => {
+    await page.getByRole('link', { name: /^Acceso.+QR/ }).click()
+    await expect(page).toHaveURL(/\/cliente\/acceso$/)
+    await page.goBack()
+    await page.getByRole('link', { name: /^Progreso.+semana/ }).click()
+    await expect(page.getByRole('heading', { name: 'Progreso', level: 1 })).toBeVisible()
+    await page.goBack()
+    await page.getByRole('link', { name: /^Último/ }).click()
+    await expect(page).toHaveURL(/\/cliente\/resumen\//)
   })
 
   test('«Ver rutina» abre el detalle y volver regresa al inicio', async ({ page }) => {
@@ -40,7 +44,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Volver' }).click()
     await expect(page).toHaveURL(/\/cliente$/)
-    await expect(page.getByRole('heading', { name: 'Mi programa' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /^Hola, / })).toBeVisible()
   })
 
   test('en el detalle, el botón fijo no tapa el último ejercicio y la ficha se abre y cierra', async ({ page }) => {
@@ -72,20 +76,24 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     const nav = page.getByRole('navigation', { name: 'Navegación principal' })
     await expect(nav.getByRole('link')).toHaveCount(5)
 
-    // El final del programa queda por encima de la barra al bajar del todo (ya cargado todo).
+    // Lo último de Inicio queda por encima de la barra al bajar del todo (ya cargado todo).
     await expect(page.getByRole('region', { name: '¿Hoy otra cosa?' })).toBeVisible()
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
     const ultimo = page.getByRole('region', { name: 'Mi programa' }).getByRole('button', { name: /Movilidad/ })
-    const cajaUltimo = await ultimo.boundingBox()
-    const cajaNav = await nav.boundingBox()
-    expect(cajaUltimo && cajaNav && cajaUltimo.y + cajaUltimo.height <= cajaNav.y).toBeTruthy()
+    await expect
+      .poll(async () => {
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+        const cajaUltimo = await ultimo.boundingBox()
+        const cajaNav = await nav.boundingBox()
+        return !!cajaUltimo && !!cajaNav && cajaUltimo.y + cajaUltimo.height <= cajaNav.y
+      })
+      .toBe(true)
 
     await nav.getByRole('link', { name: 'Progreso' }).click()
     await expect(page.getByRole('heading', { name: 'Progreso', level: 1 })).toBeVisible()
     await nav.getByRole('link', { name: 'Perfil' }).click()
     await expect(page.getByRole('heading', { name: 'Martín Suárez' })).toBeVisible()
     await nav.getByRole('link', { name: 'Inicio' }).click()
-    await expect(page.getByRole('heading', { name: 'Mi programa' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /^Hola, / })).toBeVisible()
   })
 
   test('sin conexión lo indica', async ({ page, context }) => {
@@ -136,11 +144,8 @@ test.describe('Fechas con el navegador en inglés', () => {
 
   test('días y fechas siguen en español', async ({ page }) => {
     await page.goto('/cliente')
-    const semana = page.getByRole('list', { name: 'Tu semana' })
-    await expect(semana.getByRole('listitem')).toHaveCount(7)
-    await expect(semana).toContainText(/lunes/)
-    await expect(semana).toContainText(/domingo/)
     await expect(page.locator('section[aria-labelledby="titulo-portada"]')).toBeVisible()
+    await expect(page.getByText(/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo), \d+ de \w+$/i)).toBeVisible()
     await expect(page.locator('body')).not.toContainText(/\b(Monday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Done)\b/)
   })
 })
