@@ -95,19 +95,58 @@ describe('Detalle de rutina', () => {
     expect(screen.queryByText(/hecho|completad/i)).not.toBeInTheDocument()
   })
 
-  it('la hoja del ejercicio como la ficha: el nombre sobre la foto, los datos en fila, cómo se hace y la ficha completa', async () => {
+  it('el ejercicio a pantalla completa (D3): el video arriba, la tira del día y se pasa de uno a otro sin cerrar', async () => {
     const usuario = userEvent.setup()
     const { router } = montarCliente(crearRepositoriosDemo(), rutaDetalleRutina(fuerza.id, torso.id, manana))
+    const orden = [...torso.ejercicios].sort((a, b) => a.orden - b.orden)
     const filas = within(await screen.findByRole('list', { name: 'Ejercicios' })).getAllByRole('button')
     await usuario.click(filas[0]!)
-    const ficha = await screen.findByRole('dialog', { name: 'Press de banca' })
-    const datos = within(ficha).getByRole('list', { name: 'Datos del ejercicio' })
+    let vista = await screen.findByRole('dialog', { name: orden[0]!.ejercicio.nombre })
+    // La tira: un botón por ejercicio del día, el de ahora marcado.
+    const tira = within(vista).getByRole('list', { name: 'Ejercicios del día' })
+    const botones = within(tira).getAllByRole('button')
+    expect(botones).toHaveLength(orden.length)
+    expect(botones[0]).toHaveAttribute('aria-current', 'true')
+    expect(within(vista).getByRole('button', { name: 'Ejercicio anterior' })).toBeDisabled()
+    const datos = within(vista).getByRole('list', { name: 'Datos del ejercicio' })
     expect(within(datos).getAllByRole('listitem').map((li) => li.firstChild?.textContent)).toEqual(['Series', 'Repeticiones', 'Descanso', 'Carga'])
-    expect(within(ficha).getByRole('list', { name: 'Cómo se hace' })).toBeInTheDocument()
-    // Un solo «Cerrar» (sobre la foto): ya no está el botón grande de abajo.
-    expect(within(ficha).getAllByRole('button', { name: 'Cerrar' })).toHaveLength(1)
-    await usuario.click(within(ficha).getByRole('link', { name: 'Ver la ficha completa' }))
+    expect(within(vista).getByRole('list', { name: 'Cómo se hace' })).toBeInTheDocument()
+    expect(within(vista).getAllByRole('button', { name: 'Cerrar' })).toHaveLength(1)
+
+    // Siguiente, por la flecha y por el botón de abajo con el nombre.
+    await usuario.click(within(vista).getByRole('button', { name: 'Ejercicio siguiente' }))
+    vista = await screen.findByRole('dialog', { name: orden[1]!.ejercicio.nombre })
+    expect(within(within(vista).getByRole('list', { name: 'Ejercicios del día' })).getAllByRole('button')[1]).toHaveAttribute('aria-current', 'true')
+    await usuario.click(within(vista).getByRole('button', { name: `Siguiente: ${orden[2]!.ejercicio.nombre}` }))
+    await screen.findByRole('dialog', { name: orden[2]!.ejercicio.nombre })
+    // Con el teclado y saltando desde la tira.
+    await usuario.keyboard('{ArrowLeft}')
+    vista = await screen.findByRole('dialog', { name: orden[1]!.ejercicio.nombre })
+    const ultimo = orden.length - 1
+    await usuario.click(within(within(vista).getByRole('list', { name: 'Ejercicios del día' })).getAllByRole('button')[ultimo]!)
+    vista = await screen.findByRole('dialog', { name: orden[ultimo]!.ejercicio.nombre })
+    expect(within(vista).getByRole('button', { name: 'Ejercicio siguiente' })).toBeDisabled()
+    expect(within(vista).getByRole('button', { name: 'Listo' })).toBeInTheDocument()
+
+    await usuario.click(within(vista).getByRole('button', { name: 'Listo' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await usuario.click(filas[0]!)
+    vista = await screen.findByRole('dialog', { name: orden[0]!.ejercicio.nombre })
+    await usuario.click(within(vista).getByRole('link', { name: 'Ver la ficha completa' }))
     expect(router.state.location.pathname).toMatch(/^\/cliente\/ejercicio\/.+/)
+  })
+
+  it('el video de la demostración va en bucle, sin sonido y sin los controles del celular', async () => {
+    const usuario = userEvent.setup()
+    montarCliente(crearRepositoriosDemo(), rutaDetalleRutina(fuerza.id, torso.id, manana))
+    const filas = within(await screen.findByRole('list', { name: 'Ejercicios' })).getAllByRole('button')
+    await usuario.click(filas[0]!)
+    const vista = await screen.findByRole('dialog')
+    for (const video of vista.querySelectorAll('video')) {
+      expect(video).not.toHaveAttribute('controls')
+      expect(video.muted).toBe(true)
+      expect(video.loop).toBe(true)
+    }
   })
 
   it('volver lleva al inicio aunque se haya entrado directo', async () => {

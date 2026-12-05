@@ -223,7 +223,14 @@ function Contenido() {
         </div>
       </div>
 
-      {ejercicio && <FichaEjercicio ejercicio={ejercicio} alCerrar={cerrarFicha} aFicha={rutaEjercicio} />}
+      {ejercicio && (
+        <FichaEjercicio
+          ejercicios={ordenDelDia(dia.ejercicios)}
+          inicial={Math.max(0, ordenDelDia(dia.ejercicios).findIndex((x) => x.id === ejercicio.id))}
+          alCerrar={cerrarFicha}
+          aFicha={rutaEjercicio}
+        />
+      )}
     </>
   )
 }
@@ -247,3 +254,5 @@ function EstadoSesion({ estado, conFecha }: { estado: EstadoSesionDelDia; conFec
   if (estado === 'no_realizado') return <span className="shrink-0">Sin registro</span>
   return <span className="shrink-0">Pendiente</span>
 }
+
+const ordenDelDia = (ejercicios: EjercicioAsignado[]) => [...ejercicios].sort((a, b) => a.orden - b.orden)

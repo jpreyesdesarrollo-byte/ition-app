@@ -399,7 +399,14 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
           </div>
         </Hoja>
       )}
-      {hoja && typeof hoja === 'object' && <FichaEjercicio ejercicio={hoja.tecnica} alCerrar={cerrarHoja} />}
+      {hoja && typeof hoja === 'object' && (
+        <FichaEjercicio
+          ejercicios={sesion.ejercicios.map((x) => dia.ejercicios.find((d) => d.id === x.ejercicioAsignadoId)).filter((d): d is EjercicioAsignado => !!d)}
+          inicial={actual}
+          hechos={new Set(sesion.ejercicios.filter((x) => x.series.every((s) => s.estado !== 'pendiente')).map((x) => x.ejercicioAsignadoId))}
+          alCerrar={cerrarHoja}
+        />
+      )}
     </>
   )
 }

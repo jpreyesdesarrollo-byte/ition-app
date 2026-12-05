@@ -230,14 +230,17 @@ K1 («un poco de toda la app»). Sin foto grande ni bloque azul:
   programas). La semana de lunes a domingo y las tres cifras en fila se fueron.
 - Los textos de dos renglones de las piezas van con `data-varias-lineas` + `line-clamp-2`.
 
-## Hoja del ejercicio como la ficha (05/12/2026)
+## El ejercicio a pantalla completa (D3, 05/12/2026)
 
-La hoja que se abre al tocar un ejercicio (detalle de la rutina y durante el entrenamiento,
-`features/ejercicios/ficha-ejercicio.tsx`) sigue a F1: la foto o el video a todo el ancho con la
-zona y el nombre en Jost encima y «Cerrar» arriba a la derecha (`Hoja` con `portada`,
-`DemostracionEjercicio` con `portada.enHoja`); abajo, Series · Repeticiones · Descanso · Carga
-en una fila, «Cómo se hace» de la biblioteca (`fichaDeBiblioteca`: por nombre o por la foto) y,
-desde el detalle, «Ver la ficha completa». Ya no hay botón «Cerrar» grande abajo.
+Reemplaza a la hoja que subía sobre la rutina (se veía la foto de atrás y el video con la barra del
+iPhone). Lienzo «App · Ejercicios para pasar»: Juan Pablo eligió la D3 porque los videos son
+horizontales. `FichaEjercicio` (`features/ejercicios/ficha-ejercicio.tsx`) recibe los ejercicios del
+día y el índice tocado: el video arriba entero (16:9, en bucle, sin sonido, sin `controls`; se toca o
+«Demostración» para pausar; sin video, la foto), el nombre con las flechas, la tira «Ejercicios del
+día» (el de ahora con borde turquesa, los hechos con tilde vía `hechos`), los datos en fila, «Cómo se
+hace», «Ver la ficha completa» (desde el detalle) y abajo el anterior y el siguiente con su nombre
+(«Listo» en el último). Se pasa de uno a otro con las flechas, la tira, deslizando el video o con ← →.
+Desde el detalle y durante el entrenamiento (abre en el ejercicio de ahora; mirar otro no lo cambia).
 
 ## Se abre en Inicio (05/12/2026)
 
