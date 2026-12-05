@@ -1,0 +1,1 @@
+import{r as e}from"./index-D6qWeb4Q.js";var t={numero:`0173`,plan:`Libre mensual`,entrenador:`Diego`};function n(e,t){let n=new Date(e.getFullYear(),e.getMonth(),e.getDate()+(t?-12:16));return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,`0`)}-${String(n.getDate()).padStart(2,`0`)}`}function r(t){return n(t,e()===`cuota-vencida`)}export{r as n,t};

@@ -1,0 +1,1 @@
+import{i as e}from"./preferencia-BqHSHhph.js";import{t}from"./index-D6qWeb4Q.js";var n={delPerfil:e=>[`clientes`,`del-perfil`,e]};function r(r){let{clientes:i}=t();return e({queryKey:n.delPerfil(r),queryFn:()=>i.clienteDelPerfil(r)})}export{r as t};

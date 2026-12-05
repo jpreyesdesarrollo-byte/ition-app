@@ -1,0 +1,1 @@
+import{y as e}from"./fechas-2PiwnoLR.js";var t={nombre:`ITION`,nombreCompleto:`ITION Fitness Club`,colorTema:`#ffffff`,fotoRespaldo:e(`/media/respaldo.webp`)};export{t};
