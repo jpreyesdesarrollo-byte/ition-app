@@ -9,13 +9,13 @@ import type { AsignacionRutina, CategoriaEntrenamiento, Id } from '@/domain/mode
 import type { SesionActiva } from '@/domain/sesion-activa'
 import { programasEnCurso } from '@/domain/vigencia'
 import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
-import { HoyOtraCosa } from '@/features/biblioteca/hoy-otra-cosa'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { SeccionSesionesHibridas } from '@/features/hibrido/lista-alumno'
 import { AvisoCuota } from '@/features/inicio/cifras'
 import { cifrasDeInicio, heroDeInicio, type HeroInicio } from '@/features/inicio/hero'
 import { Mosaico } from '@/features/inicio/mosaico'
 import { Saludo, TarjetaHoy, type DatosPortada } from '@/features/inicio/portada'
+import { TiempoHoy } from '@/features/inicio/tiempo-hoy'
 import { MiPrograma } from '@/features/rutinas/mi-programa'
 import { FilaAccion, tipoDeEntrenamiento } from '@/features/sesiones/entrenamiento-del-dia'
 import { ETIQUETA_SENSACION } from '@/features/sesiones/resumen/componentes'
@@ -24,7 +24,6 @@ import { cuotaDeLaDemo, SOCIO_DEMO } from '@/demo/socio'
 import { aFechaISO, desdeFechaISO, fechaLarga, nombreDia, type FechaISO } from '@/lib/fechas'
 import { iniciales, primerNombre } from '@/lib/saludo'
 import {
-  rutaAcceso,
   rutaDetalleRutina,
   rutaElegirPlan,
   rutaEntrenamientoActivo,
@@ -106,6 +105,7 @@ export default function InicioCliente() {
 
       {contenido.fila && <FilaAccion texto={contenido.fila.texto} alTocar={contenido.fila.alTocar} />}
       {contenido.nota && <p className="text-[14px] text-tinta-suave">{contenido.nota}</p>}
+      {hero.tipo !== 'curso' && <TiempoHoy aTiempo={(m) => rutaEntrenarHoy({ minutos: m })} aZona={rutaEntrenarHoy()} />}
 
       <Mosaico
         estaSemana={cifras.estaSemana}
@@ -115,7 +115,7 @@ export default function InicioCliente() {
         fotoDeSesion={(s) => fotoDeSesion(s, asignaciones.data ?? [])}
         historial={sesionesSemana}
         hoy={hoy}
-        rutas={{ acceso: rutaAcceso(), progreso: '/cliente/progreso', perfil: '/cliente/perfil', resumen: rutaResumen }}
+        rutas={{ progreso: '/cliente/progreso', perfil: '/cliente/perfil', resumen: rutaResumen }}
       />
       {cuota && cuota < hoyISO && <AvisoCuota vence={cuota} />}
 
@@ -129,7 +129,6 @@ export default function InicioCliente() {
         />
       )}
 
-      {hero.tipo !== 'curso' && <HoyOtraCosa circulos aZona={(z) => rutaEntrenarHoy({ zonas: [z] })} aTodo={rutaEntrenarHoy()} />}
       {programas.length > 0 && <MiPrograma asignaciones={programas} alAbrir={(a) => navegar(rutaPrograma(a.id))} />}
     </div>
   )

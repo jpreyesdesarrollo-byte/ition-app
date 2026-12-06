@@ -23,10 +23,9 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     expect(Math.abs(empezar!.y - ver!.y)).toBeLessThan(1)
   })
 
-  test('el mosaico lleva a Acceso, Progreso y al último entrenamiento', async ({ page }) => {
-    await page.getByRole('link', { name: /^Acceso.+QR/ }).click()
-    await expect(page).toHaveURL(/\/cliente\/acceso$/)
-    await page.goBack()
+  test('el mosaico lleva a Progreso y al último entrenamiento (sin la pieza de Acceso)', async ({ page }) => {
+    await expect(page.getByRole('link', { name: /^Esta semana/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: /^Acceso.+QR/ })).toHaveCount(0)
     await page.getByRole('link', { name: /^Progreso.+semana/ }).click()
     await expect(page.getByRole('heading', { name: 'Progreso', level: 1 })).toBeVisible()
     await page.goBack()
@@ -77,7 +76,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     await expect(nav.getByRole('link')).toHaveCount(5)
 
     // Lo último de Inicio queda por encima de la barra al bajar del todo (ya cargado todo).
-    await expect(page.getByRole('region', { name: '¿Hoy otra cosa?' })).toBeVisible()
+    await expect(page.getByRole('region', { name: '¿Cuánto tiempo tenés hoy?' })).toBeVisible()
     const ultimo = page.getByRole('region', { name: 'Mi programa' }).getByRole('button', { name: /Movilidad/ })
     await expect
       .poll(async () => {
@@ -113,14 +112,10 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     pedidas.length = 0
     await nav.getByRole('link', { name: 'Inicio' }).click()
 
-    // «Piernas» en «¿Hoy otra cosa?» usa la foto de tren inferior; «Espalda», la de tren superior.
-    const otra = page.getByRole('region', { name: '¿Hoy otra cosa?' })
-    const piernas = otra.getByRole('link', { name: /^Piernas/ }).locator('img')
-    await expect.poll(() => piernas.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('lower-body-male')
-    const espalda = otra.getByRole('link', { name: /^Espalda/ }).locator('img')
-    // Las fotos que quedan a la derecha bajan recién al deslizar: se mira la que pide.
-    await expect(espalda).toHaveAttribute('src', /upper-body-male/)
-    expect(pedidas.some((u) => u.includes('lower-body-female'))).toBe(false)
+    // La foto de lo de hoy sigue la preferencia y no se baja la otra variante.
+    const foto = page.locator('section[aria-labelledby="titulo-portada"] img').first()
+    await expect.poll(() => foto.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/-male[-.]/)
+    expect(pedidas.some((u) => u.includes('-female'))).toBe(false)
   })
 
   test('ninguna foto de Inicio queda rota, con cada preferencia', async ({ page }) => {
@@ -129,7 +124,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
       await nav.getByRole('link', { name: 'Perfil' }).click()
       await page.getByRole('radio', { name: opcion }).click()
       await nav.getByRole('link', { name: 'Inicio' }).click()
-      await expect(page.getByRole('region', { name: '¿Hoy otra cosa?' })).toBeVisible()
+      await expect(page.getByRole('region', { name: '¿Cuánto tiempo tenés hoy?' })).toBeVisible()
       await page.waitForLoadState('networkidle')
       const rotas = await page.evaluate(() =>
         [...document.images].filter((img) => img.complete && img.naturalWidth === 0).map((img) => img.src),

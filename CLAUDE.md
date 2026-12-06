@@ -249,3 +249,20 @@ también la pestaña), así que la app se abría siempre en Progreso. `corregirE
 (`src/lib/entrada.ts`, en `main.tsx`): la primera vez de cada sesión, si la dirección es una pestaña
 de la barra (Progreso, Entrenar, Acceso, Perfil) pasa a Inicio; las pantallas de una tarea quedan como
 están y recargar no cambia nada. Solo con rutas en el «#» y no en las pruebas automáticas.
+
+## Inicio L1 y detalle A2 compacta (06/12/2026)
+
+Lienzo «App · Inicio sin Acceso» (Juan Pablo eligió L1) y «App · Detalle de la rutina sin foto grande»
+(A2, más compacta arriba).
+- *Inicio L1:* se fue la pieza de Acceso (el QR sigue en la barra) y los círculos de «¿Hoy otra cosa?».
+  Debajo de lo de hoy, `TiempoHoy` (`features/inicio/tiempo-hoy.tsx`): «¿Cuánto tiempo tenés hoy?» con
+  20 / 30 / 45 min / 1 h (`TIEMPOS`) y «o elegí la zona»; no aparece mientras entrena. «Esta semana»
+  ocupa el ancho con los días de lunes a domingo (`SemanaDias` en `mosaico.tsx`: tilde lleno con su
+  rutina, aro con otra cosa, hoy con borde negro) y las semanas seguidas abajo.
+- *Empezar por el tiempo:* `rutaEntrenarHoy({ minutos })` → `?min=30`: el paso 1 dice «Paso 1 de 3 · 30
+  min», lo lleva al elegir zona y el paso 2 lo trae elegido (`PasoZonas` / `PasoTiempo` con `minutos`).
+- *Detalle A2 compacta:* `EncabezadoRutina` ya no es la foto a todo el ancho: volver con la línea de
+  contexto (tipo y cuándo) y el estado a la derecha, y una tarjeta de resumen con foto de 56 px,
+  «Día X de Y», el nombre (h1) y «min · ejercicios · series». Los días van en tarjetas («Día N» +
+  nombre; la elegida con borde turquesa), «Ejercicios» (h2) y la lista en una hoja blanca con
+  miniaturas cuadradas. Todo sobre el tono; el botón de abajo, sobre el tono.

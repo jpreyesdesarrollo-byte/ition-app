@@ -161,17 +161,22 @@ describe('Detalle de rutina', () => {
     expect(await screen.findByText('No encontramos esta rutina')).toBeInTheDocument()
   })
 
-  it('la foto arriba dice el día del plan y la hoja tiene una pestaña por día que lleva a ese día', async () => {
+  it('A2 compacta: una tarjeta de resumen con foto chica y los días en tarjetas que llevan a ese día', async () => {
     const usuario = userEvent.setup()
     montarCliente(crearRepositoriosDemo({ sinHistorial: true }), rutaDetalleRutina(fuerza.id, torso.id, hoy))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Torso' })).toBeInTheDocument()
+    const titulo = await screen.findByRole('heading', { level: 1, name: 'Torso' })
     const n = fuerza.plantilla.dias.indexOf(torso) + 1
-    expect(screen.getByText(`Día ${n} de ${fuerza.plantilla.dias.length}`)).toBeInTheDocument()
+    const resumen = titulo.closest('section')!
+    expect(within(resumen).getByText(`Día ${n} de ${fuerza.plantilla.dias.length}`)).toBeInTheDocument()
+    expect(within(resumen).getByTestId('datos-rutina')).toHaveTextContent(/\d+ min · \d+ ejercicios · \d+ series$/)
+    // La foto es chica, adentro de la tarjeta: ya no ocupa todo el ancho.
+    expect(resumen.querySelector('[data-foto-resumen]')).toBeInTheDocument()
     const dias = screen.getByRole('navigation', { name: 'Días de la rutina' })
-    const pestanas = within(dias).getAllByRole('link')
-    expect(pestanas.map((p) => p.textContent)).toEqual(fuerza.plantilla.dias.map((d) => d.nombre))
-    expect(within(dias).getByRole('link', { name: 'Torso' })).toHaveAttribute('aria-current', 'page')
-    await usuario.click(within(dias).getByRole('link', { name: 'Piernas' }))
+    const tarjetas = within(dias).getAllByRole('link')
+    expect(tarjetas.map((p) => p.textContent)).toEqual(fuerza.plantilla.dias.map((d, i) => `Día ${i + 1}${d.nombre}`))
+    expect(within(dias).getByRole('link', { name: /Torso$/ })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('heading', { level: 2, name: 'Ejercicios' })).toBeInTheDocument()
+    await usuario.click(within(dias).getByRole('link', { name: /Piernas$/ }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Piernas' })).toBeInTheDocument()
   })
 

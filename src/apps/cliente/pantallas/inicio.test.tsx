@@ -20,7 +20,7 @@ describe('Inicio del cliente', () => {
     vi.setSystemTime(d)
   }
 
-  it('muestra el saludo, lo de hoy y un poco de toda la app (Acceso, la semana, Progreso, la cuota, el último)', async () => {
+  it('muestra el saludo, lo de hoy, cuánto tiempo tenés y un poco de toda la app (la semana, Progreso, la cuota, el último)', async () => {
     elDia(new Date(2026, 11, 3, 12)) // jueves: lunes Piernas y miércoles Torso hechos
     montar(crearRepositoriosDemo())
     expect(await screen.findByRole('heading', { level: 1, name: 'Hola, Martín' })).toBeInTheDocument()
@@ -29,13 +29,22 @@ describe('Inicio del cliente', () => {
     expect(within(hoy).getByTestId('datos-portada')).toHaveTextContent(/^Fuerza · \d+ min · \d+ ejercicios$/)
     expect(within(hoy).getByRole('button', { name: 'Empezar' })).toBeInTheDocument()
     expect(within(hoy).getByRole('button', { name: 'Ver rutina' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /^Acceso.*Mostrá el QR en la entrada/ })).toHaveAttribute('href', '/cliente/acceso')
-    expect(screen.getByRole('link', { name: /^Esta semana\s*2 de 3/ })).toBeInTheDocument()
+    // L1: sin la pieza de Acceso (el QR sigue en la barra)
+    expect(screen.queryByRole('link', { name: /^Acceso/ })).not.toBeInTheDocument()
+    const tiempo = screen.getByRole('region', { name: '¿Cuánto tiempo tenés hoy?' })
+    expect(within(tiempo).getAllByRole('link').map((a) => a.textContent)).toEqual(['o elegí la zona', '20 min', '30 min', '45 min', '1 h'])
+    // La semana día por día: lunes y miércoles con tu rutina, hoy jueves marcado.
+    const semana = screen.getByRole('link', { name: /^Esta semana\s*2 de 3/ })
+    const dias = within(semana).getAllByRole('listitem')
+    expect(dias).toHaveLength(7)
+    expect(dias[0]).toHaveTextContent(/entrenaste tu rutina/)
+    expect(dias[1]).not.toHaveTextContent(/entrenaste|otra cosa/)
+    expect(dias[2]).toHaveTextContent(/entrenaste tu rutina/)
+    expect(dias[3]).toHaveAttribute('aria-current', 'date')
     expect(screen.getByRole('link', { name: /^Progreso/ })).toHaveAttribute('href', '/cliente/progreso')
     expect(screen.getByRole('link', { name: /^Cuota.*al día · Libre mensual/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /^Último\s*Torso/ }).getAttribute('href')).toMatch(/^\/cliente\/resumen\//)
-    // Ya no está la semana de lunes a domingo; Mi programa queda al final.
-    expect(screen.queryByRole('list', { name: 'Tu semana' })).not.toBeInTheDocument()
+    // Mi programa queda al final.
     expect(within(screen.getByRole('region', { name: 'Mi programa' })).getByText('2 rutinas')).toBeInTheDocument()
   })
 
@@ -108,7 +117,7 @@ describe('Inicio del cliente', () => {
     expect(within(hoy).getByRole('progressbar')).toBeInTheDocument()
     expect(within(hoy).getByRole('button', { name: 'Seguir entrenamiento' })).toBeInTheDocument()
     // Mientras entrena no se le ofrece otra cosa.
-    expect(screen.queryByRole('region', { name: '¿Hoy otra cosa?' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: '¿Cuánto tiempo tenés hoy?' })).not.toBeInTheDocument()
   })
 
   it('sin rutina: armar la semana con un plan, entrenar algo hoy y la nota del profe', async () => {
@@ -155,12 +164,12 @@ describe('Inicio del cliente', () => {
     expect(await screen.findByRole('button', { name: /reintentar/i })).toBeInTheDocument()
   })
 
-  it('«¿Hoy otra cosa?» lleva a Entrenar hoy con la zona elegida', async () => {
+  it('«¿Cuánto tiempo tenés hoy?» lleva a Entrenar hoy con el tiempo elegido', async () => {
     const usuario = userEvent.setup()
     const { router } = montar(crearRepositoriosDemo({ sinHistorial: true }))
-    const otra = await screen.findByRole('region', { name: '¿Hoy otra cosa?' })
-    await usuario.click(within(otra).getByRole('link', { name: /^Piernas/ }))
+    const tiempo = await screen.findByRole('region', { name: '¿Cuánto tiempo tenés hoy?' })
+    await usuario.click(within(tiempo).getByRole('link', { name: '30 min' }))
     expect(router.state.location.pathname).toBe('/cliente/entrenar-hoy')
-    expect(router.state.location.search).toContain('zonas=piernas')
+    expect(router.state.location.search).toBe('?min=30')
   })
 })

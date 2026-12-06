@@ -17,6 +17,19 @@ describe('Entrenar hoy', () => {
     expect(await screen.findByRole('heading', { level: 1, name: '¿Cuánto tiempo tenés?' })).toBeInTheDocument()
   })
 
+  it('empezando por el tiempo (desde Inicio): lo recuerda en el paso 1 y lo deja elegido en el paso 2', async () => {
+    const usuario = userEvent.setup()
+    const { router } = montarCliente(crearRepositoriosDemo(), rutaEntrenarHoy({ minutos: 30 }))
+    expect(await screen.findByText('Paso 1 de 3 · 30 min')).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: /^Piernas/ }))
+    await usuario.click(screen.getByRole('button', { name: 'Seguir · 1 elegido' }))
+    expect(router.state.location.search).toContain('min=30')
+    expect(await screen.findByRole('radio', { name: '30 min' })).toHaveAttribute('aria-checked', 'true')
+    await usuario.click(screen.getByRole('radio', { name: /Sala completa/ }))
+    await usuario.click(screen.getByRole('button', { name: 'Ver rutinas' }))
+    expect(await screen.findByRole('heading', { level: 1, name: 'Para hoy te sirven' })).toBeInTheDocument()
+  })
+
   it('paso 2: tiempo y equipo, y «Ver rutinas» lleva a los resultados', async () => {
     const usuario = userEvent.setup()
     const { router } = montarCliente(crearRepositoriosDemo(), rutaEntrenarHoy({ zonas: ['piernas'] }))

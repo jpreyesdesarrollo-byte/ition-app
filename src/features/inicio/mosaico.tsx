@@ -1,5 +1,5 @@
 import type * as React from 'react'
-import { ChevronRight, QrCode } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { entradasDelHistorial } from '@/domain/historial'
 import { recordsDelPeriodo } from '@/domain/progreso'
@@ -8,7 +8,8 @@ import type { SesionActiva } from '@/domain/sesion-activa'
 import { textoTiempo } from '@/features/historial/componentes'
 import { textoValor } from '@/features/progreso/formato'
 import { cn } from '@/lib/cn'
-import { aFechaISO, desdeFechaISO, fechaDiaMes, nombreDia, sumarDias, type FechaISO } from '@/lib/fechas'
+import { lunesDe } from '@/domain/semana'
+import { aFechaISO, desdeFechaISO, fechaDiaMes, nombreDia, nombreDiaCorto, sumarDias, type FechaISO } from '@/lib/fechas'
 import { FotoDeEntrenamiento } from '@/features/imagenes/foto-de-entrenamiento'
 import type { CategoriaEntrenamiento } from '@/domain/modelos'
 import { diaBarraMes } from './cifras'
@@ -24,7 +25,7 @@ interface Props {
   fotoDeSesion: (s: SesionActiva) => { categoria: CategoriaEntrenamiento | null; foto: string | null }
   historial: readonly SesionActiva[]
   hoy: Date
-  rutas: { acceso: string; progreso: string; perfil: string; resumen: (id: string) => string }
+  rutas: { progreso: string; perfil: string; resumen: (id: string) => string }
 }
 
 const pieza = 'block rounded-[20px] border border-linea bg-superficie p-3.5 active:opacity-80'
@@ -39,8 +40,8 @@ function Titulo({ children, flecha }: { children: React.ReactNode; flecha?: bool
 }
 
 /**
- * Un poco de toda la app (lienzo K1): Acceso, la semana, Progreso, la cuota y
- * el último entrenamiento, cada pieza lleva a su parte. Sin dato no se
+ * Un poco de toda la app (lienzo L1, 06/12/2026): la semana día por día, Progreso, la
+ * cuota y el último entrenamiento; cada pieza lleva a su parte (el QR está en la barra). Sin dato no se
  * inventa: va «—» o la pieza dice qué falta.
  */
 export function Mosaico({ estaSemana, seguidas, cuota, plan, fotoDeSesion, historial, hoy, rutas }: Props) {
@@ -54,35 +55,17 @@ export function Mosaico({ estaSemana, seguidas, cuota, plan, fotoDeSesion, histo
 
   return (
     <div className="grid grid-cols-2 gap-2.5">
-      <Link to={rutas.acceso} className={cn(pieza, 'flex min-h-[148px] flex-col justify-between')}>
-        <span className="flex items-start justify-between gap-2">
-          <Titulo>Acceso</Titulo>
-          <QrCode aria-hidden className="size-11 text-tinta" strokeWidth={1.5} />
-        </span>
-        <span data-varias-lineas className="line-clamp-2 text-[13px] leading-snug text-tinta-suave">Mostrá el QR en la entrada</span>
-      </Link>
-
-      <Link to={rutas.progreso} className={cn(pieza, 'flex min-h-[148px] flex-col justify-between')}>
-        <span>
-          <span className="block text-[15px] font-semibold">Esta semana</span>
-          <span className="mt-1 block tabular-nums">
-            <span className="font-display text-[34px] leading-none font-light">{estaSemana.hechos}</span>{' '}
-            <span className="text-[14px] text-tinta-suave">
-              {estaSemana.meta != null ? `de ${estaSemana.meta}` : estaSemana.hechos === 1 ? 'entreno' : 'entrenos'}
-            </span>
+      <Link to={rutas.progreso} className={cn(pieza, 'col-span-2')}>
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="text-[15px] font-semibold">Esta semana</span>
+          <span className="text-[13px] whitespace-nowrap text-tinta-suave tabular-nums">
+            <span className="font-display text-[22px] leading-none font-light text-tinta">{estaSemana.hechos}</span>{' '}
+            {estaSemana.meta != null ? `de ${estaSemana.meta}` : estaSemana.hechos === 1 ? 'entreno' : 'entrenos'}
           </span>
         </span>
-        <span>
-          {estaSemana.meta != null && (
-            <span aria-hidden className="flex gap-1">
-              {Array.from({ length: estaSemana.meta }, (_, i) => (
-                <span key={i} className={cn('h-1.5 flex-1 rounded-full', i < estaSemana.hechos ? 'bg-marca-elegido' : 'bg-linea')} />
-              ))}
-            </span>
-          )}
-          <span data-varias-lineas className="mt-2 line-clamp-2 text-[12.5px] leading-snug text-tinta-suave">
-            {seguidas != null ? `${seguidas} ${seguidas === 1 ? 'semana seguida' : 'semanas seguidas'}` : 'Tu racha empieza esta semana'}
-          </span>
+        <SemanaDias lunes={lunesDe(hoy)} hoyISO={hoyISO} sesiones={historial} />
+        <span className="mt-2.5 block truncate text-[12.5px] text-tinta-suave">
+          {seguidas != null && seguidas > 0 ? `${seguidas} ${seguidas === 1 ? 'semana seguida' : 'semanas seguidas'}` : 'Tu racha empieza esta semana'}
         </span>
       </Link>
 
@@ -149,5 +132,45 @@ export function Mosaico({ estaSemana, seguidas, cuota, plan, fotoDeSesion, histo
         </div>
       )}
     </div>
+  )
+}
+
+/** Lunes a domingo: tilde lleno si entrenó su rutina, aro si hizo otra cosa, hoy con borde negro. */
+function SemanaDias({ lunes, hoyISO, sesiones }: { lunes: Date; hoyISO: FechaISO; sesiones: readonly SesionActiva[] }) {
+  const dias = Array.from({ length: 7 }, (_, i) => {
+    const fecha = sumarDias(lunes, i)
+    const iso = aFechaISO(fecha)
+    const del = sesiones.filter((x) => x.fecha === iso && x.estado === 'completada')
+    const marca: 'rutina' | 'otra' | null = del.some((x) => !x.asignacionId.startsWith('suelto:')) ? 'rutina' : del.length ? 'otra' : null
+    return { fecha, iso, marca }
+  })
+  return (
+    <ol className="mt-3 grid grid-cols-7">
+      {dias.map((d) => {
+        const hoy = d.iso === hoyISO
+        const texto = d.marca === 'rutina' ? 'entrenaste tu rutina' : d.marca === 'otra' ? 'hiciste otra cosa' : null
+        return (
+          <li key={d.iso} className="flex flex-col items-center gap-1.5" aria-current={hoy ? 'date' : undefined}>
+            <span aria-hidden className={cn('text-[12px]', hoy ? 'font-semibold text-tinta' : 'text-tinta-suave')}>
+              {nombreDiaCorto(d.fecha).charAt(0).toUpperCase()}
+            </span>
+            <span
+              aria-hidden
+              className={cn(
+                'flex size-[30px] items-center justify-center rounded-full',
+                d.marca === 'rutina' ? 'bg-marca-elegido text-white' : d.marca === 'otra' ? 'border-[1.5px] border-marca-elegido' : hoy ? 'border-[1.5px] border-tinta' : 'border border-linea',
+              )}
+            >
+              {d.marca === 'rutina' && <Check className="size-3.5" strokeWidth={3} />}
+            </span>
+            <span className="sr-only">
+              {nombreDia(d.fecha, 'long')}
+              {hoy ? ', hoy' : ''}
+              {texto ? `, ${texto}` : ''}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }

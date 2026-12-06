@@ -12,15 +12,15 @@ interface Props {
 export function ListaEjercicios({ ejercicios, alElegir }: Props) {
   const ordenados = [...ejercicios].sort((a, b) => a.orden - b.orden)
   return (
-    <ul aria-label="Ejercicios" className="border-t border-linea">
+    <ul aria-label="Ejercicios" className="divide-y divide-linea">
       {ordenados.map((e) => (
         <li key={e.id}>
           <button
             type="button"
             onClick={() => alElegir(e)}
-            className="flex w-full items-center gap-3 border-b border-linea py-3 text-left transition-opacity duration-200 active:opacity-70"
+            className="flex w-full items-center gap-3 py-3 text-left transition-opacity duration-200 active:opacity-70"
           >
-            <MiniaturaEjercicio claveFoto={e.ejercicio.claveFoto} nombre={e.ejercicio.nombre} className="h-[52px] w-[84px] shrink-0 rounded-[10px]" />
+            <MiniaturaEjercicio claveFoto={e.ejercicio.claveFoto} nombre={e.ejercicio.nombre} className="size-12 shrink-0 rounded-[12px]" />
             <span className="min-w-0 flex-1">
               <span className="line-clamp-2 block text-[15px] leading-tight font-semibold tracking-[-0.01em]">{e.ejercicio.nombre}</span>
               <span className="mt-1 block truncate text-[13px] text-tinta-suave">

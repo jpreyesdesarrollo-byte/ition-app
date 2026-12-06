@@ -143,6 +143,7 @@ function Contenido() {
   const posicion = dias.findIndex((d) => d.id === dia.id) + 1
   const antetitulo = delClub ? 'Del club' : dias.length > 1 ? `Día ${posicion} de ${dias.length}` : asignacion.plantilla.nombre
   const cantidad = cantidadEjercicios(dia)
+  const series = dia.ejercicios.reduce((t, e) => t + (e.series || 0), 0)
 
   const alAccion = () => {
     if (estado === 'programado' || estado === 'en_curso') navegar(rutaEntrenamientoActivo(asignacion.id, dia.id, fecha ?? hoyISO))
@@ -156,42 +157,37 @@ function Contenido() {
         <EncabezadoRutina
           nombre={dia.nombre}
           antetitulo={antetitulo}
-          datos={[tipoDeEntrenamiento(dia), `${estimarDuracionMinutos(dia)} min`, `${cantidad} ${cantidad === 1 ? 'ejercicio' : 'ejercicios'}`].filter(Boolean).join(' · ')}
+          datos={[`${estimarDuracionMinutos(dia)} min`, `${cantidad} ${cantidad === 1 ? 'ejercicio' : 'ejercicios'}`, `${series} ${series === 1 ? 'serie' : 'series'}`].join(' · ')}
           categoria={dia.categoria}
           fotoPropia={asignacion.plantilla.foto}
+          contexto={[tipoDeEntrenamiento(dia) || asignacion.plantilla.nombre, fecha ? cuandoEs(fecha, hoyISO) : null].filter(Boolean).join(' · ')}
+          estado={<EstadoSesion estado={estado} conFecha={!!fecha} />}
           alVolver={volver}
         />
 
-        <div className="relative -mx-4 -mt-7 min-h-[50dvh] rounded-t-[28px] bg-tarjeta px-4 pt-5">
+        <div>
           {conPestanas && (
-            <nav aria-label="Días de la rutina" className="-mx-4 mb-1 overflow-x-auto px-4 [scrollbar-width:none]">
-              <ul className="flex gap-6 border-b border-linea">
-                {dias.map((d) => (
-                  <li key={d.id} className="shrink-0">
+            <nav aria-label="Días de la rutina" className="-mx-4 mt-2 overflow-x-auto px-4 [scrollbar-width:none]">
+              <ul className={cn('gap-2', dias.length <= 3 ? 'grid grid-cols-3' : 'flex')}>
+                {dias.map((d, i) => (
+                  <li key={d.id} className={cn('min-w-0', dias.length > 3 && 'w-[31%] shrink-0')}>
                     <Link
                       to={rutaDetalleRutina(asignacion.id, d.id, fecha ?? undefined)}
                       replace
                       aria-current={d.id === dia.id ? 'page' : undefined}
                       className={cn(
-                        'flex h-11 items-center border-b-2 text-[15px] whitespace-nowrap',
-                        d.id === dia.id ? 'border-marca-elegido font-medium text-tinta' : 'border-transparent text-tinta-suave',
+                        'flex min-h-11 flex-col justify-center rounded-[12px] bg-tarjeta px-2.5 py-1.5',
+                        d.id === dia.id ? 'border-[1.5px] border-marca-elegido' : 'border border-linea',
                       )}
                     >
-                      {d.nombre}
+                      <span className={cn('text-[11px]', d.id === dia.id ? 'text-marca-elegido' : 'text-tinta-suave')}>Día {i + 1}</span>
+                      <span className={cn('truncate text-[13.5px]', d.id === dia.id ? 'font-semibold text-tinta' : 'text-tinta')}>{d.nombre}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
             </nav>
           )}
-
-          <p className="mt-3 mb-2.5 flex items-center justify-between gap-3 text-[13px] text-tinta-suave">
-            <span className="truncate">
-              {asignacion.plantilla.nombre}
-              {fecha && ` · ${cuandoEs(fecha, hoyISO)}`}
-            </span>
-            <EstadoSesion estado={estado} conFecha={!!fecha} />
-          </p>
 
           {delClub && <QueTrabaja asignacion={asignacion} />}
           {delClub && (
@@ -200,13 +196,19 @@ function Contenido() {
             </p>
           )}
 
-          <ListaEjercicios ejercicios={dia.ejercicios} alElegir={setEjercicio} />
+          <div className="mt-4 flex items-baseline justify-between gap-3">
+            <h2 className="font-display text-[20px] font-normal">Ejercicios</h2>
+            <span className="truncate text-[12.5px] text-tinta-suave">Tocá uno para ver cómo se hace</span>
+          </div>
+          <div className="mt-2 rounded-[20px] border border-linea bg-tarjeta px-3.5">
+            <ListaEjercicios ejercicios={dia.ejercicios} alElegir={setEjercicio} />
+          </div>
         </div>
       </div>
 
       <div
         data-ocultar-con-teclado
-        className="fixed inset-x-0 bottom-0 z-40 bg-tarjeta pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] before:pointer-events-none before:absolute before:inset-x-0 before:-top-10 before:h-10 before:bg-gradient-to-b before:from-white/0 before:to-white"
+        className="fixed inset-x-0 bottom-0 z-40 bg-fondo pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] before:pointer-events-none before:absolute before:inset-x-0 before:-top-10 before:h-10 before:bg-gradient-to-b before:from-fondo/0 before:to-fondo"
       >
         <div className="mx-auto max-w-[480px] px-4">
           {disponible ? (

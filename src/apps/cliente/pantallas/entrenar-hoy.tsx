@@ -37,8 +37,8 @@ export default function EntrenarHoy() {
     )
   }
   const sueltos = catalogo.data.sueltos
-  if (!zonas.length) return <PasoZonas conteo={rutinasPorZona(sueltos)} />
-  if (!minutos || !equipo || !esEquipo(equipo)) return <PasoTiempo zonas={zonas} categoria={categoria} />
+  if (!zonas.length) return <PasoZonas conteo={rutinasPorZona(sueltos)} minutos={minutos} />
+  if (!minutos || !equipo || !esEquipo(equipo)) return <PasoTiempo zonas={zonas} categoria={categoria} minutos={minutos} />
   return <Resultados zonas={zonas} minutos={minutos} equipo={equipo} sueltos={sueltos} categoria={categoria} />
 }
 
@@ -61,7 +61,8 @@ function Titulo({ paso, texto, children }: { paso: string; texto: React.ReactNod
   )
 }
 
-function PasoZonas({ conteo }: { conteo: Record<Zona, number> }) {
+/** Desde Inicio se puede empezar por el tiempo («¿Cuánto tiempo tenés hoy?»): queda en `min` y se recuerda. */
+function PasoZonas({ conteo, minutos }: { conteo: Record<Zona, number>; minutos: number | null }) {
   const navegar = useNavigate()
   const [elegidas, setElegidas] = React.useState<Zona[]>([])
   const alternar = (z: Zona) => setElegidas((x) => (x.includes(z) ? x.filter((y) => y !== z) : [...x, z]))
@@ -73,13 +74,13 @@ function PasoZonas({ conteo }: { conteo: Record<Zona, number> }) {
       paso={1}
       total={3}
       pie={
-        <BotonPaso disabled={!elegidas.length} onClick={() => navegar(rutaEntrenarHoy({ zonas: elegidas }))}>
+        <BotonPaso disabled={!elegidas.length} onClick={() => navegar(rutaEntrenarHoy({ zonas: elegidas, ...(minutos ? { minutos } : {}) }))}>
           {elegidas.length ? `Seguir · ${elegidas.length} ${elegidas.length === 1 ? 'elegido' : 'elegidos'}` : 'Seguir'}
         </BotonPaso>
       }
     >
       <section className="animate-aparecer">
-        <Titulo paso="Paso 1 de 3" texto="¿Qué querés entrenar hoy?">
+        <Titulo paso={minutos ? `Paso 1 de 3 · ${minutos} min` : 'Paso 1 de 3'} texto="¿Qué querés entrenar hoy?">
           <p className="mt-2 text-[15px] text-white/75">Podés elegir más de uno.</p>
         </Titulo>
         <div className="mt-6 grid grid-cols-2 gap-2.5">
@@ -100,9 +101,9 @@ function PasoZonas({ conteo }: { conteo: Record<Zona, number> }) {
   )
 }
 
-function PasoTiempo({ zonas, categoria }: { zonas: Zona[]; categoria: CategoriaEntrenamiento }) {
+function PasoTiempo({ zonas, categoria, minutos: elegido }: { zonas: Zona[]; categoria: CategoriaEntrenamiento; minutos: number | null }) {
   const navegar = useNavigate()
-  const [minutos, setMinutos] = React.useState<number | null>(null)
+  const [minutos, setMinutos] = React.useState<number | null>(elegido)
   const [equipo, setEquipo] = React.useState<Equipo | null>(null)
   const zonasTxt = juntar(zonas)
   return (
