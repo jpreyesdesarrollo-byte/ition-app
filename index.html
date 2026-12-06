@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>ITION</title>
+    <!--
+      Pantalla de carga (lienzo «Pantalla de carga», opción B con la marca arriba):
+      «ITION» aparece, una línea de pulso se dibuja debajo y la app se abre en un
+      círculo desde el centro. Una vez por sesión; con «reducir movimiento» o en
+      pruebas automáticas no aparece; nunca tapa la app más de 5 s.
+    -->
+    <style>.carga{display:none}html.cargando{overflow:hidden}html.cargando .carga,.carga.saliendo{display:block}.carga{z-index:2147483000;color:#fff;-webkit-mask-image:radial-gradient(circle at 50% 46%,transparent var(--r,0px),#000 calc(var(--r,0px) + 1px));-webkit-mask-image:radial-gradient(circle at 50% 46%,transparent var(--r,0px),#000 calc(var(--r,0px) + 1px));mask-image:radial-gradient(circle at 50% 46%,transparent var(--r,0px),#000 calc(var(--r,0px) + 1px));background:radial-gradient(circle at 50% 46%,#0c3a47 0%,#081c22 64%);position:fixed;inset:0}.carga-centro{position:absolute;top:46%;left:0;right:0;transform:translateY(-50%)}.carga-marca{text-align:center;letter-spacing:.32em;margin-right:-.32em;font-family:Jost Variable,Jost,ui-sans-serif,system-ui,sans-serif;font-size:46px;font-weight:300;line-height:1;animation:1.1s cubic-bezier(.16,1,.3,1) .15s both cargaMarca}.carga-pulso{width:100%;max-width:520px;height:120px;margin:22px auto 0;display:block;overflow:visible}.carga-pulso path{fill:none;stroke:#3fc6d6;stroke-width:2.2px;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:520;stroke-dashoffset:520px;filter:drop-shadow(0 0 6px #3fc6d6cc);animation:1.6s cubic-bezier(.65,0,.35,1) .55s forwards cargaTraza}.carga-bajada{text-align:center;letter-spacing:.2em;text-transform:uppercase;color:#bff3f8a6;margin-top:10px;font:500 11px/1 ui-sans-serif,system-ui,sans-serif;animation:.8s 1.5s both cargaBajada}@keyframes cargaMarca{0%{opacity:0;letter-spacing:.9em;filter:blur(6px)}to{opacity:1;letter-spacing:.32em;filter:blur()}}@keyframes cargaTraza{to{stroke-dashoffset:0}}@keyframes cargaBajada{0%{opacity:0}to{opacity:1}}</style>
+    <script>
+      ;(function () {
+        try {
+          var d = document.documentElement
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.webdriver) return
+          try { if (sessionStorage.getItem('ition-carga')) return } catch (e) {}
+          d.classList.add('cargando')
+          setTimeout(function () { d.classList.remove('cargando') }, 6500) // red de seguridad
+        } catch (e) {}
+      })()
+    </script>
+    <script type="module" crossorigin src="./assets/index-2PE7K-3a.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/jsx-runtime-DyZJNswf.js">
+    <link rel="modulepreload" crossorigin href="./assets/fechas-2PiwnoLR.js">
+    <link rel="modulepreload" crossorigin href="./assets/seguimiento-CL9jPhwi.js">
+    <link rel="modulepreload" crossorigin href="./assets/vigencia-CKW8MECy.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DfB9a7i5.css">
+  </head>
+  <body>
+    <div class="carga" aria-hidden="true">
+      <div class="carga-centro">
+        <div class="carga-marca">ITION</div>
+        <svg class="carga-pulso" viewBox="0 0 390 120" preserveAspectRatio="xMidYMid meet">
+          <path d="M0,60 L120,60 L138,60 L150,22 L164,98 L178,40 L190,60 L210,60 L390,60" />
+        </svg>
+        <div class="carga-bajada">Preparando tu día</div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script>
+      ;(function () {
+        var d = document.documentElement
+        var telon = document.querySelector('.carga')
+        if (!telon) return
+        if (!d.classList.contains('cargando')) { telon.remove(); return }
+        var t0 = performance.now(), listo = false
+        var abrir = function () {
+          if (listo) return
+          listo = true
+          try { sessionStorage.setItem('ition-carga', '1') } catch (e) {}
+          telon.classList.add('saliendo')
+          d.classList.remove('cargando')
+          // La app se abre en un círculo desde el centro: el telón se agujerea.
+          var fin = Math.hypot(innerWidth, innerHeight), dur = 900, t1 = performance.now()
+          var paso = function (t) {
+            var x = Math.min(1, (t - t1) / dur)
+            var e = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+            telon.style.setProperty('--r', (e * fin).toFixed(1) + 'px')
+            if (x < 1) requestAnimationFrame(paso)
+            else telon.remove()
+          }
+          requestAnimationFrame(paso)
+        }
+        // Espera a que la app tenga algo que mostrar y a la tipografía, con un mínimo para ver el pulso.
+        var app = new Promise(function (r) {
+          var root = document.getElementById('root')
+          if (root.childElementCount) return r()
+          new MutationObserver(function (m, o) { if (root.childElementCount) { o.disconnect(); r() } }).observe(root, { childList: true })
+        })
+        var letras = document.fonts && document.fonts.ready ? document.fonts.ready.catch(function () {}) : Promise.resolve()
+        Promise.all([app, letras]).then(function () { setTimeout(abrir, Math.max(0, 2500 - (performance.now() - t0))) })
+        setTimeout(abrir, 5000)
+      })()
+    </script>
+  </body>
+</html>
