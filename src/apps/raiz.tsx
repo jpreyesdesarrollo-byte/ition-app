@@ -15,6 +15,7 @@ import { MOVIMIENTOS_HIBRIDOS } from '@/domain/hibrido/movimientos'
 import { crearRepositorioHibrido } from '@/features/hibrido/repositorio'
 import { RepositoriosProvider, type Repositorios } from '@/features/repositorios'
 import { crearAlmacenSesiones } from '@/features/sesiones/almacen-local'
+import { ErrorDeRuta } from './error-de-ruta'
 import { NoEncontrada, RedireccionInicio } from './pantallas-sistema'
 
 // Pantallas con carga diferida: cada una baja su código cuando se abre.
@@ -55,45 +56,55 @@ function crearRouter(config: ConfigApp) {
   // Publicada como página suelta (VITE_RUTEO=hash), las pantallas van en el «#».
   const crearRouter = import.meta.env.VITE_RUTEO === 'hash' ? createHashRouter : createBrowserRouter
   return crearRouter([
-    { path: '/', element: <RedireccionInicio /> },
-    { path: '/ingresar', element: conCarga(<PaginaIngreso destino="/" />) },
     {
-      element: <RutaProtegida roles={['cliente']} />,
+      // Si una pantalla falla al abrirse: recarga si hay versión nueva, o un mensaje en castellano.
+      errorElement: <ErrorDeRuta />,
       children: [
+        { path: '/', element: <RedireccionInicio /> },
+        { path: '/ingresar', element: conCarga(<PaginaIngreso destino="/" />) },
         {
-          path: '/cliente',
-          element: conCarga(<LayoutCliente />),
+          element: <RutaProtegida roles={['cliente']} />,
           children: [
-            { index: true, element: <InicioCliente /> },
-            { path: 'entrenamientos', element: <Entrenamientos /> },
-            { path: 'entrenamientos/historial', element: <Historial /> },
-            { path: 'entrenamientos/ejercicios', element: <Ejercicios /> },
-            { path: 'progreso', element: <Progreso /> },
-            { path: 'acceso', element: <AccesoCliente /> },
-            { path: 'perfil', element: <PerfilCliente /> },
+            {
+              path: '/cliente',
+              element: conCarga(<LayoutCliente />),
+              children: [
+                { index: true, element: <InicioCliente /> },
+                { path: 'entrenamientos', element: <Entrenamientos /> },
+                { path: 'entrenamientos/historial', element: <Historial /> },
+                { path: 'entrenamientos/ejercicios', element: <Ejercicios /> },
+                { path: 'progreso', element: <Progreso /> },
+                { path: 'acceso', element: <AccesoCliente /> },
+                { path: 'perfil', element: <PerfilCliente /> },
+              ],
+            },
+            // Detalle de rutina: navegación de detalle, sin la barra inferior.
+            { path: '/cliente/rutina/:asignacionId/:diaId', element: conCarga(<DetalleRutina />) },
+            { path: '/cliente/entrenar/:asignacionId/:diaId', element: conCarga(<EntrenamientoActivo />) },
+            { path: '/cliente/resumen/:sesionId', element: conCarga(<ResumenEntrenamiento />) },
+            { path: '/cliente/programa/:asignacionId', element: conCarga(<Programa />) },
+            { path: '/cliente/elegir-plan', element: conCarga(<ElegirPlan />) },
+            { path: '/cliente/sueltos', element: conCarga(<Sueltos />) },
+            { path: '/cliente/ejercicio/:id', element: conCarga(<Ejercicio />) },
+            { path: '/cliente/entrenar-hoy', element: conCarga(<EntrenarHoy />) },
           ],
         },
-        // Detalle de rutina: navegación de detalle, sin la barra inferior.
-        { path: '/cliente/rutina/:asignacionId/:diaId', element: conCarga(<DetalleRutina />) },
-        { path: '/cliente/entrenar/:asignacionId/:diaId', element: conCarga(<EntrenamientoActivo />) },
-        { path: '/cliente/resumen/:sesionId', element: conCarga(<ResumenEntrenamiento />) },
-        { path: '/cliente/programa/:asignacionId', element: conCarga(<Programa />) },
-        { path: '/cliente/elegir-plan', element: conCarga(<ElegirPlan />) },
-        { path: '/cliente/sueltos', element: conCarga(<Sueltos />) },
-        { path: '/cliente/ejercicio/:id', element: conCarga(<Ejercicio />) },
-        { path: '/cliente/entrenar-hoy', element: conCarga(<EntrenarHoy />) },
+        // Galería de estados de interfaz: solo existe en modo demostración.
+        ...(config.modo === 'demo' ? [{ path: '/demo/estados', element: conCarga(<GaleriaEstados />) }] : []),
+        { path: '*', element: <NoEncontrada /> },
       ],
     },
-    // Galería de estados de interfaz: solo existe en modo demostración.
-    ...(config.modo === 'demo' ? [{ path: '/demo/estados', element: conCarga(<GaleriaEstados />) }] : []),
-    { path: '*', element: <NoEncontrada /> },
   ])
 }
 
 function crearRepositorios(config: ConfigApp): Repositorios {
   if (config.modo === 'demo') {
     const escenario = escenarioDemo()
-    return crearRepositoriosDemo({ sinHistorial: escenario === 'nuevo', sinRutina: escenario === 'sin-rutina', diasFijos: escenario === 'dias-fijos' })
+    return crearRepositoriosDemo({
+      sinHistorial: escenario === 'nuevo',
+      sinRutina: escenario === 'sin-rutina',
+      diasFijos: escenario === 'dias-fijos',
+    })
   }
   // Los repositorios sobre Supabase llegan cuando exista el proyecto.
   const pendiente = () => Promise.reject(new Error('La conexión con Supabase todavía no está implementada.'))
@@ -118,7 +129,10 @@ function crearRepositorios(config: ConfigApp): Repositorios {
  */
 function perfilDemo() {
   try {
-    const ruta = import.meta.env.VITE_RUTEO === 'hash' ? window.location.hash.replace(/^#/, '') : window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '')
+    const ruta =
+      import.meta.env.VITE_RUTEO === 'hash'
+        ? window.location.hash.replace(/^#/, '')
+        : window.location.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '')
     return ruta.startsWith('/entrenador') ? PERFIL_ENTRENADOR_DEMO : PERFIL_DEMO
   } catch {
     return PERFIL_DEMO

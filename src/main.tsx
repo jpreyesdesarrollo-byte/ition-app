@@ -7,8 +7,13 @@ import '@fontsource-variable/jost'
 import { ConfiguracionInvalida } from '@/apps/pantallas-sistema'
 import { initViewportFix } from '@/lib/viewport-fix'
 import { corregirEntrada } from '@/lib/entrada'
+import { recargarPorVersionNueva } from '@/lib/version-nueva'
 
 corregirEntrada()
+// Una pieza de la versión anterior que ya no está en el servidor: se recarga en la nueva.
+window.addEventListener('vite:preloadError', (evento) => {
+  if (recargarPorVersionNueva()) evento.preventDefault()
+})
 initViewportFix()
 
 const raiz = document.getElementById('root')
