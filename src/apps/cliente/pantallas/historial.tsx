@@ -87,7 +87,7 @@ export default function Historial() {
         decorativa
         prioridad
         sizes="(min-width: 480px) 480px, 100vw"
-        className="-mx-4 -mt-4 text-white"
+        className="-mx-4 -mt-4 text-white [background-color:#07566D]"
       >
         <div
           aria-hidden

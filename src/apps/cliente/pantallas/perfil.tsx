@@ -2,7 +2,6 @@ import { ChevronRight } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
 import { Boton } from '@/core/ui/boton'
-import { EstadoVacio } from '@/core/ui/estados'
 import { MARCA } from '@/core/theme/marca'
 import { cambiarEscenario, escenarioDemo } from '@/demo/escenario'
 import { cuotaDeLaDemo, SOCIO_DEMO } from '@/demo/socio'
@@ -35,7 +34,7 @@ export default function PerfilCliente() {
 
   return (
     <div className="space-y-8">
-      <header className="animate-aparecer flex items-center gap-4 pt-2">
+      <header className="animate-aparecer flex items-center gap-4 pt-[calc(env(safe-area-inset-top)+8px)]">
         <span className="flex size-16 items-center justify-center rounded-full border border-linea-fuerte text-[18px] font-semibold leading-tight tracking-[-0.02em]">
           {iniciales(sesion.nombre)}
         </span>
@@ -81,21 +80,32 @@ export default function PerfilCliente() {
         </section>
       )}
       <SelectorPreferenciaFotos />
-      <EstadoVacio titulo="Tus datos" texto="La edición del perfil y las mediciones llegan en una próxima etapa." />
       {sesion.demo && (
-        <p className="flex flex-wrap items-center gap-x-4 text-[14px] text-tinta-suave">
-          <span>Demostración:</span>
-          <button type="button" className="h-11 text-tinta underline underline-offset-4" onClick={() => probar(escenario === 'sin-rutina' ? 'normal' : 'sin-rutina')}>
-            {escenario === 'sin-rutina' ? 'ver al socio con profe' : 'ver un socio sin rutina'}
-          </button>
-          <button
-            type="button"
-            className="h-11 text-tinta underline underline-offset-4"
-            onClick={() => probar(escenario === 'cuota-vencida' ? 'normal' : 'cuota-vencida')}
-          >
-            {escenario === 'cuota-vencida' ? 'ver la cuota al día' : 'ver la cuota vencida'}
-          </button>
-        </p>
+        <section aria-labelledby="titulo-demo">
+          <h2 id="titulo-demo" className="text-[13px] text-tinta-suave">
+            Demostración
+          </h2>
+          <div className="mt-1 border-t border-linea text-[15px]">
+            {[
+              escenario === 'sin-rutina'
+                ? { texto: 'Ver al socio con profe', alTocar: () => probar('normal') }
+                : { texto: 'Ver un socio sin rutina', alTocar: () => probar('sin-rutina') },
+              escenario === 'cuota-vencida'
+                ? { texto: 'Ver la cuota al día', alTocar: () => probar('normal') }
+                : { texto: 'Ver la cuota vencida', alTocar: () => probar('cuota-vencida') },
+            ].map((f) => (
+              <button
+                key={f.texto}
+                type="button"
+                onClick={f.alTocar}
+                className="flex min-h-[52px] w-full items-center justify-between gap-4 border-b border-linea text-left active:opacity-70"
+              >
+                <span>{f.texto}</span>
+                <ChevronRight aria-hidden className="size-4 text-tinta-suave" />
+              </button>
+            ))}
+          </div>
+        </section>
       )}
       {!sesion.demo && (
         <Boton variante="secundario" ancho onClick={() => void salir()}>

@@ -147,7 +147,7 @@ function VideoEjercicio({ ejercicio: e, alDeslizar }: { ejercicio: EjercicioAsig
         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(t.clientY - ini.y)) alDeslizar(dx < 0 ? 1 : -1)
       }}
     >
-      <div className="relative aspect-video w-full overflow-hidden bg-superficie-hundida">
+      <div className="relative aspect-video w-full overflow-hidden bg-[#0B2A35]">
         {video ? (
           <>
             <video

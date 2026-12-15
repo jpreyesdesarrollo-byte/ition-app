@@ -50,7 +50,7 @@ export function PortadaProgreso({ historial, asignaciones, hoy, rutaResumen }: P
   return (
     <>
       <section aria-labelledby="titulo-progreso">
-        <FotoDeEntrenamiento categoria="fuerza-cuerpo-completo" fotoPropia={null} alt="" decorativa sizes="(min-width: 480px) 480px, 100vw" prioridad className="-mx-4 -mt-4 text-white">
+        <FotoDeEntrenamiento categoria="fuerza-cuerpo-completo" fotoPropia={null} alt="" decorativa sizes="(min-width: 480px) 480px, 100vw" prioridad className="-mx-4 -mt-4 text-white [background-color:#07566D]">
           <div
             aria-hidden
             className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(7_86_109/0.72)_0%,rgb(7_86_109/0.45)_45%,rgb(8_28_34/0.92)_100%)]"

@@ -37,7 +37,8 @@ export function DemostracionEjercicio({ claveFoto, nombre, portada }: Props) {
     <>
       <div
         className={cn(
-          'relative overflow-hidden bg-superficie-hundida',
+          'relative overflow-hidden',
+          portada ? 'bg-[#0B2A35]' : 'bg-superficie-hundida',
           portada ? (portada.enHoja ? '-mx-4 h-[min(40vh,300px)]' : '-mx-4 h-[min(48vh,360px)]') : 'aspect-[16/9.4] rounded-[16px]',
         )}
       >
