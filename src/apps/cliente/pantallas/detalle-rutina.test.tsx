@@ -113,11 +113,13 @@ describe('Detalle de rutina', () => {
     expect(within(vista).getByRole('list', { name: 'Cómo se hace' })).toBeInTheDocument()
     expect(within(vista).getAllByRole('button', { name: 'Cerrar' })).toHaveLength(1)
 
-    // Siguiente, por la flecha y por el botón de abajo con el nombre.
+    // Se navega con las flechas de arriba: abajo no hay otra barra de botones (15/12, Juan Pablo).
+    expect(within(vista).queryByRole('button', { name: /^Siguiente: / })).not.toBeInTheDocument()
     await usuario.click(within(vista).getByRole('button', { name: 'Ejercicio siguiente' }))
     vista = await screen.findByRole('dialog', { name: orden[1]!.ejercicio.nombre })
     expect(within(within(vista).getByRole('list', { name: 'Ejercicios del día' })).getAllByRole('button')[1]).toHaveAttribute('aria-current', 'true')
-    await usuario.click(within(vista).getByRole('button', { name: `Siguiente: ${orden[2]!.ejercicio.nombre}` }))
+    expect(within(vista).queryByRole('button', { name: /^Anterior: / })).not.toBeInTheDocument()
+    await usuario.click(within(vista).getByRole('button', { name: 'Ejercicio siguiente' }))
     await screen.findByRole('dialog', { name: orden[2]!.ejercicio.nombre })
     // Con el teclado y saltando desde la tira.
     await usuario.keyboard('{ArrowLeft}')
@@ -126,9 +128,9 @@ describe('Detalle de rutina', () => {
     await usuario.click(within(within(vista).getByRole('list', { name: 'Ejercicios del día' })).getAllByRole('button')[ultimo]!)
     vista = await screen.findByRole('dialog', { name: orden[ultimo]!.ejercicio.nombre })
     expect(within(vista).getByRole('button', { name: 'Ejercicio siguiente' })).toBeDisabled()
-    expect(within(vista).getByRole('button', { name: 'Listo' })).toBeInTheDocument()
+    expect(within(vista).queryByRole('button', { name: 'Listo' })).not.toBeInTheDocument()
 
-    await usuario.click(within(vista).getByRole('button', { name: 'Listo' }))
+    await usuario.click(within(vista).getByRole('button', { name: 'Cerrar' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await usuario.click(filas[0]!)
     vista = await screen.findByRole('dialog', { name: orden[0]!.ejercicio.nombre })

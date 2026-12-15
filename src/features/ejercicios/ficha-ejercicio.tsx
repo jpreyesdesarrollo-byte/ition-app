@@ -1,7 +1,6 @@
 import * as React from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight, Dumbbell, Pause, Play, X } from 'lucide-react'
 import { Link } from 'react-router'
-import { Boton } from '@/core/ui/boton'
 import { Foto } from '@/core/ui/foto'
 import type { EjercicioAsignado } from '@/domain/modelos'
 import { pasosDeTecnica } from '@/features/biblioteca/buscar'
@@ -29,8 +28,8 @@ interface Props {
  * El ejercicio a pantalla completa (lienzo D3, 05/12/2026): el video arriba entero (los videos
  * son horizontales), en bucle, sin sonido y sin los controles del celular; se toca para pausar.
  * Debajo, el nombre con las flechas, la tira con los ejercicios del día para saltar a cualquiera,
- * lo que indicó el entrenador en una fila, cómo se hace y, abajo, el anterior y el siguiente con
- * su nombre. Se pasa de uno a otro sin cerrar: flechas, tira, deslizando el video o con el teclado.
+ * lo que indicó el entrenador en una fila y cómo se hace. Se pasa de uno a otro sin cerrar: flechas,
+ * tira, deslizando el video o con el teclado. Sin barra de botones abajo (15/12): deja ver el ejercicio.
  * Ocupa toda la pantalla: no se ve la rutina de atrás.
  */
 export function FichaEjercicio({ ejercicios, inicial, alCerrar, aFicha, hechos }: Props) {
@@ -73,7 +72,7 @@ export function FichaEjercicio({ ejercicios, inicial, alCerrar, aFicha, hechos }
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="titulo-ficha" className="animate-deslizar fixed inset-0 z-50 flex justify-center bg-superficie">
       <div className="relative flex w-full max-w-[480px] flex-col">
-        <div ref={contenido} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4">
+        <div ref={contenido} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
           <VideoEjercicio key={e.id} ejercicio={e} alDeslizar={(dir) => ir(indice + dir)} />
 
           <div className="px-5 pt-4">
@@ -96,25 +95,6 @@ export function FichaEjercicio({ ejercicios, inicial, alCerrar, aFicha, hechos }
           <div className="px-5">
             <Detalle ejercicio={e} aFicha={aFicha} />
           </div>
-        </div>
-
-        <div className="flex shrink-0 gap-2.5 border-t border-linea bg-superficie px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
-          {anterior && (
-            <Boton variante="secundario" className="min-w-0 flex-1" onClick={() => ir(indice - 1)} aria-label={`Anterior: ${anterior.ejercicio.nombre}`}>
-              <ChevronLeft aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
-              <span className="truncate">{anterior.ejercicio.nombre}</span>
-            </Boton>
-          )}
-          {siguiente ? (
-            <Boton className="min-w-0 flex-1" onClick={() => ir(indice + 1)} aria-label={`Siguiente: ${siguiente.ejercicio.nombre}`}>
-              <span className="truncate">{siguiente.ejercicio.nombre}</span>
-              <ChevronRight aria-hidden className="size-4 shrink-0" strokeWidth={1.75} />
-            </Boton>
-          ) : (
-            <Boton className="min-w-0 flex-1" onClick={alCerrar}>
-              Listo
-            </Boton>
-          )}
         </div>
 
         <button
