@@ -266,3 +266,18 @@ Lienzo «App · Inicio sin Acceso» (Juan Pablo eligió L1) y «App · Detalle d
   «Día X de Y», el nombre (h1) y «min · ejercicios · series». Los días van en tarjetas («Día N» +
   nombre; la elegida con borde turquesa), «Ejercicios» (h2) y la lista en una hoja blanca con
   miniaturas cuadradas. Todo sobre el tono; el botón de abajo, sobre el tono.
+
+## Inicio F2 (16/12/2026)
+
+Lienzo «App · Inicio E1, arriba y abajo de nuevo»: Juan Pablo eligió la F2. Reemplaza al L1.
+- *Arriba* (`features/inicio/encabezado.tsx`): «Hola, …» chico, el mes como título (h1) y la cuota en una
+  pastilla con un aro que se llena con los días que quedan (`estadoCuota` en `cuota.ts`: «Al día · 16 días»,
+  «Vence hoy», «Cuota vencida» en rojo). Lleva al Perfil.
+- *La semana* (`semana-pastillas.tsx`): lunes a domingo en pastillas blancas como en nutrición; hoy en el
+  azul de la marca, punto turquesa si entrenó su rutina, aro si hizo otra cosa.
+- *Lo de hoy* (`PortadaHoy` en `portada.tsx`): la foto con velo, el antetítulo en una pastilla de vidrio, el
+  título y dos botones de la misma altura (blanco y vidrio). Los casos siguen en `heroDeInicio` / `textosDeHero`.
+- *Debajo:* la fila del caso, la nota, el aviso de cuota vencida, «¿Hoy otra cosa?» en fotos (`HoyOtraCosa`,
+  no mientras entrena), «Tu progreso» (`progreso-inicio.tsx`: esta semana sobre la meta, semanas seguidas
+  con el récord de 90 días, y el último entrenamiento en una foto) y Mi programa. Se fueron el mosaico y
+  «¿Cuánto tiempo tenés hoy?».

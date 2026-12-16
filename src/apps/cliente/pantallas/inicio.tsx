@@ -12,17 +12,20 @@ import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaci
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { SeccionSesionesHibridas } from '@/features/hibrido/lista-alumno'
 import { AvisoCuota } from '@/features/inicio/cifras'
+import { HoyOtraCosa } from '@/features/biblioteca/hoy-otra-cosa'
+import { EncabezadoInicio } from '@/features/inicio/encabezado'
 import { cifrasDeInicio, heroDeInicio, type HeroInicio } from '@/features/inicio/hero'
-import { Mosaico } from '@/features/inicio/mosaico'
-import { Saludo, TarjetaHoy, type DatosPortada } from '@/features/inicio/portada'
-import { TiempoHoy } from '@/features/inicio/tiempo-hoy'
+import { PortadaHoy, type DatosPortada } from '@/features/inicio/portada'
+import { ProgresoInicio } from '@/features/inicio/progreso-inicio'
+import { SemanaPastillas } from '@/features/inicio/semana-pastillas'
 import { MiPrograma } from '@/features/rutinas/mi-programa'
 import { FilaAccion, tipoDeEntrenamiento } from '@/features/sesiones/entrenamiento-del-dia'
 import { ETIQUETA_SENSACION } from '@/features/sesiones/resumen/componentes'
 import { useHistorial } from '@/features/sesiones/usar-historial'
-import { cuotaDeLaDemo, SOCIO_DEMO } from '@/demo/socio'
-import { aFechaISO, desdeFechaISO, fechaLarga, nombreDia, type FechaISO } from '@/lib/fechas'
-import { iniciales, primerNombre } from '@/lib/saludo'
+import { cuotaDeLaDemo } from '@/demo/socio'
+import { lunesDe } from '@/domain/semana'
+import { aFechaISO, desdeFechaISO, mesYAnio, nombreDia, type FechaISO } from '@/lib/fechas'
+import { primerNombre } from '@/lib/saludo'
 import {
   rutaDetalleRutina,
   rutaElegirPlan,
@@ -46,11 +49,10 @@ function useSesionesDeHoy(clienteId: Id | undefined, hoyISO: FechaISO) {
 }
 
 /**
- * Inicio del socio (lienzo K1, «Inicio con un poco de todo»): el saludo, lo de
- * hoy en una hoja blanca con una foto chica, y un mosaico con un poco de toda la
- * app (Acceso, la semana, Progreso, la cuota y el último entrenamiento), y al
- * final «¿Hoy otra cosa?» en círculos y Mi programa. Los
- * casos (en curso, hecho, le toca, descanso…) siguen saliendo de `heroDeInicio`.
+ * Inicio del socio (lienzo F2, 16/12/2026): el mes con la cuota en una pastilla, la semana en
+ * pastillas, lo de hoy en una foto, «¿Hoy otra cosa?» en fotos, Tu progreso (esta semana, semanas
+ * seguidas y el último entrenamiento) y Mi programa. Los casos (en curso, hecho, le toca,
+ * descanso…) siguen saliendo de `heroDeInicio`.
  */
 export default function InicioCliente() {
   const { sesion } = useSesion()
@@ -99,25 +101,31 @@ export default function InicioCliente() {
   const contenido = textosDeHero(hero, asignaciones.data ?? [], hoyISO, navegar)
 
   return (
-    <div className="space-y-4">
-      <Saludo fecha={fechaLarga(hoy)} nombre={primerNombre(nombre)} iniciales={iniciales(nombre)} foto={sesion?.foto ?? null} />
-      <TarjetaHoy datos={contenido.portada} />
+    <div className="space-y-3.5">
+      <EncabezadoInicio nombre={primerNombre(nombre)} mes={mesYAnio(hoyISO).split(' ')[0]!} cuota={cuota} hoy={hoy} />
+      <SemanaPastillas lunes={lunesDe(hoy)} hoyISO={hoyISO} sesiones={sesionesSemana} />
+      <PortadaHoy datos={contenido.portada} />
 
       {contenido.fila && <FilaAccion texto={contenido.fila.texto} alTocar={contenido.fila.alTocar} />}
-      {contenido.nota && <p className="text-[14px] text-tinta-suave">{contenido.nota}</p>}
-      {hero.tipo !== 'curso' && <TiempoHoy aTiempo={(m) => rutaEntrenarHoy({ minutos: m })} aZona={rutaEntrenarHoy()} />}
-
-      <Mosaico
-        estaSemana={cifras.estaSemana}
-        seguidas={cifras.seguidas}
-        cuota={cuota}
-        plan={sesion?.demo ? SOCIO_DEMO.plan : null}
-        fotoDeSesion={(s) => fotoDeSesion(s, asignaciones.data ?? [])}
-        historial={sesionesSemana}
-        hoy={hoy}
-        rutas={{ progreso: '/cliente/progreso', perfil: '/cliente/perfil', resumen: rutaResumen }}
-      />
+      {contenido.nota && <p className="px-1 text-[14px] text-tinta-suave">{contenido.nota}</p>}
       {cuota && cuota < hoyISO && <AvisoCuota vence={cuota} />}
+
+      {hero.tipo !== 'curso' && (
+        <div className="pt-3">
+          <HoyOtraCosa aZona={(z) => rutaEntrenarHoy({ zonas: [z] })} aTodo={rutaEntrenarHoy()} />
+        </div>
+      )}
+
+      <div className="pt-3">
+        <ProgresoInicio
+          estaSemana={cifras.estaSemana}
+          seguidas={cifras.seguidas}
+          historial={sesionesSemana}
+          hoy={hoy}
+          fotoDeSesion={(s) => fotoDeSesion(s, asignaciones.data ?? [])}
+          rutas={{ progreso: '/cliente/progreso', resumen: rutaResumen }}
+        />
+      </div>
 
       {conProfe && (
         <SeccionSesionesHibridas

@@ -21,10 +21,10 @@ export function HoyOtraCosa({ aZona, aTodo, circulos = false }: { aZona: (z: Zon
   return (
     <section aria-labelledby="titulo-otra-cosa">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 id="titulo-otra-cosa" className="text-[20px] font-semibold tracking-[-0.02em]">
+        <h2 id="titulo-otra-cosa" className="px-1 font-display text-[22px] font-normal">
           ¿Hoy otra cosa?
         </h2>
-        <Link to={aTodo} className="inline-flex h-11 items-center text-[15px] text-tinta underline underline-offset-4">
+        <Link to={aTodo} className="inline-flex h-11 items-center px-1 text-[14px] font-medium text-marca-elegido">
           Ver todo
         </Link>
       </div>
@@ -53,16 +53,16 @@ export function HoyOtraCosa({ aZona, aTodo, circulos = false }: { aZona: (z: Zon
       ) : (
         <ul className="-mx-4 mt-1 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
           {top.map((z) => (
-            <li key={z.id} className="w-[124px] shrink-0 snap-start">
+            <li key={z.id} className="w-[136px] shrink-0 snap-start">
               <Link to={aZona(z.id)} className="block rounded-[16px] active:opacity-80">
                 <FotoDeEntrenamiento
                   categoria={ZONA_FOTO[z.id]}
                   fotoPropia={null}
                   alt=""
                   decorativa
-                  sizes="124px"
+                  sizes="136px"
                   velo
-                  className="flex aspect-[4/5] flex-col justify-end rounded-[16px] p-3 text-white"
+                  className="flex h-[156px] flex-col justify-end rounded-[18px] p-3 text-white"
                 >
                   <span className="block truncate text-[16px] font-semibold">{z.texto}</span>
                   <span className="block text-[13px] text-white/85">

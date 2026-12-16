@@ -11,25 +11,25 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     expect(errores).toEqual([])
   })
 
-  test('lo de hoy en una hoja blanca: «Empezar» negro y «Ver rutina» al lado, de la misma altura', async ({ page }) => {
+  test('lo de hoy en una foto: «Empezar» y «Ver rutina» al lado, de la misma altura', async ({ page }) => {
     const portada = page.locator('section[aria-labelledby="titulo-portada"]')
     await expect(portada.getByText(/día \d de \d$/i)).toBeVisible()
     await expect(page.getByTestId('datos-portada')).toHaveText(/^Fuerza · \d+ min · \d+ ejercicios$/)
-    expect(await portada.evaluate((s) => getComputedStyle(s).backgroundColor)).toBe('rgb(255, 255, 255)')
+    await expect(portada.locator('img').first()).toBeVisible()
     const empezar = await portada.getByRole('button', { name: 'Empezar' }).boundingBox()
     const ver = await portada.getByRole('button', { name: 'Ver rutina' }).boundingBox()
-    expect(empezar!.height).toBeGreaterThanOrEqual(46)
+    expect(empezar!.height).toBeGreaterThanOrEqual(44)
     expect(Math.abs(empezar!.height - ver!.height)).toBeLessThan(1)
     expect(Math.abs(empezar!.y - ver!.y)).toBeLessThan(1)
   })
 
-  test('el mosaico lleva a Progreso y al último entrenamiento (sin la pieza de Acceso)', async ({ page }) => {
-    await expect(page.getByRole('link', { name: /^Esta semana/ })).toBeVisible()
-    await expect(page.getByRole('link', { name: /^Acceso.+QR/ })).toHaveCount(0)
-    await page.getByRole('link', { name: /^Progreso.+semana/ }).click()
+  test('Tu progreso lleva a Progreso y al último entrenamiento; la cuota, al perfil', async ({ page }) => {
+    await expect(page.getByRole('list', { name: 'Esta semana' }).getByRole('listitem')).toHaveCount(7)
+    await expect(page.getByRole('link', { name: /^Cuota al día · quedan \d+ días$/ })).toBeVisible()
+    await page.getByRole('link', { name: /^Esta semana/ }).click()
     await expect(page.getByRole('heading', { name: 'Progreso', level: 1 })).toBeVisible()
     await page.goBack()
-    await page.getByRole('link', { name: /^Último/ }).click()
+    await page.getByRole('link', { name: /^Tu último entrenamiento/ }).click()
     await expect(page).toHaveURL(/\/cliente\/resumen\//)
   })
 
@@ -43,7 +43,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Volver' }).click()
     await expect(page).toHaveURL(/\/cliente$/)
-    await expect(page.getByRole('heading', { level: 1, name: /^Hola, / })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)$/i })).toBeVisible()
   })
 
   test('en el detalle, el botón fijo no tapa el último ejercicio y la ficha se abre y cierra', async ({ page }) => {
@@ -76,8 +76,8 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     await expect(nav.getByRole('link')).toHaveCount(5)
 
     // Lo último de Inicio queda por encima de la barra al bajar del todo (ya cargado todo).
-    await expect(page.getByRole('region', { name: '¿Cuánto tiempo tenés hoy?' })).toBeVisible()
-    const ultimo = page.getByRole('region', { name: 'Mi programa' }).getByRole('button', { name: /Movilidad/ })
+    await expect(page.getByRole('region', { name: '¿Hoy otra cosa?' })).toBeVisible()
+    const ultimo = page.getByRole('region', { name: 'Mi programa' }).getByRole('button').last()
     await expect
       .poll(async () => {
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
@@ -92,7 +92,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     await nav.getByRole('link', { name: 'Perfil' }).click()
     await expect(page.getByRole('heading', { name: 'Martín Suárez' })).toBeVisible()
     await nav.getByRole('link', { name: 'Inicio' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: /^Hola, / })).toBeVisible()
+    await expect(page.getByText(/^Hola, /)).toBeVisible()
   })
 
   test('sin conexión lo indica', async ({ page, context }) => {
@@ -124,7 +124,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
       await nav.getByRole('link', { name: 'Perfil' }).click()
       await page.getByRole('radio', { name: opcion }).click()
       await nav.getByRole('link', { name: 'Inicio' }).click()
-      await expect(page.getByRole('region', { name: '¿Cuánto tiempo tenés hoy?' })).toBeVisible()
+      await expect(page.getByRole('region', { name: '¿Hoy otra cosa?' })).toBeVisible()
       await page.waitForLoadState('networkidle')
       const rotas = await page.evaluate(() =>
         [...document.images].filter((img) => img.complete && img.naturalWidth === 0).map((img) => img.src),
@@ -140,7 +140,7 @@ test.describe('Fechas con el navegador en inglés', () => {
   test('días y fechas siguen en español', async ({ page }) => {
     await page.goto('/cliente')
     await expect(page.locator('section[aria-labelledby="titulo-portada"]')).toBeVisible()
-    await expect(page.getByText(/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo), \d+ de \w+$/i)).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)$/i })).toBeVisible()
     await expect(page.locator('body')).not.toContainText(/\b(Monday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun|Done)\b/)
   })
 })
