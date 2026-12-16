@@ -11,6 +11,7 @@ import type { FotoEntrenamiento } from '@/features/imagenes/biblioteca'
 import { useFotoDeEjercicio } from '@/features/imagenes/preferencia'
 import { cn } from '@/lib/cn'
 import { textoCarga, textoDescanso, textoRepeticiones } from './formato'
+import { useBarraDeEstado } from '@/lib/use-nativo'
 
 interface Props {
   /** Los ejercicios del día, en orden. */
@@ -33,6 +34,8 @@ interface Props {
  * Ocupa toda la pantalla: no se ve la rutina de atrás.
  */
 export function FichaEjercicio({ ejercicios, inicial, alCerrar, aFicha, hechos }: Props) {
+  // En el iPhone: la hora y la batería en blanco sobre la foto (o el azul) de arriba.
+  useBarraDeEstado('clara')
   const [indice, setIndice] = React.useState(() => Math.min(Math.max(inicial, 0), Math.max(ejercicios.length - 1, 0)))
   const e = ejercicios[indice]
   const total = ejercicios.length

@@ -32,7 +32,7 @@ const reglaImports = (patrones, mensaje, paquetes = []) => ({
 })
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'playwright-report', 'test-results', 'coverage'] },
+  { ignores: ['dist', 'dist-pagina', 'dist-ios', 'ios', 'node_modules', 'playwright-report', 'test-results', 'coverage'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

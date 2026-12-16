@@ -67,8 +67,8 @@ test.describe('Resumen del entrenamiento (modo demostración)', () => {
     await expect(portada.getByText(/^Hecho hoy · \d\d:\d\d$/)).toBeVisible()
     await expect(portada.getByRole('heading', { name: 'Torso' })).toBeVisible()
     await expect(page.getByRole('button', { name: /^Próximo: / })).toBeVisible()
-    // El último entrenamiento del mosaico es el de hoy.
-    await expect(page.getByRole('link', { name: /^Último\s*Torso/ })).toBeVisible()
+    // «Tu progreso»: el último entrenamiento es el de hoy.
+    await expect(page.getByRole('link', { name: /^Tu último entrenamiento · hoy\s*Torso/ })).toBeVisible()
     await portada.getByRole('button', { name: 'Ver resumen' }).click()
     await expect(page).toHaveURL(resumen)
     await expect(page.getByRole('heading', { name: 'Ejercicios', exact: true })).toBeVisible()

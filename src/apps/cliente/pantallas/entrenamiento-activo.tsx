@@ -15,6 +15,8 @@ import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { FichaEjercicio } from '@/features/ejercicios/ficha-ejercicio'
 import { DemostracionEjercicio } from '@/features/sesiones/entrenamiento/demostracion'
 import { TarjetaDescanso } from '@/features/sesiones/entrenamiento/descanso'
+import { vibrar } from '@/lib/nativo'
+import { useAvisoDescanso, useBarraDeEstado, usePantallaPrendida } from '@/lib/use-nativo'
 import { type EstadoFila } from '@/features/sesiones/entrenamiento/fila-serie'
 import { SerieAbierta, SerieCerrada } from '@/features/sesiones/entrenamiento/serie-abierta'
 import { useHistorial } from '@/features/sesiones/usar-historial'
@@ -162,6 +164,15 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
 
   const terminarDescanso = React.useCallback(() => despachar({ tipo: 'descanso.terminar' }), [despachar])
 
+  // En el iPhone: la pantalla no se apaga mientras entrena, y si bloquea el celular el fin del descanso avisa.
+  usePantallaPrendida(sesion?.estado === 'en_curso')
+  useBarraDeEstado('clara')
+  const siguiente = sesion?.descanso?.proxima
+  const textoAviso = siguiente
+    ? `Va la serie ${siguiente.serieNumero}${siguiente.ejercicioIndice !== actual ? ` de ${sesion?.ejercicios[siguiente.ejercicioIndice]?.nombre ?? 'el próximo ejercicio'}` : ''}.`
+    : 'Seguí con la próxima serie.'
+  useAvisoDescanso({ terminaEn: sesion?.descanso?.terminaEn ?? null, pausado: sesion?.pausada ?? false, texto: textoAviso })
+
   if (estado.tipo === 'error') {
     return (
       <div className="pt-6">
@@ -207,6 +218,7 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
   })()
 
   const finalizar = async () => {
+    void vibrar('exito')
     despachar({ tipo: 'sesion.finalizar' })
     await esperarGuardado()
     navegar(rutaResumen(sesion.id), { replace: true })
@@ -227,6 +239,7 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
   const abiertaNum = abierta ?? enCurso ?? ejercicio.series.find((x) => x.estado === 'pendiente')?.numero ?? null
   const serieAbierta = ejercicio.series.find((x) => x.numero === abiertaNum) ?? null
   const confirmar = (n: number) => {
+    void vibrar('suave')
     accion({ tipo: 'serie.confirmar', ejercicio: actual, serie: n })
     setAbierta(null)
   }

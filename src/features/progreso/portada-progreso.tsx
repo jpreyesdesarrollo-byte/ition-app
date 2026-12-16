@@ -10,6 +10,7 @@ import { rutinaPrincipal } from '@/features/inicio/hero'
 import { ETIQUETA_SENSACION } from '@/features/sesiones/resumen/componentes'
 import { cn } from '@/lib/cn'
 import { aFechaISO, cuandoEs, desdeFechaISO, nombreDiaCorto } from '@/lib/fechas'
+import { useBarraDeEstado } from '@/lib/use-nativo'
 
 interface Props {
   historial: readonly SesionActiva[]
@@ -24,6 +25,8 @@ interface Props {
  * Solo se muestra con historial: sin datos no hay portada con ceros.
  */
 export function PortadaProgreso({ historial, asignaciones, hoy, rutaResumen }: Props) {
+  // En el iPhone: la hora y la batería en blanco sobre la foto (o el azul) de arriba.
+  useBarraDeEstado('clara')
   const hoyISO = aFechaISO(hoy)
   const mes = resumenDelMes(historial, hoy)
   const racha = rachaSemanas(

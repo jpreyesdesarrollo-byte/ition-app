@@ -17,9 +17,9 @@ test.describe('Piel nueva', () => {
     await expect(titulo).toBeVisible()
     expect(await titulo.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"?Jost/)
 
-    const verRutina = page.getByRole('button', { name: 'Ver rutina' })
+    // Inicio F2: sobre la foto, el principal es la pastilla blanca (el secundario va de vidrio).
+    const verRutina = page.locator('section[aria-labelledby="titulo-portada"]').getByRole('button', { name: 'Empezar' })
     await expect(verRutina).toBeVisible()
-    // Sobre la foto de Inicio, la pastilla es blanca; el botón negro va en las pantallas de fondo claro.
     expect(await verRutina.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 255, 255)')
     expect(parseFloat(await verRutina.evaluate((e) => getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(20)
 

@@ -8,6 +8,9 @@ import { contraLaVezPasada, resumenDeSesion } from '@/domain/resumen'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { BloqueResumen, ComoTeSentiste, EjerciciosRealizados } from '@/features/sesiones/resumen/componentes'
 import { useGuardarSensacion, useSesionTerminada } from '@/features/sesiones/usar-sesion-terminada'
+import { compartir, esApp } from '@/lib/nativo'
+import { useBarraDeEstado } from '@/lib/use-nativo'
+import { textoParaCompartir } from '@/features/sesiones/resumen/compartir'
 
 /**
  * Resumen de un entrenamiento terminado: lo que se registró, sin agregar
@@ -39,6 +42,8 @@ function Contenido() {
   const { sesion, historial, cargando, error, reintentar } = useSesionTerminada(cliente.data?.id, sesionId)
   const guardarSensacion = useGuardarSensacion()
   const navegar = useNavigate()
+  useBarraDeEstado('clara')
+  const puedeCompartir = esApp() || typeof navigator.share === 'function'
   const resumen = React.useMemo(() => (sesion ? resumenDeSesion(sesion, historial) : null), [sesion, historial])
   const comparaciones = React.useMemo(() => (sesion ? contraLaVezPasada(sesion, historial) : new Map()), [sesion, historial])
 
@@ -83,11 +88,20 @@ function Contenido() {
       </div>
 
       <div className="fixed inset-x-0 bottom-0 z-40 bg-[linear-gradient(to_top,var(--fondo)_70%,transparent)] pt-5 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
-        <div className="mx-auto max-w-[480px] px-4">
+        <div className="mx-auto flex max-w-[480px] gap-2 px-4">
+          {puedeCompartir && (
+            <button
+              type="button"
+              onClick={() => void compartir({ titulo: sesion.rutina, texto: textoParaCompartir(sesion.rutina, resumen) })}
+              className="h-12 flex-1 rounded-full border border-linea-fuerte bg-tarjeta text-[16px] font-medium"
+            >
+              Compartir
+            </button>
+          )}
           <button
             type="button"
             onClick={() => navegar('/cliente')}
-            className="h-12 w-full rounded-full bg-accion text-[16px] font-medium text-accion-texto transition-colors hover:bg-accion-hover"
+            className="h-12 flex-1 rounded-full bg-accion text-[16px] font-medium text-accion-texto transition-colors hover:bg-accion-hover"
           >
             Volver al inicio
           </button>

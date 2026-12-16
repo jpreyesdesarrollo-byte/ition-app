@@ -14,6 +14,7 @@ import { PERIODOS } from '@/features/progreso/componentes'
 import { textoNumero } from '@/features/progreso/formato'
 import { useHistorial } from '@/features/sesiones/usar-historial'
 import { rutaEntrenamientos, rutaResumen } from '../rutas'
+import { useBarraDeEstado } from '@/lib/use-nativo'
 
 const PERIODO_INICIAL: Periodo = '3m'
 const TODOS = 'todos'
@@ -25,6 +26,8 @@ const TODOS = 'todos'
  * tocar uno abre su resumen.
  */
 export default function Historial() {
+  // En el iPhone: la hora y la batería en blanco sobre la foto (o el azul) de arriba.
+  useBarraDeEstado('clara')
   const navegar = useNavigate()
   const ubicacion = useLocation()
   const { sesion } = useSesion()

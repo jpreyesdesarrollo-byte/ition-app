@@ -7,6 +7,7 @@ import { useEnLinea } from '@/core/ui/usar-en-linea'
 import type { CategoriaEntrenamiento } from '@/domain/modelos'
 import { useFotoDeCategoria } from '@/features/imagenes/preferencia'
 import { cn } from '@/lib/cn'
+import { useBarraDeEstado } from '@/lib/use-nativo'
 
 /**
  * Pantalla de un paso, a pantalla completa (lienzo «Pasos con foto», versión 1):
@@ -31,6 +32,8 @@ export function PantallaPaso({
   pie?: React.ReactNode
   children: React.ReactNode
 }) {
+  // En el iPhone: la hora y la batería en blanco sobre la foto (o el azul) de arriba.
+  useBarraDeEstado('clara')
   const enLinea = useEnLinea()
   const { pathname, key } = useLocation()
   const navegar = useNavigate()

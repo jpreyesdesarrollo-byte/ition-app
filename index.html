@@ -68,6 +68,7 @@
           try { sessionStorage.setItem('ition-carga', '1') } catch (e) {}
           telon.classList.add('saliendo')
           d.classList.remove('cargando')
+          window.dispatchEvent(new Event('ition-carga-fin'))
           // La app se abre en un círculo desde el centro: el telón se agujerea.
           var fin = Math.hypot(innerWidth, innerHeight), dur = 900, t1 = performance.now()
           var paso = function (t) {

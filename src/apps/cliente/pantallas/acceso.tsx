@@ -8,6 +8,7 @@ import { cuotaDeLaDemo, SOCIO_DEMO } from '@/demo/socio'
 import { diaBarraMes } from '@/features/inicio/cifras'
 import { cn } from '@/lib/cn'
 import { aFechaISO } from '@/lib/fechas'
+import { useBrilloAlMaximo } from '@/lib/use-nativo'
 
 /** Credencial de ejemplo: en la app real la da la base con `mi_qr()`. */
 const CREDENCIAL_DEMO = 'demo-0173'
@@ -24,6 +25,8 @@ function useAhora(intervaloMs: number) {
 /** Acceso al club: el QR que se muestra en el lector de la entrada, renovado cada 30 s. */
 export default function Acceso() {
   const { sesion } = useSesion()
+  // En el iPhone, el brillo al máximo para que el lector de la entrada lo tome rápido.
+  useBrilloAlMaximo()
   const ahora = useAhora(1000)
   const { ventana, segundosRestantes } = ventanaQr(ahora)
   const [svg, setSvg] = React.useState<string | null>(null)

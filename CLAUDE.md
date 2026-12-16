@@ -281,3 +281,25 @@ Lienzo «App · Inicio E1, arriba y abajo de nuevo»: Juan Pablo eligió la F2. 
   no mientras entrena), «Tu progreso» (`progreso-inicio.tsx`: esta semana sobre la meta, semanas seguidas
   con el récord de 90 días, y el último entrenamiento en una foto) y Mi programa. Se fueron el mosaico y
   «¿Cuánto tiempo tenés hoy?».
+
+## App de iPhone con Capacitor (16/12/2026)
+
+La misma app, envuelta con Capacitor 9 (`capacitor.config.ts`, proyecto en `ios/` con Swift Package
+Manager, sin CocoaPods). Se publica como actualización de «Ition Gym», que ITION ya tiene en App Store
+Connect (cuenta de ITION GYM SAS, equipo `8H7N7Z6G8V`): versión **12.0** (la publicada es la 11.1.5).
+**El `appId` / `PRODUCT_BUNDLE_IDENTIFIER` provisorio (`uy.com.automatia.ition`) se cambia por el
+Bundle ID de «Ition Gym»** en `capacitor.config.ts` y en `ios/App/App.xcodeproj/project.pbxproj`.
+- *Construir:* `npm run build:ios` (demo, rutas con `#`, `dist-ios` sin el panel anterior) y
+  `npx cap sync ios` (la CLI de Capacitor 9 pide Node 24: acá `npx -y node@24 node_modules/@capacitor/cli/bin/capacitor sync ios`).
+- *Lo del teléfono* (`src/lib/nativo.ts`, ganchos en `use-nativo.ts`; en la web no hacen nada):
+  vibración al hacer una serie, al terminar y al fin del descanso; pantalla prendida mientras entrena;
+  aviso del descanso con el celular bloqueado (se programa solo si la app queda de fondo); brillo al
+  máximo en Acceso; «Compartir» en el resumen (`features/sesiones/resumen/compartir.ts`); la hora y la
+  batería en blanco sobre fotos y el azul (`useBarraDeEstado('clara')`) y durante el telón de carga
+  (`telonDeCarga`, evento `ition-carga-fin` de `index.html`).
+- *Ícono y pantalla de inicio:* `node scripts/ios/generar-imagenes.mjs` (isotipo «iT» trazado a mano
+  sobre el azul; cuando ITION pase el logo oficial, se cambia ahí).
+- *GitHub* (`.github/workflows/ios.yml`, Mac `macos-26`): en cada cambio la compila para el simulador sin
+  firmar; a mano («Run workflow», «Subir a TestFlight») la firma con la clave de la API de App Store
+  Connect y la sube a TestFlight. Secretos que carga Juan Pablo: `APP_STORE_KEY_ID`,
+  `APP_STORE_ISSUER_ID`, `APP_STORE_KEY_P8`. Subir a TestFlight no la publica para los socios.

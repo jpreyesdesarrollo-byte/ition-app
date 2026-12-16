@@ -40,7 +40,7 @@ export function ProgresoInicio({ estaSemana, seguidas, historial, hoy, fotoDeSes
       </h2>
       <div className="flex gap-2.5">
         <Link to={rutas.progreso} className={hoja}>
-          <span className="block text-[13px] text-tinta-suave">Esta semana</span>
+          <span className="block truncate text-[clamp(11.5px,3.6vw,13px)] text-tinta-suave">Esta semana</span>
           <span className="mt-1 block font-display text-[40px] leading-[1.05] font-extralight tabular-nums">
             {estaSemana.hechos}
             {meta != null ? <span className="text-[22px] text-tinta-tenue"> / {meta}</span> : <span className="ml-1.5 font-sans text-[13px] text-tinta-suave">entrenamientos</span>}
@@ -52,7 +52,7 @@ export function ProgresoInicio({ estaSemana, seguidas, historial, hoy, fotoDeSes
           )}
         </Link>
         <Link to={rutas.progreso} className={hoja}>
-          <span className="block text-[13px] text-tinta-suave">Semanas seguidas</span>
+          <span className="block truncate text-[clamp(11.5px,3.6vw,13px)] text-tinta-suave">Semanas seguidas</span>
           <span className="mt-1 block font-display text-[40px] leading-[1.05] font-extralight tabular-nums">{seguidas ?? 0}</span>
           <span className="mt-1 block truncate text-[12.5px] text-tinta-suave">
             {record ? `Récord: ${record.nombre} ${textoValor(record.valor, record.unidad)}` : seguidas ? 'Seguí así' : 'Empieza esta semana'}
@@ -71,7 +71,7 @@ export function ProgresoInicio({ estaSemana, seguidas, historial, hoy, fotoDeSes
           >
             <span aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_42_53/0.9),rgb(11_42_53/0.35)_80%)]" />
             <span className="min-w-0 flex-1">
-              <span className="block text-[12px] text-white/85 first-letter:uppercase">Tu último entrenamiento · {cuando(ultimo.fechaReal, hoy)}</span>
+              <span className="block truncate text-[12px] text-white/85 first-letter:uppercase">Tu último entrenamiento · {cuando(ultimo.fechaReal, hoy)}</span>
               <span className="mt-0.5 block truncate font-display text-[22px] font-light">{ultimo.sesion.rutina}</span>
               <span className="mt-0.5 block text-[12.5px] text-white/85">
                 {[ultimo.duracionMs ? textoTiempo(ultimo.duracionMs) : null, series ? `${series} ${series === 1 ? 'serie' : 'series'}` : null].filter(Boolean).join(' · ')}

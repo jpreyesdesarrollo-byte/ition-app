@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { BedDouble } from 'lucide-react'
 import { descansoRestanteMs, type SesionActiva } from '@/domain/sesion-activa'
+import { vibrar } from '@/lib/nativo'
 
 interface Props {
   sesion: SesionActiva
@@ -55,11 +56,7 @@ export function TarjetaDescanso({ sesion, proxima, alAjustar, alOmitir, alTermin
   React.useEffect(() => {
     if (enPausa || restante > 0 || termino.current) return
     termino.current = true
-    try {
-      navigator.vibrate?.([120, 80, 120])
-    } catch {
-      // Sin vibración: no pasa nada.
-    }
+    void vibrar('aviso')
     alTerminar()
   }, [restante, enPausa, alTerminar])
 
