@@ -2,11 +2,11 @@ import type { CapacitorConfig } from '@capacitor/cli'
 
 /**
  * La app del socio para iPhone (Capacitor). Es la misma app web, construida en `dist-ios`
- * con `npm run build:ios`. El Bundle ID tiene que ser el de la app «Ition Gym» que ITION
- * ya tiene en App Store Connect, así sale como actualización de esa.
+ * con `npm run build:ios`. El Bundle ID es el de la app «Ition Gym» que ITION ya tiene en
+ * App Store Connect (ID de Apple 6758112741), así sale como actualización de esa.
  */
 const config: CapacitorConfig = {
-  appId: 'uy.com.automatia.ition',
+  appId: 'com.app.itiongym',
   appName: 'ITION',
   webDir: 'dist-ios',
   backgroundColor: '#081c22',

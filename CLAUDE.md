@@ -287,8 +287,8 @@ Lienzo «App · Inicio E1, arriba y abajo de nuevo»: Juan Pablo eligió la F2. 
 La misma app, envuelta con Capacitor 9 (`capacitor.config.ts`, proyecto en `ios/` con Swift Package
 Manager, sin CocoaPods). Se publica como actualización de «Ition Gym», que ITION ya tiene en App Store
 Connect (cuenta de ITION GYM SAS, equipo `8H7N7Z6G8V`): versión **12.0** (la publicada es la 11.1.5).
-**El `appId` / `PRODUCT_BUNDLE_IDENTIFIER` provisorio (`uy.com.automatia.ition`) se cambia por el
-Bundle ID de «Ition Gym»** en `capacitor.config.ts` y en `ios/App/App.xcodeproj/project.pbxproj`.
+Bundle ID `com.app.itiongym` (el de «Ition Gym», ID de Apple 6758112741) en `capacitor.config.ts` y en
+`ios/App/App.xcodeproj/project.pbxproj`: tiene que ser ese para salir como actualización.
 - *Construir:* `npm run build:ios` (demo, rutas con `#`, `dist-ios` sin el panel anterior) y
   `npx cap sync ios` (la CLI de Capacitor 9 pide Node 24: acá `npx -y node@24 node_modules/@capacitor/cli/bin/capacitor sync ios`).
 - *Lo del teléfono* (`src/lib/nativo.ts`, ganchos en `use-nativo.ts`; en la web no hacen nada):
