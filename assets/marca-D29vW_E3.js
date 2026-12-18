@@ -1,0 +1,1 @@
+import{v as e}from"./fechas-C0MyGRzq.js";var t={nombre:`ITION`,nombreCompleto:`ITION Fitness Club`,colorTema:`#ffffff`,fotoRespaldo:e(`/media/respaldo.webp`)};export{t};

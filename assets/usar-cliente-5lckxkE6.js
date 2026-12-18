@@ -1,0 +1,1 @@
+import{a as e}from"./preferencia-CquHtE0Z.js";import{p as t}from"./index-D3vsckeO.js";var n={delPerfil:e=>[`clientes`,`del-perfil`,e]};function r(r){let{clientes:i}=t();return e({queryKey:n.delPerfil(r),queryFn:()=>i.clienteDelPerfil(r)})}export{r as t};

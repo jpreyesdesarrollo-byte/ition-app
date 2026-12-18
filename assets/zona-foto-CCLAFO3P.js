@@ -1,0 +1,1 @@
+var e={piernas:`fuerza-tren-inferior`,gluteos:`fuerza-tren-inferior`,pecho:`fuerza-tren-superior`,espalda:`fuerza-tren-superior`,hombros:`fuerza-tren-superior`,brazos:`fuerza-tren-superior`,core:`fuerza-cuerpo-completo`,cardio:`fuerza-cuerpo-completo`,movilidad:`movilidad`};export{e as t};
