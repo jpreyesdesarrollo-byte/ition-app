@@ -297,8 +297,8 @@ Bundle ID `com.app.itiongym` (el de «Ition Gym», ID de Apple 6758112741) en `c
   máximo en Acceso; «Compartir» en el resumen (`features/sesiones/resumen/compartir.ts`); la hora y la
   batería en blanco sobre fotos y el azul (`useBarraDeEstado('clara')`) y durante el telón de carga
   (`telonDeCarga`, evento `ition-carga-fin` de `index.html`).
-- *Ícono y pantalla de inicio:* `node scripts/ios/generar-imagenes.mjs` (isotipo «iT» trazado a mano
-  sobre el azul; cuando ITION pase el logo oficial, se cambia ahí).
+- *Ícono y pantalla de inicio:* `node scripts/ios/generar-imagenes.mjs` (elegido el 18/12: el «iT» blanco sobre
+  casi negro, con el punto y la línea en turquesa; lienzo «App · Ícono nuevo»).
 - *GitHub* (`.github/workflows/ios.yml`, Mac `macos-26`): en cada cambio la compila para el simulador sin
   firmar; a mano («Run workflow», «Subir a TestFlight») la firma con la clave de la API de App Store
   Connect y la sube a TestFlight. Secretos que carga Juan Pablo: `APP_STORE_KEY_ID`,
