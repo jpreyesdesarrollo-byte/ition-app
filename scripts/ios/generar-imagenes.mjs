@@ -1,6 +1,7 @@
 // Ícono de la app (1024 px, sin transparencia) y pantalla de inicio nativa del iPhone.
 // El ícono (elegido el 18/12, lienzo «App · Ícono nuevo»): el «iT» de ITION en blanco sobre casi negro,
 // con el punto y la línea en turquesa. Para rehacerlo: node scripts/ios/generar-imagenes.mjs
+import { writeFileSync } from 'node:fs'
 import sharp from 'sharp'
 
 const ICONO = 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png'
@@ -25,4 +26,10 @@ await sharp(Buffer.from(icono)).flatten({ background: '#081A1F' }).png().toFile(
 for (const ruta of SPLASH) {
   await sharp({ create: { width: 2732, height: 2732, channels: 3, background: '#081c22' } }).png().toFile(ruta)
 }
-console.log('ícono y pantalla de inicio listos')
+// La app web usa el mismo ícono: favicon (con las puntas redondeadas) y los del celular al
+// agregarla a la pantalla de inicio (el iPhone las redondea solo).
+writeFileSync('public/favicon.svg', icono.replace('<rect width="1024" height="1024" fill="url(#f)"/>', '<rect width="1024" height="1024" rx="230" fill="url(#f)"/>'))
+for (const [ruta, px] of [['public/icono-180.png', 180], ['public/icono-192.png', 192], ['public/icono-512.png', 512]]) {
+  await sharp(Buffer.from(icono)).resize(px, px).flatten({ background: '#081A1F' }).png().toFile(ruta)
+}
+console.log('ícono (iPhone y web) y pantalla de inicio listos')
