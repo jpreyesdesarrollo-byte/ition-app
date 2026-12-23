@@ -130,6 +130,10 @@
 
   --animate-aparecer: aparecer 520ms var(--curva) both;
   --animate-deslizar: deslizar 360ms var(--curva) both;
+  /* Tacto de iPhone: cómo entra cada pantalla (necesita `position: relative`, ver PantallaAnimada). */
+  --animate-entrar-adelante: entrar-adelante 300ms var(--curva) backwards;
+  --animate-entrar-atras: entrar-fundido 200ms ease-out backwards;
+  --animate-entrar-fundido: entrar-fundido 180ms ease-out backwards;
   /* Logro al terminar un entrenamiento: aparece el círculo y se dibuja el check (~1 s en total). */
   --animate-logro-circulo: logro-circulo 420ms var(--curva) both;
   --animate-logro-halo: logro-halo 700ms var(--curva) 120ms both;
@@ -171,6 +175,19 @@
     }
     to {
       stroke-dashoffset: 0;
+    }
+  }
+  /* Con `left` y no con transform: un transform haría que los `position: fixed` de adentro (el
+     botón de abajo, el fondo con foto) se muevan con la pantalla en vez de quedar en su lugar. */
+  @keyframes entrar-adelante {
+    from {
+      opacity: 0;
+      left: 28px;
+    }
+  }
+  @keyframes entrar-fundido {
+    from {
+      opacity: 0;
     }
   }
   @keyframes deslizar {

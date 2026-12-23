@@ -5,6 +5,8 @@ import { BarraInferior, type ItemNavegacion } from '@/core/ui/barra-inferior'
 import { AvisoSinConexion, EstadoCarga } from '@/core/ui/estados'
 import { LimiteErrores } from '@/core/ui/limite-errores'
 import { useEnLinea } from '@/core/ui/usar-en-linea'
+import { PantallaAnimada } from '@/core/tacto/pantalla-animada'
+import { esPestana } from './pestanas'
 
 const NAVEGACION: ItemNavegacion[] = [
   { a: '/cliente', etiqueta: 'Inicio', icono: House, exacta: true, rellenoActivo: true },
@@ -30,7 +32,9 @@ export default function LayoutCliente() {
         <main className="pb-nav pt-4">
           <LimiteErrores clave={pathname}>
             <React.Suspense fallback={<EstadoCarga />}>
-              <Outlet />
+              <PantallaAnimada clave={pathname} aPestana={esPestana(pathname)}>
+                <Outlet />
+              </PantallaAnimada>
             </React.Suspense>
           </LimiteErrores>
         </main>

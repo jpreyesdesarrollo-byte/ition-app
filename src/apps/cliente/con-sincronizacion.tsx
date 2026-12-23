@@ -1,6 +1,8 @@
 import * as React from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Outlet, useLocation } from 'react-router'
+import { PantallaAnimada } from '@/core/tacto/pantalla-animada'
+import { dentroDeLaBarra } from './pestanas'
 import { useSesion } from '@/core/auth/contexto'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { useRepositorios } from '@/features/repositorios'
@@ -52,5 +54,12 @@ export default function ConSincronizacion() {
     }
   }, [sincronizar])
 
-  return <Outlet />
+  // Las pantallas de una tarea entran desde la derecha; las de la barra animan adentro del layout
+  // (así la barra no se vuelve a montar).
+  if (dentroDeLaBarra(pathname)) return <Outlet />
+  return (
+    <PantallaAnimada clave={pathname} aPestana={false}>
+      <Outlet />
+    </PantallaAnimada>
+  )
 }
