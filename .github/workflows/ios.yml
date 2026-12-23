@@ -12,7 +12,7 @@ name: App de iPhone
 #   APP_STORE_KEY_P8        el contenido del archivo AuthKey_XXXX.p8, entero
 # Variable del repositorio (no es secreta: es la clave publicable de la base):
 #   SUPABASE_PUBLISHABLE_KEY  la «anon public» o «publishable» del proyecto Ition en Supabase.
-#   Sin ella, la compilación del simulador usa la demostración y TestFlight no se sube.
+#   (También sirve cargada como secreto.) Sin ella, el simulador usa la demostración y TestFlight no se sube.
 
 on:
   push:
@@ -62,7 +62,7 @@ jobs:
       - run: npm ci
       - name: Construir la app web para el iPhone (conectada a la base de ITION)
         env:
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
           SUBE: ${{ github.event_name == 'workflow_dispatch' && inputs.subir }}
         run: |
           if [ -n "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
