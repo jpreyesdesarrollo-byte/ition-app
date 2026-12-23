@@ -28,6 +28,7 @@ export function BarraInferior({ items }: { items: ItemNavegacion[] }) {
             <NavLink
               to={a}
               end={exacta ?? false}
+              data-tacto="seleccion"
               className={({ isActive }) =>
                 cn(
                   'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl text-[11px] font-medium whitespace-nowrap text-white/70 transition-colors duration-200',

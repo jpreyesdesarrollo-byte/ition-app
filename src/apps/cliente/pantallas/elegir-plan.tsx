@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { tocar } from '@/core/tacto/vibrar'
 import { ChevronRight } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
@@ -77,7 +78,7 @@ function Cantidades({ planes }: { planes: ItemCatalogo[] }) {
             const hay = planes.filter((p) => p.dias_semana === n).length
             return (
               <li key={n}>
-                <Link to={rutaElegirPlan(n)} className="block active:opacity-80">
+                <Link to={rutaElegirPlan(n)} data-tacto="seleccion" className="block active:opacity-80">
                   <FilaPaso titulo={dias(n)} dato={<>{hay === 1 ? '1 plan' : `${hay} planes`}<ChevronRight className="size-4" aria-hidden /></>} />
                 </Link>
               </li>
@@ -102,7 +103,7 @@ function PlanesDe({ cantidad, planes, actual }: { cantidad: number; planes: Item
             <ul className="mt-4 space-y-2.5">
               {CANTIDADES.filter((n) => n !== cantidad && planes.some((p) => p.dias_semana === n)).map((n) => (
                 <li key={n}>
-                  <Link to={rutaElegirPlan(n)} replace className="block active:opacity-80">
+                  <Link to={rutaElegirPlan(n)} replace data-tacto="seleccion" className="block active:opacity-80">
                     <FilaPaso titulo={dias(n)} dato={<ChevronRight className="size-4" aria-hidden />} />
                   </Link>
                 </li>
@@ -113,7 +114,7 @@ function PlanesDe({ cantidad, planes, actual }: { cantidad: number; planes: Item
           <ul aria-label="Planes" className="mt-6 space-y-2.5">
             {deEsos.map((p) => (
               <li key={p.id}>
-                <Link to={rutaElegirPlan(cantidad, p.id)} className="block active:opacity-80">
+                <Link to={rutaElegirPlan(cantidad, p.id)} data-tacto="seleccion" className="block active:opacity-80">
                   <FilaPaso
                     titulo={p.nombre}
                     bajada={[NIVEL[p.nivel] ?? p.nivel, p.minutos ? `${p.minutos} min` : null, p.id === actual ? 'Tu plan actual' : null].filter(Boolean).join(' · ')}
@@ -141,10 +142,14 @@ function DetallePlan({ plan, actual, clienteId }: { plan: ItemCatalogo; actual: 
     setError(null)
     elegir.mutate(plan.id, {
       onSuccess: () => {
+        void tocar('confirmacion')
         avisar(`Listo: tu plan es ${plan.nombre}.`)
         navegar('/cliente', { replace: true })
       },
-      onError: (e) => setError(e instanceof Error ? e.message : 'No pudimos guardar tu plan. Probá de nuevo.'),
+      onError: (e) => {
+        void tocar('error')
+        setError(e instanceof Error ? e.message : 'No pudimos guardar tu plan. Probá de nuevo.')
+      },
     })
   }
 

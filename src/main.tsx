@@ -9,6 +9,7 @@ import { initViewportFix } from '@/lib/viewport-fix'
 import { corregirEntrada } from '@/lib/entrada'
 import { recargarPorVersionNueva } from '@/lib/version-nueva'
 import { telonDeCarga } from '@/lib/nativo'
+import { instalarTacto } from '@/core/tacto/vibrar'
 
 corregirEntrada()
 // Una pieza de la versión anterior que ya no está en el servidor: se recarga en la nueva.
@@ -16,6 +17,8 @@ window.addEventListener('vite:preloadError', (evento) => {
   if (recargarPorVersionNueva()) evento.preventDefault()
 })
 initViewportFix()
+// Las vibraciones de lo que se toca (data-tacto), en toda la app.
+instalarTacto()
 // En el iPhone, la hora y la batería en blanco mientras está el telón de carga (oscuro).
 if (document.documentElement.classList.contains('cargando')) {
   void telonDeCarga(true)

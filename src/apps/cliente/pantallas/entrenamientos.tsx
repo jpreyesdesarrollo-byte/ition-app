@@ -310,6 +310,7 @@ function CuantosDias() {
             <Link
               to={rutaElegirPlan(d)}
               aria-label={`${d} días`}
+              data-tacto="seleccion"
               className="flex h-11 items-baseline justify-center gap-1 rounded-full border border-white/45 bg-white/15 pt-[11px] backdrop-blur-md transition-colors active:bg-white active:text-marca"
             >
               <span className="font-display text-[19px] leading-none font-light tabular-nums">{d}</span>

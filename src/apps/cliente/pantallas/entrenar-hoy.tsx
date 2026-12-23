@@ -87,7 +87,7 @@ function PasoZonas({ conteo, minutos }: { conteo: Record<Zona, number>; minutos:
           {ZONAS.filter((z) => conteo[z.id] > 0).map((z) => {
             const elegida = elegidas.includes(z.id)
             return (
-              <button key={z.id} type="button" aria-pressed={elegida} onClick={() => alternar(z.id)} className={cn('flex min-h-[58px] items-center justify-between gap-2 px-3.5', claseOpcionPaso(elegida))}>
+              <button key={z.id} type="button" data-tacto="seleccion" aria-pressed={elegida} onClick={() => alternar(z.id)} className={cn('flex min-h-[58px] items-center justify-between gap-2 px-3.5', claseOpcionPaso(elegida))}>
                 <span className="text-[16px] font-medium">{z.texto}</span>
                 <span className={cn('text-[12px] whitespace-nowrap', elegida ? 'text-tinta-suave' : 'text-white/70')}>
                   {conteo[z.id]} {conteo[z.id] === 1 ? 'rutina' : 'rutinas'}
@@ -122,7 +122,7 @@ function PasoTiempo({ zonas, categoria, minutos: elegido }: { zonas: Zona[]; cat
         <Titulo paso={`Paso 2 de 3 · ${zonasTxt.charAt(0).toUpperCase() + zonasTxt.slice(1)}`} texto="¿Cuánto tiempo tenés?" />
         <div role="radiogroup" aria-label="Tiempo" className="mt-6 grid grid-cols-4 gap-2">
           {TIEMPOS.map((m) => (
-            <button key={m} type="button" role="radio" aria-checked={minutos === m} aria-label={`${m} min`} onClick={() => setMinutos(m)}
+            <button key={m} type="button" data-tacto="seleccion" role="radio" aria-checked={minutos === m} aria-label={`${m} min`} onClick={() => setMinutos(m)}
               className={cn('flex h-[72px] flex-col items-center justify-center', claseOpcionPaso(minutos === m))}>
               <span className="font-display text-[26px] leading-none tabular-nums">{m}</span>
               <span className={cn('mt-1 text-[12px]', minutos === m ? 'text-tinta-suave' : 'text-white/70')}>min</span>
@@ -132,7 +132,7 @@ function PasoTiempo({ zonas, categoria, minutos: elegido }: { zonas: Zona[]; cat
         <h2 className="mt-8 font-display text-[24px] font-light text-white">¿Con qué entrenás?</h2>
         <div role="radiogroup" aria-label="Equipo" className="mt-3 space-y-2.5">
           {EQUIPOS.map((e) => (
-            <button key={e.id} type="button" role="radio" aria-checked={equipo === e.id} onClick={() => setEquipo(e.id)}
+            <button key={e.id} type="button" data-tacto="seleccion" role="radio" aria-checked={equipo === e.id} onClick={() => setEquipo(e.id)}
               className={cn('flex min-h-[66px] w-full items-center justify-between gap-3 px-4 py-3', claseOpcionPaso(equipo === e.id))}>
               <span>
                 <span className="block text-[16px] font-medium">{e.texto}</span>

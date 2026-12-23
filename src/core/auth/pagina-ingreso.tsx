@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { tocar } from '@/core/tacto/vibrar'
 import * as z from 'zod/mini'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useSesion } from './contexto'
@@ -58,6 +59,7 @@ export function PaginaIngreso({ destino }: { destino: string }) {
     setError(null)
     setEnviando(true)
     const { error: fallo } = await verificarCodigo(email, codigo)
+    void tocar(fallo ? 'error' : 'confirmacion')
     setEnviando(false)
     if (fallo) return setError(fallo)
     navegar(destino, { replace: true })

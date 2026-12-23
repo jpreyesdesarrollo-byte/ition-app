@@ -243,6 +243,7 @@ function Flecha({ direccion, disabled, onClick }: { direccion: 'anterior' | 'sig
     <button
       type="button"
       disabled={disabled}
+      data-tacto="seleccion"
       onClick={onClick}
       aria-label={direccion === 'anterior' ? 'Ejercicio anterior' : 'Ejercicio siguiente'}
       className={cn('flex size-11 items-center justify-center rounded-full text-white active:scale-95 disabled:opacity-35', VIDRIO)}
@@ -285,6 +286,7 @@ function Miniatura({ ejercicio: x, numero, actual, hecho, onClick }: { ejercicio
   return (
     <button
       type="button"
+      data-tacto="seleccion"
       onClick={onClick}
       aria-current={actual ? 'true' : undefined}
       aria-label={`${numero}. ${x.ejercicio.nombre}${hecho ? ' (hecho)' : ''}`}

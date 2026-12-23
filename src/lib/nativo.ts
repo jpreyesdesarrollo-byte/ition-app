@@ -24,8 +24,8 @@ const callado = async (fn: () => Promise<unknown>) => {
   }
 }
 
-/** suave: tocar algo (una serie hecha); exito: terminar el entrenamiento; aviso: terminó el descanso. */
-export async function vibrar(tipo: 'suave' | 'exito' | 'aviso'): Promise<void> {
+/** suave: tocar algo (una serie hecha); exito: terminar el entrenamiento; aviso: terminó el descanso; error: algo no se pudo. */
+export async function vibrar(tipo: 'suave' | 'exito' | 'aviso' | 'error'): Promise<void> {
   if (!esApp()) {
     if (tipo === 'aviso') await callado(async () => navigator.vibrate?.([120, 80, 120]))
     return
@@ -33,7 +33,9 @@ export async function vibrar(tipo: 'suave' | 'exito' | 'aviso'): Promise<void> {
   await callado(() =>
     tipo === 'suave'
       ? Haptics.impact({ style: ImpactStyle.Light })
-      : Haptics.notification({ type: tipo === 'exito' ? NotificationType.Success : NotificationType.Warning }),
+      : Haptics.notification({
+          type: tipo === 'exito' ? NotificationType.Success : tipo === 'error' ? NotificationType.Error : NotificationType.Warning,
+        }),
   )
 }
 

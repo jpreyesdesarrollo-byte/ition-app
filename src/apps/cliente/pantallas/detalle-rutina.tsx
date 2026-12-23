@@ -179,6 +179,7 @@ function Contenido() {
                     <Link
                       to={rutaDetalleRutina(asignacion.id, d.id, fecha ?? undefined)}
                       replace
+                      data-tacto="seleccion"
                       aria-current={d.id === dia.id ? 'page' : undefined}
                       className={cn('flex min-h-11 flex-col justify-center rounded-[14px] px-2.5 py-1.5', d.id === dia.id ? 'bg-white text-marca' : VIDRIO)}
                     >
