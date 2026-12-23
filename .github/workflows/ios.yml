@@ -32,6 +32,11 @@ on:
         description: 'Subir a TestFlight'
         type: boolean
         default: true
+      maquina:
+        description: 'Mac de GitHub (si la de Apple Silicon está sin lugar, probar la Intel)'
+        type: choice
+        options: [macos-26, macos-26-intel]
+        default: macos-26
 
 permissions:
   contents: read
@@ -46,7 +51,7 @@ env:
 jobs:
   iphone:
     name: ${{ github.event_name == 'workflow_dispatch' && inputs.subir && 'Compilar, firmar y subir a TestFlight' || 'Compilar para el simulador' }}
-    runs-on: macos-26
+    runs-on: ${{ inputs.maquina || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
