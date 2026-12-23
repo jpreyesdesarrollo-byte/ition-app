@@ -222,6 +222,32 @@
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+    /* Tacto de iPhone: que no delate la web (sin selección de texto ni menú de mantener apretado). */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input,
+  textarea,
+  [contenteditable='true'] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  img {
+    -webkit-user-drag: none;
+  }
+  /* Tacto de iPhone: todo lo que se toca responde igual (con `scale`, que se suma a los transform
+     que ya tenga cada elemento). Lo deshabilitado no se mueve. */
+  a,
+  button,
+  [role='button'],
+  summary {
+    transition-property: scale, opacity, color, background-color, border-color;
+    transition-duration: 140ms;
+    transition-timing-function: var(--curva);
+  }
+  :is(a, button, [role='button'], summary):active:not(:disabled, [aria-disabled='true'], [data-sin-toque]) {
+    scale: 0.97;
   }
   :focus-visible {
     outline: 1.5px solid var(--tinta);
