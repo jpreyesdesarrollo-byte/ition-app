@@ -36,8 +36,8 @@ test.describe('Planes y entrenamientos sueltos', () => {
     await expect(page.getByRole('heading', { name: 'Empuje', exact: true })).toBeVisible()
     await expect(page.getByText('Tu plan · día 1 de 3')).toBeVisible()
 
-    // Una del club, desde «¿Hoy otra cosa?» › «Ver todo»
-    await page.getByRole('region', { name: '¿Hoy otra cosa?' }).getByRole('link', { name: 'Ver todo' }).click()
+    // Una del club, desde la franja «¿Hoy otra cosa?»
+    await page.getByRole('link', { name: /^¿Hoy otra cosa\?/ }).click()
     await page.getByRole('button', { name: /^Cardio/ }).click()
     await page.getByRole('button', { name: 'Seguir · 1 elegido' }).click()
     await page.getByRole('radio', { name: '30 min' }).click()

@@ -76,7 +76,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
     await expect(nav.getByRole('link')).toHaveCount(5)
 
     // Lo último de Inicio queda por encima de la barra al bajar del todo (ya cargado todo).
-    await expect(page.getByRole('region', { name: '¿Hoy otra cosa?' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /^¿Hoy otra cosa\?/ })).toBeVisible()
     const ultimo = page.getByRole('region', { name: 'Mi programa' }).getByRole('button').last()
     await expect
       .poll(async () => {
@@ -124,7 +124,7 @@ test.describe('Inicio del cliente (modo demostración)', () => {
       await nav.getByRole('link', { name: 'Perfil' }).click()
       await page.getByRole('radio', { name: opcion }).click()
       await nav.getByRole('link', { name: 'Inicio' }).click()
-      await expect(page.getByRole('region', { name: '¿Hoy otra cosa?' })).toBeVisible()
+      await expect(page.getByRole('link', { name: /^¿Hoy otra cosa\?/ })).toBeVisible()
       await page.waitForLoadState('networkidle')
       const rotas = await page.evaluate(() =>
         [...document.images].filter((img) => img.complete && img.naturalWidth === 0).map((img) => img.src),

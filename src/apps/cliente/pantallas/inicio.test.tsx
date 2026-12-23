@@ -35,16 +35,15 @@ describe('Inicio del cliente', () => {
     expect(dias[3]).toHaveAttribute('aria-current', 'date')
     // Lo de hoy, en la foto.
     const hoy = await portada('Cuerpo completo')
-    expect(within(hoy).getByText('Te sigue en tu rutina · día 3 de 3')).toBeInTheDocument()
+    // S6: el profe va en la pastilla de lo de hoy.
+    expect(within(hoy).getByText('Rutina de Diego · día 3 de 3')).toBeInTheDocument()
     expect(within(hoy).getByTestId('datos-portada')).toHaveTextContent(/^Fuerza · \d+ min · \d+ ejercicios$/)
     expect(within(hoy).getByRole('button', { name: 'Empezar' })).toBeInTheDocument()
     expect(within(hoy).getByRole('button', { name: 'Ver rutina' })).toBeInTheDocument()
-    // ¿Hoy otra cosa? en fotos (ya no la pregunta del tiempo).
-    expect(screen.queryByRole('region', { name: '¿Cuánto tiempo tenés hoy?' })).not.toBeInTheDocument()
-    const otra = screen.getByRole('region', { name: '¿Hoy otra cosa?' })
-    expect(within(otra).getByRole('link', { name: 'Ver todo' })).toHaveAttribute('href', '/cliente/entrenar-hoy')
-    expect(within(otra).getAllByRole('link').length).toBeGreaterThan(2)
-    // Tu progreso: dos hojas y el último entrenamiento en una foto.
+    // S6: «¿Hoy otra cosa?» en la franja azul, que lleva a elegir el de hoy.
+    expect(screen.getByRole('link', { name: /^¿Hoy otra cosa\?/ })).toHaveAttribute('href', '/cliente/entrenar-hoy')
+    expect(screen.queryByText(/¿Tenés profe\?/)).not.toBeInTheDocument()
+    // Tu progreso: las cifras en una hoja y el último entrenamiento en una foto.
     const progreso = screen.getByRole('region', { name: 'Tu progreso' })
     expect(within(progreso).getByRole('link', { name: /^Esta semana\s*2\s*\/\s*3/ })).toHaveAttribute('href', '/cliente/progreso')
     expect(within(progreso).getByRole('link', { name: /^Semanas seguidas/ })).toHaveAttribute('href', '/cliente/progreso')
@@ -86,11 +85,11 @@ describe('Inicio del cliente', () => {
     expect(within(progreso).queryByRole('link', { name: /^Tu último entrenamiento/ })).not.toBeInTheDocument()
   })
 
-  it('días fijos y hoy le toca: «Entrenamiento de hoy»', async () => {
+  it('días fijos y hoy le toca: la rutina del profe', async () => {
     elDia(new Date(2026, 10, 18, 12)) // miércoles: Torso
     montar(crearRepositoriosDemo({ diasFijos: true, sinHistorial: true }))
     const hoy = await portada('Torso')
-    expect(within(hoy).getByText(/^Entrenamiento de hoy · día \d de 3$/)).toBeInTheDocument()
+    expect(within(hoy).getByText(/^Rutina de Diego · día \d de 3$/)).toBeInTheDocument()
   })
 
   it('días fijos y hoy no le toca: descanso, cuándo es el próximo y hacerla hoy', async () => {
@@ -123,16 +122,19 @@ describe('Inicio del cliente', () => {
     expect(within(hoy).getByRole('progressbar')).toBeInTheDocument()
     expect(within(hoy).getByRole('button', { name: 'Seguir entrenamiento' })).toBeInTheDocument()
     // Mientras entrena no se le ofrece otra cosa.
-    expect(screen.queryByRole('region', { name: '¿Hoy otra cosa?' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /^¿Hoy otra cosa\?/ })).not.toBeInTheDocument()
   })
 
-  it('sin rutina: armar la semana con un plan, entrenar algo hoy y la nota del profe', async () => {
+  it('sin rutina (S4): armar la semana, elegir el de hoy, el profe y «Mientras tanto»', async () => {
     const usuario = userEvent.setup()
     montar(crearRepositoriosDemo({ sinAsignaciones: true }))
     const hoy = await portada('Armemos tu semana')
     expect(within(hoy).getByText('Todavía no tenés plan')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Entrenar algo hoy' })).toBeInTheDocument()
-    expect(screen.getByText(/¿Tenés profe\?/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Elegí tu entrenamiento de hoy/ })).toHaveAttribute('href', '/cliente/entrenar-hoy')
+    expect(screen.getByText('¿Tenés profe?')).toBeInTheDocument()
+    const mientras = screen.getByRole('region', { name: 'Mientras tanto' })
+    expect(within(mientras).getByRole('link', { name: /^Entrenar algo hoy/ })).toHaveAttribute('href', '/cliente/entrenar-hoy')
+    expect(within(mientras).getByRole('link', { name: /^Cortas, de 15 min/ })).toHaveAttribute('href', '/cliente/entrenamientos')
     expect(screen.getByRole('link', { name: /^Esta semana\s*0\s*entrenamientos/ })).toBeInTheDocument()
     await usuario.click(within(hoy).getByRole('button', { name: 'Elegir mi plan' }))
     expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
@@ -170,13 +172,11 @@ describe('Inicio del cliente', () => {
     expect(await screen.findByRole('button', { name: /reintentar/i })).toBeInTheDocument()
   })
 
-  it('«¿Hoy otra cosa?» lleva a Entrenar hoy con la zona elegida', async () => {
+  it('«¿Hoy otra cosa?» lleva a Entrenar hoy', async () => {
     const usuario = userEvent.setup()
     const { router } = montar(crearRepositoriosDemo({ sinHistorial: true }))
-    const otra = await screen.findByRole('region', { name: '¿Hoy otra cosa?' })
-    const zona = within(otra).getAllByRole('link').find((a) => a.textContent !== 'Ver todo')!
-    await usuario.click(zona)
+    await usuario.click(await screen.findByRole('link', { name: /^¿Hoy otra cosa\?/ }))
     expect(router.state.location.pathname).toBe('/cliente/entrenar-hoy')
-    expect(router.state.location.search).toMatch(/zona/)
   })
+
 })

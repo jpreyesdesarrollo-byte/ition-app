@@ -91,13 +91,7 @@ export default function Entrenamientos() {
           {rutina ? (
             <TuRutina a={rutina} propia={!delProfe} sesiones={sesiones.data ?? []} hoy={hoy} hoyISO={hoyISO} alAbrirPrograma={() => navegar(rutaPrograma(rutina.id))} />
           ) : (
-            <Link to={rutaElegirPlan()} className="flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-linea bg-superficie px-4 active:opacity-70">
-              <span>
-                <span className="block text-[16px] font-semibold">Elegí tu plan</span>
-                <span className="block text-[13.5px] text-tinta-suave">Todavía no tenés una rutina de tu profe.</span>
-              </span>
-              <ChevronRight aria-hidden className="size-5 text-tinta-suave" />
-            </Link>
+            <CuantosDias />
           )}
 
           <section aria-labelledby="titulo-zonas">
@@ -291,4 +285,39 @@ function fotoDeSuelto(s: ItemCatalogo): string | null {
 
 function datosSuelto(s: ItemCatalogo): string {
   return [s.minutos ? `${s.minutos} min` : null, textoNivel(s.nivel), `${s.dias[0]?.items.length ?? 0} ejercicios`].filter(Boolean).join(' · ')
+}
+
+/**
+ * Sin rutina del profe (lienzo PL2 compacta, 23/12/2026): «¿Cuántos días podés venir?» en el azul
+ * de la marca, con 2 a 5 días en pastillas que llevan directo a los planes de esos días.
+ */
+function CuantosDias() {
+  return (
+    <section
+      aria-labelledby="titulo-cuantos-dias"
+      className="relative overflow-hidden rounded-[20px] bg-[linear-gradient(150deg,#0B6A85,var(--marca)_50%,#053A49)] py-3.5 pr-3.5 pl-4 text-white"
+    >
+      <span aria-hidden className="absolute -top-10 -right-6 size-[130px] rounded-full border-[20px] border-[rgb(63_198_214/0.16)]" />
+      <div className="relative flex items-baseline justify-between gap-2">
+        <h2 id="titulo-cuantos-dias" className="font-display text-[19px] leading-tight font-light">
+          ¿Cuántos días podés venir?
+        </h2>
+        <span className="shrink-0 text-[12px] text-white/75">por semana</span>
+      </div>
+      <ul className="relative mt-2.5 grid grid-cols-4 gap-1.5">
+        {[2, 3, 4, 5].map((d) => (
+          <li key={d}>
+            <Link
+              to={rutaElegirPlan(d)}
+              aria-label={`${d} días`}
+              className="flex h-11 items-baseline justify-center gap-1 rounded-full border border-white/45 bg-white/15 pt-[11px] backdrop-blur-md transition-colors active:bg-white active:text-marca"
+            >
+              <span className="font-display text-[19px] leading-none font-light tabular-nums">{d}</span>
+              <span className="text-[11.5px] opacity-85">días</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
 }

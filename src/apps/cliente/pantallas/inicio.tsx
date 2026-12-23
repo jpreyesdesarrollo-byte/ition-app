@@ -12,8 +12,9 @@ import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaci
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { SeccionSesionesHibridas } from '@/features/hibrido/lista-alumno'
 import { AvisoCuota } from '@/features/inicio/cifras'
-import { HoyOtraCosa } from '@/features/biblioteca/hoy-otra-cosa'
 import { EncabezadoInicio } from '@/features/inicio/encabezado'
+import { FranjaAzul } from '@/features/inicio/franja-azul'
+import { HojaProfe, MientrasTanto } from '@/features/inicio/sin-rutina'
 import { cifrasDeInicio, heroDeInicio, type HeroInicio } from '@/features/inicio/hero'
 import { PortadaHoy, type DatosPortada } from '@/features/inicio/portada'
 import { ProgresoInicio } from '@/features/inicio/progreso-inicio'
@@ -30,6 +31,7 @@ import {
   rutaDetalleRutina,
   rutaElegirPlan,
   rutaEntrenamientoActivo,
+  rutaEntrenamientos,
   rutaEntrenarHoy,
   rutaPrograma,
   rutaResumen,
@@ -50,7 +52,7 @@ function useSesionesDeHoy(clienteId: Id | undefined, hoyISO: FechaISO) {
 
 /**
  * Inicio del socio (lienzo F2, 16/12/2026): el mes con la cuota en una pastilla, la semana en
- * pastillas, lo de hoy en una foto, «¿Hoy otra cosa?» en fotos, Tu progreso (esta semana, semanas
+ * pastillas, lo de hoy en una foto, «¿Hoy otra cosa?» en la franja azul (S6; sin rutina, S4), Tu progreso (esta semana, semanas
  * seguidas y el último entrenamiento) y Mi programa. Los casos (en curso, hecho, le toca,
  * descanso…) siguen saliendo de `heroDeInicio`.
  */
@@ -99,7 +101,8 @@ export default function InicioCliente() {
   }
   if (cargando || !hero || !cifras) return <EstadoCarga etiqueta="Cargando tu semana" />
 
-  const contenido = textosDeHero(hero, asignaciones.data ?? [], hoyISO, navegar)
+  const contenido = textosDeHero(hero, asignaciones.data ?? [], hoyISO, navegar, socio.data?.entrenador ?? null)
+  const sinRutina = hero.tipo === 'sin_rutina'
 
   return (
     <div className="space-y-3.5">
@@ -111,9 +114,20 @@ export default function InicioCliente() {
       {contenido.nota && <p className="px-1 text-[14px] text-tinta-suave">{contenido.nota}</p>}
       {cuota && cuota < hoyISO && <AvisoCuota vence={cuota} />}
 
-      {hero.tipo !== 'curso' && (
+      {sinRutina ? (
+        <FranjaAzul titulo="Elegí tu entrenamiento de hoy" texto="Cuánto tiempo tenés, la zona y listo." a={rutaEntrenarHoy()} />
+      ) : (
+        hero.tipo !== 'curso' && <FranjaAzul titulo="¿Hoy otra cosa?" texto="Elegí tiempo y zona; tu rutina no se mueve." a={rutaEntrenarHoy()} />
+      )}
+      {sinRutina && <HojaProfe />}
+      {sinRutina && (
         <div className="pt-3">
-          <HoyOtraCosa aZona={(z) => rutaEntrenarHoy({ zonas: [z] })} aTodo={rutaEntrenarHoy()} />
+          <MientrasTanto
+            opciones={[
+              { titulo: 'Entrenar algo hoy', texto: 'Elegí zona y tiempo', a: rutaEntrenarHoy(), categoria: 'fuerza-cuerpo-completo' },
+              { titulo: 'Cortas, de 15 min', texto: 'Rutinas del club', a: rutaEntrenamientos(), categoria: 'movilidad' },
+            ]}
+          />
         </div>
       )}
 
@@ -158,6 +172,7 @@ export function textosDeHero(
   asignaciones: readonly AsignacionRutina[],
   hoyISO: FechaISO,
   navegar: (ruta: string) => void,
+  entrenador: string | null = null,
 ): { portada: DatosPortada; fila: Fila; nota: string | null } {
   const diaDe = (asignacionId: Id, diaId: Id) => {
     const a = asignaciones.find((x) => x.id === asignacionId)
@@ -223,7 +238,8 @@ export function textosDeHero(
       const { asignacion: a, dia } = hero
       const ejercicios = cantidadEjercicios(dia)
       const datos = [tipoDeEntrenamiento(dia), `${estimarDuracionMinutos(dia)} min`, `${ejercicios} ${ejercicios === 1 ? 'ejercicio' : 'ejercicios'}`]
-      const donde = !hero.enOrden ? 'Entrenamiento de hoy' : hero.propio ? 'Tu plan' : 'Te sigue en tu rutina'
+      // S6 (23/12): con profe, su nombre va en la pastilla.
+      const donde = hero.propio ? 'Tu plan' : entrenador ? `Rutina de ${entrenador}` : !hero.enOrden ? 'Entrenamiento de hoy' : 'Te sigue en tu rutina'
       return {
         portada: {
           antetitulo: `${donde} · día ${hero.numero} de ${hero.total}`,
@@ -264,8 +280,9 @@ export function textosDeHero(
           categoria: 'fuerza-cuerpo-completo',
           fotoPropia: null,
         },
-        fila: { texto: 'Entrenar algo hoy', alTocar: () => navegar(rutaEntrenarHoy()) },
-        nota: '¿Tenés profe? Te va a armar la rutina y la vas a ver acá.',
+        // S4: lo de abajo (elegir el de hoy, el profe y «Mientras tanto») lo arma la pantalla.
+        fila: null,
+        nota: null,
       }
     case 'terminada': {
       const a = hero.asignacion

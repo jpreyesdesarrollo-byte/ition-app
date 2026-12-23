@@ -3,10 +3,12 @@ import { expect, test } from '@playwright/test'
 test.describe('Entrenar hoy (modo demostración)', () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) > 600, 'en el celular')
 
-  test('Inicio → Piernas en «¿Hoy otra cosa?» → 45 min y sala → una del club → «Hacer esta hoy» abre el entrenamiento, sin barra en el flujo', async ({ page }) => {
+  test('Inicio → «¿Hoy otra cosa?» → Piernas → 45 min y sala → una del club → «Hacer esta hoy» abre el entrenamiento, sin barra en el flujo', async ({ page }) => {
     await page.goto('/cliente')
-    await page.getByRole('region', { name: '¿Hoy otra cosa?' }).getByRole('link', { name: /^Piernas,? \d+ rutinas?$/ }).click()
-    await expect(page).toHaveURL(/\/cliente\/entrenar-hoy\?zonas=piernas/)
+    await page.getByRole('link', { name: /^¿Hoy otra cosa\?/ }).click()
+    await expect(page).toHaveURL(/\/cliente\/entrenar-hoy$/)
+    await page.getByRole('button', { name: /^Piernas/ }).click()
+    await page.getByRole('button', { name: 'Seguir · 1 elegido' }).click()
     const barra = page.getByRole('navigation', { name: 'Navegación principal' })
     await expect(barra).toHaveCount(0)
     await expect(page.getByRole('heading', { level: 1, name: '¿Cuánto tiempo tenés?' })).toBeVisible()

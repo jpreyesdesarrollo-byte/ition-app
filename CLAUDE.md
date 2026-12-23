@@ -328,3 +328,21 @@ Bundle ID `com.app.itiongym` (el de «Ition Gym», ID de Apple 6758112741) en `c
   iPhones registrados: firmar al archivar pide un perfil de desarrollo). Si las Mac Apple Silicon de
   GitHub están sin lugar, «Run workflow» con la Mac `macos-26-intel`. Primera subida: 23/12/2026,
   versión 12.0, compilación 14. Apple avisa que desde abril de 2027 hay que compilar con Xcode 27.
+
+## Detalle, ficha, Entrenar e Inicio del 23/12 (lienzos V3, PL2 compacta, S4 y S6)
+
+- *Detalle de la rutina (V3):* todo sobre la foto desenfocada con el velo de la marca (`FondoFoto`,
+  `features/imagenes/fondo-foto.tsx`, y `VIDRIO`): volver y «Día X de Y» en vidrio, el nombre en Jost
+  grande, tres cifras de vidrio, los días como pastillas (la elegida en blanco), la lista de ejercicios en
+  filas de vidrio (`ListaEjercicios vidrio`) y la pastilla blanca abajo. La hora va en blanco.
+- *Ficha del ejercicio (V3):* sobre la foto del ejercicio; arriba ‹ «rutina / Ejercicio N de M» › y la
+  cruz; el video en una tarjeta con «Demostración» y el botón de pantalla completa (`requestFullscreen`, o
+  `webkitEnterFullscreen` en el iPhone); datos en cuadros de vidrio (Reps; el descanso con segundos va
+  «90 s»), «Cómo se hace» y la tira abajo.
+- *Entrenar sin rutina (PL2 compacta):* `CuantosDias` en `entrenamientos.tsx`: «¿Cuántos días podés
+  venir?» en el azul y 2 a 5 días en pastillas que abren `rutaElegirPlan(d)`.
+- *Inicio con rutina (S6):* el profe en la pastilla de lo de hoy («Rutina de Diego · día 2 de 3», sale de
+  `mi_app().socio.entrenador`); debajo, `FranjaAzul` «¿Hoy otra cosa?» (abre Entrenar hoy); «Tu progreso»
+  con las dos cifras en una sola hoja y el último entrenamiento en su foto. Se fueron las fotos de zonas.
+- *Inicio sin rutina (S4):* «Armemos tu semana», `FranjaAzul` «Elegí tu entrenamiento de hoy», `HojaProfe`
+  y `MientrasTanto` (entrenar algo hoy y las cortas del club), en `features/inicio/sin-rutina.tsx`.

@@ -74,9 +74,12 @@ describe('Entrenar › Rutinas', () => {
     expect(dias.some((d) => /(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo)/.test(d.textContent ?? ''))).toBe(true)
   })
 
-  it('sin rutina del profe ofrece elegir un plan', async () => {
+  it('sin rutina del profe pregunta cuántos días puede venir y lleva a los planes de esos días', async () => {
     montarCliente(crearRepositoriosDemo({ sinRutina: true }), rutaEntrenamientos())
-    expect(await screen.findByRole('link', { name: /Elegí tu plan/ })).toBeInTheDocument()
+    const dias = await screen.findByRole('region', { name: '¿Cuántos días podés venir?' })
+    const botones = within(dias).getAllByRole('link')
+    expect(botones.map((b) => b.textContent)).toEqual(['2días', '3días', '4días', '5días'])
+    expect(within(dias).getByRole('link', { name: '3 días' })).toHaveAttribute('href', '/cliente/elegir-plan?dias=3')
   })
 })
 

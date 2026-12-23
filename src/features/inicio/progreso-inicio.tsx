@@ -18,11 +18,11 @@ interface Props {
   rutas: { progreso: string; resumen: (id: string) => string }
 }
 
-const hoja = 'block min-w-0 flex-1 rounded-[20px] border border-linea bg-superficie px-4 py-3.5 active:opacity-80'
+const cifra = 'block min-w-0 flex-1 px-4 py-3.5 active:opacity-80'
 
 /**
- * «Tu progreso» en Inicio (F2): esta semana sobre la meta y las semanas seguidas, en dos hojas con
- * números grandes, y el último entrenamiento en una foto que abre su resumen. Sin dato no se inventa.
+ * «Tu progreso» en Inicio (S6, 23/12/2026): esta semana sobre la meta y las semanas seguidas, en una
+ * sola hoja con una línea en el medio y números grandes, y el último entrenamiento en una foto que abre su resumen. Sin dato no se inventa.
  */
 export function ProgresoInicio({ estaSemana, seguidas, historial, hoy, fotoDeSesion, rutas }: Props) {
   const hoyISO = aFechaISO(hoy)
@@ -38,8 +38,8 @@ export function ProgresoInicio({ estaSemana, seguidas, historial, hoy, fotoDeSes
       <h2 id="titulo-tu-progreso" className="px-1 font-display text-[22px] font-normal">
         Tu progreso
       </h2>
-      <div className="flex gap-2.5">
-        <Link to={rutas.progreso} className={hoja}>
+      <div className="flex overflow-hidden rounded-[20px] border border-linea bg-superficie">
+        <Link to={rutas.progreso} className={cifra}>
           <span className="block truncate text-[clamp(11.5px,3.6vw,13px)] text-tinta-suave">Esta semana</span>
           <span className="mt-1 block font-display text-[40px] leading-[1.05] font-extralight tabular-nums">
             {estaSemana.hechos}
@@ -51,7 +51,8 @@ export function ProgresoInicio({ estaSemana, seguidas, historial, hoy, fotoDeSes
             </span>
           )}
         </Link>
-        <Link to={rutas.progreso} className={hoja}>
+        <span aria-hidden className="my-3.5 w-px bg-linea" />
+        <Link to={rutas.progreso} className={cifra}>
           <span className="block truncate text-[clamp(11.5px,3.6vw,13px)] text-tinta-suave">Semanas seguidas</span>
           <span className="mt-1 block font-display text-[40px] leading-[1.05] font-extralight tabular-nums">{seguidas ?? 0}</span>
           <span className="mt-1 block truncate text-[12.5px] text-tinta-suave">
