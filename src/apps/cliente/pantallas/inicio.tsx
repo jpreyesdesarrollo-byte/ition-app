@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { EsqueletoInicio } from '@/core/tacto/esqueletos'
-import { useQuery } from '@tanstack/react-query'
+import { TirarParaActualizar } from '@/core/tacto/tirar-para-actualizar'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
 import { useRepositorios } from '@/features/repositorios'
@@ -60,6 +61,7 @@ function useSesionesDeHoy(clienteId: Id | undefined, hoyISO: FechaISO) {
 export default function InicioCliente() {
   const { sesion } = useSesion()
   const navegar = useNavigate()
+  const consultas = useQueryClient()
   const [hoy] = React.useState(() => new Date())
   const hoyISO = aFechaISO(hoy)
 
@@ -111,57 +113,59 @@ export default function InicioCliente() {
   const sinRutina = hero.tipo === 'sin_rutina'
 
   return (
-    <div className="space-y-3.5">
-      <EncabezadoInicio nombre={primerNombre(nombre)} mes={mesYAnio(hoyISO).split(' ')[0]!} cuota={cuota} hoy={hoy} />
-      <SemanaPastillas lunes={lunesDe(hoy)} hoyISO={hoyISO} sesiones={sesionesSemana} />
-      <PortadaHoy datos={contenido.portada} />
+    <TirarParaActualizar alActualizar={() => consultas.invalidateQueries()}>
+      <div className="space-y-3.5">
+        <EncabezadoInicio nombre={primerNombre(nombre)} mes={mesYAnio(hoyISO).split(' ')[0]!} cuota={cuota} hoy={hoy} />
+        <SemanaPastillas lunes={lunesDe(hoy)} hoyISO={hoyISO} sesiones={sesionesSemana} />
+        <PortadaHoy datos={contenido.portada} />
 
-      {contenido.fila && <FilaAccion texto={contenido.fila.texto} alTocar={contenido.fila.alTocar} />}
-      {contenido.nota && <p className="px-1 text-[14px] text-tinta-suave">{contenido.nota}</p>}
-      {cuota && cuota < hoyISO && <AvisoCuota vence={cuota} />}
+        {contenido.fila && <FilaAccion texto={contenido.fila.texto} alTocar={contenido.fila.alTocar} />}
+        {contenido.nota && <p className="px-1 text-[14px] text-tinta-suave">{contenido.nota}</p>}
+        {cuota && cuota < hoyISO && <AvisoCuota vence={cuota} />}
 
-      {sinRutina ? (
-        <FranjaAzul titulo="Elegí tu entrenamiento de hoy" texto="Cuánto tiempo tenés, la zona y listo." a={rutaEntrenarHoy()} />
-      ) : (
-        hero.tipo !== 'curso' && (
-          <FranjaAzul titulo="¿Hoy otra cosa?" texto="Elegí tiempo y zona; tu rutina no se mueve." a={rutaEntrenarHoy()} />
-        )
-      )}
-      {sinRutina && <HojaProfe />}
-      {sinRutina && (
+        {sinRutina ? (
+          <FranjaAzul titulo="Elegí tu entrenamiento de hoy" texto="Cuánto tiempo tenés, la zona y listo." a={rutaEntrenarHoy()} />
+        ) : (
+          hero.tipo !== 'curso' && (
+            <FranjaAzul titulo="¿Hoy otra cosa?" texto="Elegí tiempo y zona; tu rutina no se mueve." a={rutaEntrenarHoy()} />
+          )
+        )}
+        {sinRutina && <HojaProfe />}
+        {sinRutina && (
+          <div className="pt-3">
+            <MientrasTanto
+              opciones={[
+                { titulo: 'Entrenar algo hoy', texto: 'Elegí zona y tiempo', a: rutaEntrenarHoy(), categoria: 'fuerza-cuerpo-completo' },
+                { titulo: 'Cortas, de 15 min', texto: 'Rutinas del club', a: rutaEntrenamientos(), categoria: 'movilidad' },
+              ]}
+            />
+          </div>
+        )}
+
         <div className="pt-3">
-          <MientrasTanto
-            opciones={[
-              { titulo: 'Entrenar algo hoy', texto: 'Elegí zona y tiempo', a: rutaEntrenarHoy(), categoria: 'fuerza-cuerpo-completo' },
-              { titulo: 'Cortas, de 15 min', texto: 'Rutinas del club', a: rutaEntrenamientos(), categoria: 'movilidad' },
-            ]}
+          <ProgresoInicio
+            estaSemana={cifras.estaSemana}
+            seguidas={cifras.seguidas}
+            historial={sesionesSemana}
+            hoy={hoy}
+            fotoDeSesion={(s) => fotoDeSesion(s, asignaciones.data ?? [])}
+            rutas={{ progreso: '/cliente/progreso', resumen: rutaResumen }}
           />
         </div>
-      )}
 
-      <div className="pt-3">
-        <ProgresoInicio
-          estaSemana={cifras.estaSemana}
-          seguidas={cifras.seguidas}
-          historial={sesionesSemana}
-          hoy={hoy}
-          fotoDeSesion={(s) => fotoDeSesion(s, asignaciones.data ?? [])}
-          rutas={{ progreso: '/cliente/progreso', resumen: rutaResumen }}
-        />
+        {conProfe && (
+          <SeccionSesionesHibridas
+            clienteId={clienteId}
+            hoy={hoyISO}
+            fecha={hoyISO}
+            titulo="Sesión híbrida del día"
+            alAbrir={(s) => navegar(rutaSesionHibrida(s.asignacion.id))}
+          />
+        )}
+
+        {programas.length > 0 && <MiPrograma asignaciones={programas} alAbrir={(a) => navegar(rutaPrograma(a.id))} />}
       </div>
-
-      {conProfe && (
-        <SeccionSesionesHibridas
-          clienteId={clienteId}
-          hoy={hoyISO}
-          fecha={hoyISO}
-          titulo="Sesión híbrida del día"
-          alAbrir={(s) => navegar(rutaSesionHibrida(s.asignacion.id))}
-        />
-      )}
-
-      {programas.length > 0 && <MiPrograma asignaciones={programas} alAbrir={(a) => navegar(rutaPrograma(a.id))} />}
-    </div>
+    </TirarParaActualizar>
   )
 }
 

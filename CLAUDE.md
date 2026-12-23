@@ -346,3 +346,30 @@ Bundle ID `com.app.itiongym` (el de «Ition Gym», ID de Apple 6758112741) en `c
   con las dos cifras en una sola hoja y el último entrenamiento en su foto. Se fueron las fotos de zonas.
 - *Inicio sin rutina (S4):* «Armemos tu semana», `FranjaAzul` «Elegí tu entrenamiento de hoy», `HojaProfe`
   y `MientrasTanto` (entrenar algo hoy y las cortas del club), en `features/inicio/sin-rutina.tsx`.
+
+## Tacto de iPhone (23/12/2026)
+
+Diseño y plan en `docs/superpowers/` (`2026-12-23-tacto-iphone`). Para que, abierta desde el ícono,
+no se note que adentro hay una página web. **Es la base de las próximas apps de AutomatIA:** todo vive
+en `src/core/tacto/` (más un Swift), sin nada de ITION, y se copia tal cual a una app nueva.
+- *Vibraciones* (`vibrar.ts`): `tocar('seleccion' | 'confirmacion' | 'error')`. `instalarTacto()` (en
+  `main.tsx`) escucha los toques: lo que tiene `data-tacto="seleccion"` vibra solo (la barra, las opciones
+  de los pasos, los días, las flechas de la ficha). Confirmación y error se llaman a mano (código al entrar,
+  elegir el plan). En la web no hacen nada.
+- *Transiciones* (`entrada.ts`, `pantalla-animada.tsx`): `PantallaAnimada` hace entrar la pantalla según
+  la navegación: una de una tarea desde la derecha, entre pestañas un fundido, volver un fundido corto,
+  reemplazar (cambiar de día) nada; «reducir movimiento», nada. Se mueve con `left`, no con transform, para
+  no romper los `position: fixed`. La usan `LayoutCliente` (pestañas, `pestanas.ts`) y `ConSincronizacion`
+  (pantallas de una tarea), así la barra no se vuelve a montar.
+- *Volver deslizando* (solo iPhone): `ios/App/App/VistaTacto.swift` (subclase de `CAPBridgeViewController`,
+  usada en `CapacitorView.swift`) prende el gesto nativo y registra el complemento `GestoVolver`.
+  `useSinGestoVolver()` (`gesto-volver.ts`) lo apaga en el entrenamiento y en el ingreso.
+- *Botones y señales de web* (`estilos.css`, capa base): todo lo que se toca se achica a 0,97 con `scale`
+  (no lo deshabilitado ni `data-sin-toque`); sin selección de texto (salvo campos), sin menú de mantener
+  apretado y sin arrastrar imágenes.
+- *Esqueletos* (`esqueletos.tsx`): la forma de Inicio, Entrenar, Progreso y el detalle, adentro de `EstadoCarga`.
+- *Tirar para actualizar* (`tirar-para-actualizar.tsx`): en Inicio, solo desde arriba; vibra al pasar el
+  umbral y actualiza las consultas.
+- *App nueva:* copiar `src/core/tacto/`, el bloque «Tacto de iPhone» de `estilos.css` (keyframes
+  `entrar-*` y la capa base), `VistaTacto.swift` (y usarla en `CapacitorView.swift` y en el proyecto de
+  Xcode), llamar `instalarTacto()` en `main.tsx` y envolver el layout con `PantallaAnimada`.
