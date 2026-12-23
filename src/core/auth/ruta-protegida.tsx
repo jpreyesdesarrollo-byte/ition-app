@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { EstadoCarga, EstadoVacio } from '@/core/ui/estados'
 import { useSesion } from './contexto'
+import { SinFicha } from './sin-ficha'
 
 /**
  * Ruta protegida. Es comodidad de navegación: lo que protege los datos es el
@@ -18,6 +19,7 @@ export function RutaProtegida({ roles }: { roles: string[] }) {
     )
   }
   if (!sesion) return <Navigate to="/ingresar" replace state={{ desde: ubicacion.pathname }} />
+  if (!sesion.rol && sesion.motivoSinFicha) return <SinFicha />
   if (!sesion.rol || !roles.includes(sesion.rol)) {
     return (
       <div className="mx-auto max-w-md px-6 pt-16">

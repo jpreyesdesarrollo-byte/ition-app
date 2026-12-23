@@ -4,7 +4,7 @@ import { useSesion } from '@/core/auth/contexto'
 import { Boton } from '@/core/ui/boton'
 import { MARCA } from '@/core/theme/marca'
 import { cambiarEscenario, escenarioDemo } from '@/demo/escenario'
-import { cuotaDeLaDemo, SOCIO_DEMO } from '@/demo/socio'
+import { useDatosSocio } from '@/features/socio/usar-socio'
 import { useAsignacionesDelCliente } from '@/features/asignaciones/usar-asignaciones'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { SelectorPreferenciaFotos } from '@/features/imagenes/selector-preferencia'
@@ -20,9 +20,11 @@ export default function PerfilCliente() {
   const navegar = useNavigate()
   const cliente = useClienteDelPerfil(sesion?.usuarioId ?? '')
   const asignaciones = useAsignacionesDelCliente(cliente.data?.id)
+  const socio = useDatosSocio()
   if (!sesion) return null
   const hoy = new Date()
-  const cuota = sesion.demo ? cuotaDeLaDemo(hoy) : null
+  const datos = socio.data
+  const cuota = datos?.cuotaVence ?? null
   const cuotaTexto = cuota && (cuota < aFechaISO(hoy) ? 'Vencida el ' : 'Al día hasta el ') + fechaDiaMesLarga(cuota)
   const propio = asignaciones.data?.find((a) => a.origen === 'socio')
   const escenario = sesion.demo ? escenarioDemo() : null
@@ -40,19 +42,19 @@ export default function PerfilCliente() {
         </span>
         <div>
           <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.02em]">{sesion.nombre}</h1>
-          {sesion.demo && (
+          {datos?.numero && (
             <p className="mt-1.5 text-[13px] whitespace-nowrap text-tinta-suave">
-              Socio N.º {SOCIO_DEMO.numero} · {MARCA.nombreCompleto}
+              Socio N.º {datos.numero} · {MARCA.nombreCompleto}
             </p>
           )}
         </div>
       </header>
-      {sesion.demo && (
+      {datos && (
         <section>
           <ul aria-label="Tu plan" className="border-t border-linea text-[15px]">
             {[
-              ['Plan', SOCIO_DEMO.plan],
-              ['Entrenador', escenario === 'sin-rutina' ? 'Sin asignar' : SOCIO_DEMO.entrenador],
+              ['Plan', datos.plan ?? '—'],
+              ['Entrenador', datos.entrenador ?? 'Sin asignar'],
               ['Cuota', cuotaTexto ?? '—'],
             ].map(([etiqueta, valor]) => (
               <li key={etiqueta} className="flex items-center justify-between gap-4 border-b border-linea py-3.5">
@@ -62,7 +64,7 @@ export default function PerfilCliente() {
             ))}
           </ul>
           <p className="mt-2 text-[14px] text-tinta-suave">Se paga en la recepción o por transferencia.</p>
-          <p className="mt-1 text-[13px] text-tinta-tenue">Datos de demostración.</p>
+          {sesion.demo && <p className="mt-1 text-[13px] text-tinta-tenue">Datos de demostración.</p>}
         </section>
       )}
       {propio && (

@@ -22,7 +22,7 @@ import { MiPrograma } from '@/features/rutinas/mi-programa'
 import { FilaAccion, tipoDeEntrenamiento } from '@/features/sesiones/entrenamiento-del-dia'
 import { ETIQUETA_SENSACION } from '@/features/sesiones/resumen/componentes'
 import { useHistorial } from '@/features/sesiones/usar-historial'
-import { cuotaDeLaDemo } from '@/demo/socio'
+import { useDatosSocio } from '@/features/socio/usar-socio'
 import { lunesDe } from '@/domain/semana'
 import { aFechaISO, desdeFechaISO, mesYAnio, nombreDia, type FechaISO } from '@/lib/fechas'
 import { primerNombre } from '@/lib/saludo'
@@ -78,7 +78,8 @@ export default function InicioCliente() {
     return [...todas.values()]
   }, [historial.data, deHoy.data])
   const cifras = listo ? cifrasDeInicio({ asignaciones: asignaciones.data!, historial: sesionesSemana, hoy }) : null
-  const cuota = sesion?.demo ? cuotaDeLaDemo(hoy) : null
+  const socio = useDatosSocio()
+  const cuota = socio.data?.cuotaVence ?? null
 
   const programas = programasEnCurso(asignaciones.data ?? [], hoyISO).filter((a) => a.origen !== 'suelto')
   const conProfe = (asignaciones.data ?? []).some((a) => a.origen !== 'socio' && a.origen !== 'suelto')

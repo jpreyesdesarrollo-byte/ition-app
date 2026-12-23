@@ -29,4 +29,4 @@ export function obtenerSupabase(): SupabaseClient {
   return cliente
 }
 
-export type { Session, User } from '@supabase/supabase-js'
+export type { Session, SupabaseClient, User } from '@supabase/supabase-js'

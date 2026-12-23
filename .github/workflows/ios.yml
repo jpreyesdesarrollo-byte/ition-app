@@ -10,6 +10,9 @@ name: App de iPhone
 #   APP_STORE_KEY_ID        el ID de la clave (10 caracteres)
 #   APP_STORE_ISSUER_ID     el Issuer ID que aparece arriba de la lista de claves
 #   APP_STORE_KEY_P8        el contenido del archivo AuthKey_XXXX.p8, entero
+# Variable del repositorio (no es secreta: es la clave publicable de la base):
+#   SUPABASE_PUBLISHABLE_KEY  la «anon public» o «publishable» del proyecto Ition en Supabase.
+#   Sin ella, la compilación del simulador usa la demostración y TestFlight no se sube.
 
 on:
   push:
@@ -52,8 +55,20 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Construir la app web para el iPhone
-        run: npm run build:ios
+      - name: Construir la app web para el iPhone (conectada a la base de ITION)
+        env:
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SUBE: ${{ github.event_name == 'workflow_dispatch' && inputs.subir }}
+        run: |
+          if [ -n "$VITE_SUPABASE_PUBLISHABLE_KEY" ]; then
+            npm run build:ios
+          elif [ "$SUBE" = "true" ]; then
+            echo "::error::Falta la variable SUPABASE_PUBLISHABLE_KEY del repositorio: sin ella la app no se conecta a la base."
+            exit 1
+          else
+            echo "::warning::Sin SUPABASE_PUBLISHABLE_KEY: se compila la demostración para probar el proyecto de Xcode."
+            npm run build:ios:demo
+          fi
       - name: Pasarla al proyecto de Xcode
         run: npx cap sync ios
       - run: xcodebuild -version

@@ -11,10 +11,9 @@ import { PERFIL_DEMO } from '@/demo/datos'
 import { PERFIL_ENTRENADOR_DEMO } from '@/demo/hibrido'
 import { crearRepositoriosDemo } from '@/demo/repositorios'
 import { escenarioDemo } from '@/demo/escenario'
-import { MOVIMIENTOS_HIBRIDOS } from '@/domain/hibrido/movimientos'
-import { crearRepositorioHibrido } from '@/features/hibrido/repositorio'
+import { crearRepositoriosPerezosos } from '@/features/datos-supabase/perezoso'
 import { RepositoriosProvider, type Repositorios } from '@/features/repositorios'
-import { crearAlmacenSesiones } from '@/features/sesiones/almacen-local'
+import ConSincronizacion from './cliente/con-sincronizacion'
 import { ErrorDeRuta } from './error-de-ruta'
 import { NoEncontrada, RedireccionInicio } from './pantallas-sistema'
 
@@ -66,27 +65,32 @@ function crearRouter(config: ConfigApp) {
           element: <RutaProtegida roles={['cliente']} />,
           children: [
             {
-              path: '/cliente',
-              element: conCarga(<LayoutCliente />),
+              element: <ConSincronizacion />,
               children: [
-                { index: true, element: <InicioCliente /> },
-                { path: 'entrenamientos', element: <Entrenamientos /> },
-                { path: 'entrenamientos/historial', element: <Historial /> },
-                { path: 'entrenamientos/ejercicios', element: <Ejercicios /> },
-                { path: 'progreso', element: <Progreso /> },
-                { path: 'acceso', element: <AccesoCliente /> },
-                { path: 'perfil', element: <PerfilCliente /> },
+                {
+                  path: '/cliente',
+                  element: conCarga(<LayoutCliente />),
+                  children: [
+                    { index: true, element: <InicioCliente /> },
+                    { path: 'entrenamientos', element: <Entrenamientos /> },
+                    { path: 'entrenamientos/historial', element: <Historial /> },
+                    { path: 'entrenamientos/ejercicios', element: <Ejercicios /> },
+                    { path: 'progreso', element: <Progreso /> },
+                    { path: 'acceso', element: <AccesoCliente /> },
+                    { path: 'perfil', element: <PerfilCliente /> },
+                  ],
+                },
+                // Detalle de rutina: navegación de detalle, sin la barra inferior.
+                { path: '/cliente/rutina/:asignacionId/:diaId', element: conCarga(<DetalleRutina />) },
+                { path: '/cliente/entrenar/:asignacionId/:diaId', element: conCarga(<EntrenamientoActivo />) },
+                { path: '/cliente/resumen/:sesionId', element: conCarga(<ResumenEntrenamiento />) },
+                { path: '/cliente/programa/:asignacionId', element: conCarga(<Programa />) },
+                { path: '/cliente/elegir-plan', element: conCarga(<ElegirPlan />) },
+                { path: '/cliente/sueltos', element: conCarga(<Sueltos />) },
+                { path: '/cliente/ejercicio/:id', element: conCarga(<Ejercicio />) },
+                { path: '/cliente/entrenar-hoy', element: conCarga(<EntrenarHoy />) },
               ],
             },
-            // Detalle de rutina: navegación de detalle, sin la barra inferior.
-            { path: '/cliente/rutina/:asignacionId/:diaId', element: conCarga(<DetalleRutina />) },
-            { path: '/cliente/entrenar/:asignacionId/:diaId', element: conCarga(<EntrenamientoActivo />) },
-            { path: '/cliente/resumen/:sesionId', element: conCarga(<ResumenEntrenamiento />) },
-            { path: '/cliente/programa/:asignacionId', element: conCarga(<Programa />) },
-            { path: '/cliente/elegir-plan', element: conCarga(<ElegirPlan />) },
-            { path: '/cliente/sueltos', element: conCarga(<Sueltos />) },
-            { path: '/cliente/ejercicio/:id', element: conCarga(<Ejercicio />) },
-            { path: '/cliente/entrenar-hoy', element: conCarga(<EntrenarHoy />) },
           ],
         },
         // Galería de estados de interfaz: solo existe en modo demostración.
@@ -106,21 +110,7 @@ function crearRepositorios(config: ConfigApp): Repositorios {
       diasFijos: escenario === 'dias-fijos',
     })
   }
-  // Los repositorios sobre Supabase llegan cuando exista el proyecto.
-  const pendiente = () => Promise.reject(new Error('La conexión con Supabase todavía no está implementada.'))
-  return {
-    sesionesLocales: crearAlmacenSesiones(),
-    // Lo planificado y lo entrenado se guarda en el dispositivo; los vínculos con la base llegan con Supabase.
-    hibrido: crearRepositorioHibrido({
-      movimientos: async () => [...MOVIMIENTOS_HIBRIDOS],
-      entrenadorDelPerfil: pendiente,
-      clientesDelEntrenador: pendiente,
-    }),
-    clientes: { clienteDelPerfil: pendiente },
-    asignaciones: { delCliente: pendiente },
-    sesiones: { fechasCompletadas: pendiente, fechasEnCurso: pendiente, historial: pendiente },
-    catalogo: { catalogo: pendiente, elegirPlan: pendiente, ejercicios: pendiente },
-  }
+  return crearRepositoriosPerezosos()
 }
 
 /**

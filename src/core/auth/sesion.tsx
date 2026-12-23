@@ -28,7 +28,8 @@ function SesionDemo({ children, sesion }: { children: React.ReactNode; sesion: O
     () => ({
       sesion: { ...sesion, demo: true },
       cargando: false,
-      ingresar: async () => ({ error: 'En modo demostración no se ingresa con usuario.' }),
+      pedirCodigo: async () => ({ error: 'En modo demostración no se ingresa con usuario.' }),
+      verificarCodigo: async () => ({ error: 'En modo demostración no se ingresa con usuario.' }),
       salir: async () => {},
     }),
     [sesion],

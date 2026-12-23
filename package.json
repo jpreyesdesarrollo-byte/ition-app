@@ -15,7 +15,8 @@
     "test:rls": "bash supabase/tests/correr-local.sh",
     "verificar": "npm run typecheck && npm run lint && npm run test && npm run build",
     "catalogo": "node scripts/copiar-catalogo.mjs",
-    "build:ios": "VITE_APP_MODO=demo VITE_RUTEO=hash vite build --base=./ --outDir dist-ios && node scripts/preparar-ios.mjs",
+    "build:ios": "node scripts/revisar-clave-ios.mjs && vite build --mode ition --base=./ --outDir dist-ios && node scripts/preparar-ios.mjs",
+    "build:ios:demo": "VITE_APP_MODO=demo VITE_RUTEO=hash vite build --base=./ --outDir dist-ios && node scripts/preparar-ios.mjs",
     "ios:sync": "cap sync ios"
   },
   "dependencies": {

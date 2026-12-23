@@ -5,10 +5,11 @@ import type { RepositorioClientes } from './clientes/repositorio'
 import type { RepositorioHibrido } from './hibrido/repositorio'
 import type { AlmacenSesiones } from './sesiones/almacen-local'
 import type { RepositorioSesiones } from './sesiones/repositorio'
+import type { RepositorioSocio } from './socio/repositorio'
 
 /**
  * Acceso a datos de las features. Cada feature define su contrato y la app
- * elige la implementación: hoy, la de demostración; después, la de Supabase.
+ * elige la implementación: la de demostración o la de la base de ITION (Supabase).
  * Las pantallas nunca saben de dónde vienen los datos.
  */
 export interface Repositorios {
@@ -21,6 +22,8 @@ export interface Repositorios {
   hibrido: RepositorioHibrido
   /** Planes precargados y entrenamientos sueltos del gimnasio. */
   catalogo: RepositorioCatalogo
+  /** Nombre, plan, cuota y QR del socio (con la base real, de mi_app() y mi_qr()). */
+  socio: RepositorioSocio
 }
 
 const Contexto = React.createContext<Repositorios | null>(null)

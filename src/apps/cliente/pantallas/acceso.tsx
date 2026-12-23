@@ -3,15 +3,12 @@ import { Check } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useSesion } from '@/core/auth/contexto'
 import { MARCA } from '@/core/theme/marca'
-import { codigoQrDemo, SEGUNDOS_POR_VENTANA, ventanaQr } from '@/domain/acceso'
-import { cuotaDeLaDemo, SOCIO_DEMO } from '@/demo/socio'
+import { SEGUNDOS_POR_VENTANA, ventanaQr } from '@/domain/acceso'
+import { useCodigoQr, useDatosSocio } from '@/features/socio/usar-socio'
 import { diaBarraMes } from '@/features/inicio/cifras'
 import { cn } from '@/lib/cn'
 import { aFechaISO } from '@/lib/fechas'
 import { useBrilloAlMaximo } from '@/lib/use-nativo'
-
-/** Credencial de ejemplo: en la app real la da la base con `mi_qr()`. */
-const CREDENCIAL_DEMO = 'demo-0173'
 
 function useAhora(intervaloMs: number) {
   const [ahora, setAhora] = React.useState(() => Date.now())
@@ -30,19 +27,23 @@ export default function Acceso() {
   const ahora = useAhora(1000)
   const { ventana, segundosRestantes } = ventanaQr(ahora)
   const [svg, setSvg] = React.useState<string | null>(null)
+  const socio = useDatosSocio()
+  const qr = useCodigoQr(ventana)
+  const codigo = qr.data?.codigo
 
   React.useEffect(() => {
+    if (!codigo) return
     let vigente = true
-    void QRCode.toString(codigoQrDemo(CREDENCIAL_DEMO, ventana), { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#111111', light: '#ffffff' } }).then(
+    void QRCode.toString(codigo, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#111111', light: '#ffffff' } }).then(
       (s) => vigente && setSvg(s),
     )
     return () => {
       vigente = false
     }
-  }, [ventana])
+  }, [codigo])
 
-  // Demostración: la cuota del socio de prueba (la misma que muestra Inicio).
-  const cuota = sesion?.demo ? cuotaDeLaDemo(new Date(ahora)) : null
+  // La cuota: la misma que muestra Inicio (en la demo, la del socio de prueba).
+  const cuota = socio.data?.cuotaVence ?? null
   const vencida = cuota != null && cuota < aFechaISO(new Date(ahora))
 
   return (
@@ -62,7 +63,17 @@ export default function Acceso() {
             )}
           </div>
           <p className="mt-5 text-[18px] font-semibold tracking-[-0.01em]">{sesion?.nombre}</p>
-          {sesion?.demo && <p className="mt-0.5 text-[14px] text-tinta-suave">Socio N.º {SOCIO_DEMO.numero} · {SOCIO_DEMO.plan}</p>}
+          {socio.data?.numero && (
+            <p className="mt-0.5 text-[14px] text-tinta-suave">
+              Socio N.º {socio.data.numero}
+              {socio.data.plan && <> · {socio.data.plan}</>}
+            </p>
+          )}
+          {qr.isError && !codigo && (
+            <p role="alert" className="mt-3 max-w-[260px] text-center text-[14px] text-peligro">
+              No pudimos traer tu QR. Revisá la conexión.
+            </p>
+          )}
           <div className="mt-4 w-[216px]">
             <div aria-hidden className="h-[3px] overflow-hidden rounded-full bg-linea">
               <div className="h-full rounded-full bg-marca-elegido transition-[width] duration-1000 ease-linear" style={{ width: `${(segundosRestantes / SEGUNDOS_POR_VENTANA) * 100}%` }} />
@@ -86,6 +97,9 @@ export default function Acceso() {
         )}
       </section>
 
+      {socio.data && !socio.data.qrDisponible && socio.data.motivoQr && !vencida && (
+        <p className="mt-4 text-center text-[14px] text-peligro">{socio.data.motivoQr}</p>
+      )}
       <p className="mt-4 text-center text-[14px] text-tinta-suave">Mostralo en la recepción al entrar. Sirve una sola vez.</p>
       {sesion?.demo && <p className="mt-2 text-center text-[13px] text-tinta-tenue">Demostración: este QR no abre la puerta del club.</p>}
     </div>

@@ -128,6 +128,17 @@ const movilidadCore: PlantillaRutina = {
   dias: [movilidad],
 }
 
+/** El bloque de movilidad dura 8 semanas y va siempre por la mitad: empezó hace 6 lunes y termina en 2 domingos. */
+function bloqueDeMovilidad(hoy = new Date()): { desde: string; hasta: string } {
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  const lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7))
+  return {
+    desde: iso(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() - 42)),
+    hasta: iso(new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 13)),
+  }
+}
+const MOVILIDAD = bloqueDeMovilidad()
+
 export const ASIGNACIONES_DEMO: AsignacionRutina[] = [
   {
     id: 'demo-asignacion-fuerza',
@@ -149,8 +160,8 @@ export const ASIGNACIONES_DEMO: AsignacionRutina[] = [
     clienteId: CLIENTE_DEMO.id,
     plantilla: movilidadCore,
     // Bloque de 8 semanas: muestra un programa con duración definida.
-    fechaInicio: '2026-10-19',
-    fechaFin: '2026-12-13',
+    fechaInicio: MOVILIDAD.desde,
+    fechaFin: MOVILIDAD.hasta,
     estado: 'activa',
     calendario: [{ diaSemana: 6, diaId: movilidad.id }],
   },

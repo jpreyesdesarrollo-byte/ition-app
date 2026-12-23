@@ -44,9 +44,26 @@ Ninguna pantalla define colores propios.
 
 ## Datos
 
-Por ahora solo modo demostración (`VITE_APP_MODO=demo`). Lo siguiente es
-conectarla a la base de ITION: `mi_app()`, `mi_qr()`, `registrar_mi_sesion`
-(ver `CLAUDE.md` del panel).
+Dos modos: la demostración (`VITE_APP_MODO=demo`, la de GitHub Pages) y la base de
+ITION (`VITE_APP_MODO=supabase`, el mismo proyecto de Supabase que el panel; 0051 del
+panel, 23/12/2026). La app del iPhone (`npm run build:ios`, `.env.ition`) va conectada;
+la clave publicable la pone la variable `SUPABASE_PUBLISHABLE_KEY` del repo en GitHub
+(`build:ios:demo` arma la demostración).
+- *Ingreso:* mail y código de 6 números (`signInWithOtp` / `verifyOtp`, sin contraseña).
+  `vincular_mi_socio()` vincula la cuenta con su ficha por el mail; si no puede, `SinFicha`
+  (`core/auth/sin-ficha.tsx`) dice por qué y qué hacer. `textos-ingreso.ts`: los errores en castellano.
+- *Lectura* (`features/datos-supabase/`): todo sale de `mi_app()` (se reusa 30 s) y
+  `mis_sesiones()`; `convertir.ts` traduce a los modelos de la app (los días son
+  `<rutina>-d<n>`, como el catálogo; con clave, la sesión de la base lleva el id del celular).
+  `perezoso.ts` carga supabase-js recién cuando una pantalla pide algo.
+- *Socio:* `RepositorioSocio` (`features/socio/`): nombre, número, plan, profe, cuota y el QR
+  (`mi_qr()`, uno por ventana de 30 s). Inicio, Acceso y Perfil lo usan en los dos modos.
+- *Subida:* `ConSincronizacion` (`apps/cliente/con-sincronizacion.tsx`) sube con
+  `sincronizarSesiones` lo terminado en el celular (al abrir, al cambiar de pantalla, al volver
+  la conexión y cada 2 min) con su id como clave: reintentar no duplica. Espera 10 min a que el
+  socio elija la sensación; lo de más de 14 días o lo que la base rechaza queda solo en el celular.
+  Las sesiones abandonadas no suben.
+- La carpeta `supabase/` de este repo es de Personal Trainers (de donde se copió): ITION no la usa.
 
 ## Planes y entrenamientos sueltos (02/12/2026)
 

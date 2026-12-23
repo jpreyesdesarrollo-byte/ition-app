@@ -82,8 +82,9 @@ describe('Mi programa', () => {
 
   it('programa con duración: avance real y límites de navegación', async () => {
     const usuario = userEvent.setup()
-    // Movilidad: 8 semanas del 19/10 al 13/12/2026, los sábados.
-    const historial = [sesion(movilidad.id, 'Movilidad activa', '2026-10-24'), sesion(movilidad.id, 'Movilidad activa', '2026-10-31')]
+    // Movilidad: 8 semanas desde un lunes, los sábados (los dos primeros, hechos).
+    const sabado = (n: number) => aFechaISO(sumarDias(new Date(`${movilidad.fechaInicio}T12:00:00`), 5 + 7 * n))
+    const historial = [sesion(movilidad.id, 'Movilidad activa', sabado(0)), sesion(movilidad.id, 'Movilidad activa', sabado(1))]
     montarCliente(repos(historial), `${rutaPrograma(movilidad.id)}?semana=2026-01-01`)
     expect(await screen.findByText(/· 8 semanas$/)).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: 'Avance del programa' })).toHaveAttribute('aria-valuetext', '2 de 8 sesiones')

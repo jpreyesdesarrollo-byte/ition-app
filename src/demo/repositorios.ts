@@ -11,6 +11,8 @@ import { ASIGNACIONES_DEMO, CLIENTE_DEMO } from './datos'
 import { asignacionPropia, guardarPlanPropio, leerPlanPropio } from './plan-propio'
 import { ENTRENADOR_DEMO_ID, movimientosGeneralesDemo, OTROS_CLIENTES_DEMO, PERFIL_ENTRENADOR_DEMO, sembrarHibridoDemo } from './hibrido'
 import { historialDemo } from './historial'
+import { codigoQrDemo, ventanaQr } from '@/domain/acceso'
+import { cuotaDeLaDemo, SOCIO_DEMO } from './socio'
 
 /**
  * Repositorios del modo demostración: leen los datos ficticios en memoria.
@@ -87,6 +89,25 @@ export function crearRepositoriosDemo(
       },
       async ejercicios() {
         return ejerciciosJson as EjercicioBiblioteca[]
+      },
+    },
+    socio: {
+      async datos() {
+        const sinRutina = opciones.sinRutina
+        return {
+          nombre: CLIENTE_DEMO.nombre,
+          numero: SOCIO_DEMO.numero,
+          plan: SOCIO_DEMO.plan,
+          entrenador: sinRutina ? null : SOCIO_DEMO.entrenador,
+          cuotaVence: cuotaDeLaDemo(hoy()),
+          activo: true,
+          qrDisponible: true,
+          motivoQr: null,
+        }
+      },
+      async codigoQr() {
+        const { ventana, segundosRestantes } = ventanaQr(hoy().getTime())
+        return { codigo: codigoQrDemo('demo-0173', ventana), venceEnSegundos: segundosRestantes }
       },
     },
     sesiones: {

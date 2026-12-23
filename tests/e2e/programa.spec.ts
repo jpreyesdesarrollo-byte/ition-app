@@ -35,7 +35,8 @@ test.describe('Mi programa (modo demostración)', () => {
   })
 
   test('un programa con duración no deja pasar de su última semana', async ({ page }) => {
-    await page.goto('/cliente/programa/demo-asignacion-movilidad?semana=2026-12-07')
+    // El bloque de la demo termina dos domingos después del lunes de esta semana: se pide una semana más allá.
+    await page.goto('/cliente/programa/demo-asignacion-movilidad?semana=2099-01-05')
     await expect(page.getByText(/Semana 8 de 8/)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Semana siguiente' })).toBeDisabled()
   })

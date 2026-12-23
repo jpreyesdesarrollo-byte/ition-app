@@ -1,15 +1,35 @@
 import * as React from 'react'
 import { obtenerSupabase, type Session } from '@/core/supabase/cliente'
 import { ContextoSesionReact, type ContextoSesion, type Sesion } from './contexto'
+import { textoErrorCodigo } from './textos-ingreso'
 
-/** Sesión real con Supabase. Se carga aparte: el modo demo no descarga supabase-js. */
-async function leerPerfil(usuarioId: string) {
+interface Vinculo {
+  vinculado: boolean
+  motivo?: string
+}
+
+/**
+ * La primera vez vincula la cuenta con la ficha del socio por el mail
+ * (vincular_mi_socio, 0051 del panel); después trae su nombre de mi_app().
+ * Con algunos reintentos: al volver a la app puede faltar la conexión.
+ */
+async function leerSocio(): Promise<{ nombre: string | null; rol: string | null; motivo: string | null }> {
   const supabase = obtenerSupabase()
   for (let intento = 0; ; intento++) {
-    const { data, error } = await supabase.from('perfiles').select('nombre, rol').eq('id', usuarioId).maybeSingle()
-    if (!error) return data as { nombre: string; rol: string } | null
-    if (intento >= 2) throw error
-    await new Promise((ok) => setTimeout(ok, 1500 * (intento + 1)))
+    try {
+      const v = await supabase.rpc('vincular_mi_socio')
+      if (v.error) throw v.error
+      const vinculo = v.data as Vinculo
+      if (!vinculo.vinculado) return { nombre: null, rol: null, motivo: vinculo.motivo ?? 'no_encontrado' }
+      const mi = await supabase.rpc('mi_app')
+      if (mi.error) throw mi.error
+      const socio = (mi.data as { socio?: { nombre?: string; apellido?: string | null } }).socio
+      const nombre = [socio?.nombre, socio?.apellido].filter(Boolean).join(' ').trim()
+      return { nombre: nombre || null, rol: 'cliente', motivo: null }
+    } catch (e) {
+      if (intento >= 2) throw e
+      await new Promise((ok) => setTimeout(ok, 1500 * (intento + 1)))
+    }
   }
 }
 
@@ -31,14 +51,16 @@ export default function SesionSupabase({ children }: { children: React.ReactNode
       }
       const mismo = usuarioActual.current === s.user.id
       usuarioActual.current = s.user.id
+      const email = s.user.email ?? null
       try {
-        const perfil = await leerPerfil(s.user.id)
+        const socio = await leerSocio()
         if (!activo) return
-        // perfiles.foto_path es una ruta de Storage: la URL firmada llega con la etapa de Supabase.
-        setSesion({ usuarioId: s.user.id, nombre: perfil?.nombre ?? s.user.email ?? '', foto: null, rol: perfil?.rol ?? null, demo: false })
+        setSesion({ usuarioId: s.user.id, nombre: socio.nombre ?? email ?? '', foto: null, rol: socio.rol, demo: false, email, motivoSinFicha: socio.motivo })
       } catch {
         // Sin conexión al volver: si es la misma persona, se mantiene lo que había.
-        if (!mismo && activo) setSesion({ usuarioId: s.user.id, nombre: s.user.email ?? '', foto: null, rol: null, demo: false })
+        if (!mismo && activo) {
+          setSesion({ usuarioId: s.user.id, nombre: email ?? '', foto: null, rol: null, demo: false, email, motivoSinFicha: 'sin_conexion' })
+        }
       } finally {
         if (activo) setCargando(false)
       }
@@ -60,9 +82,13 @@ export default function SesionSupabase({ children }: { children: React.ReactNode
     () => ({
       sesion,
       cargando,
-      ingresar: async (email, clave) => {
-        const { error } = await obtenerSupabase().auth.signInWithPassword({ email, password: clave })
-        return { error: error ? 'No pudimos ingresar con esos datos.' : null }
+      pedirCodigo: async (email) => {
+        const { error } = await obtenerSupabase().auth.signInWithOtp({ email: email.trim().toLowerCase(), options: { shouldCreateUser: true } })
+        return { error: textoErrorCodigo(error, 'pedir') }
+      },
+      verificarCodigo: async (email, codigo) => {
+        const { error } = await obtenerSupabase().auth.verifyOtp({ email: email.trim().toLowerCase(), token: codigo, type: 'email' })
+        return { error: textoErrorCodigo(error, 'verificar') }
       },
       salir: async () => {
         await obtenerSupabase().auth.signOut()
@@ -72,4 +98,3 @@ export default function SesionSupabase({ children }: { children: React.ReactNode
   )
   return <ContextoSesionReact.Provider value={valor}>{children}</ContextoSesionReact.Provider>
 }
-

@@ -11,8 +11,8 @@ describe('Acceso', () => {
   it('el QR en una hoja con el socio, su plan y la cuota al día (la misma fecha que Inicio)', async () => {
     montarCliente(crearRepositoriosDemo(), '/cliente/acceso')
     expect(await screen.findByRole('heading', { level: 1, name: 'Acceso' })).toBeInTheDocument()
-    expect(screen.getByText('Socio N.º 0173 · Libre mensual')).toBeInTheDocument()
-    expect(screen.getByText(`Cuota al día hasta el ${ddmm(cuotaDemo(new Date(), false))}`)).toBeInTheDocument()
+    expect(await screen.findByText('Socio N.º 0173 · Libre mensual')).toBeInTheDocument()
+    expect(await screen.findByText(`Cuota al día hasta el ${ddmm(cuotaDemo(new Date(), false))}`)).toBeInTheDocument()
     expect(screen.getByText('Mostralo en la recepción al entrar. Sirve una sola vez.')).toBeInTheDocument()
   })
 

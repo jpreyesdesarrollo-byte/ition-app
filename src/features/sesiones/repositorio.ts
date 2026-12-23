@@ -1,6 +1,7 @@
 import type { Id } from '@/domain/modelos'
 import type { SesionActiva } from '@/domain/sesion-activa'
 import type { FechaISO } from '@/lib/fechas'
+import type { DatosSesion } from './sincronizar'
 
 export interface RepositorioSesiones {
   /** Fechas (AAAA-MM-DD) con una sesión completada dentro del rango, inclusive. */
@@ -9,6 +10,8 @@ export interface RepositorioSesiones {
   fechasEnCurso(clienteId: Id, desde: FechaISO, hasta: FechaISO): Promise<FechaISO[]>
   /** Sesiones completadas, con sus series, dentro del rango (para Progreso). */
   historial(clienteId: Id, desde: FechaISO, hasta: FechaISO): Promise<SesionActiva[]>
+  /** Sube una sesión terminada en el celular (registrar_mi_sesion). La demo no la tiene: queda en el dispositivo. */
+  subir?(datos: DatosSesion): Promise<void>
 }
 
 export const clavesSesiones = {
