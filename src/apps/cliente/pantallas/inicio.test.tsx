@@ -157,6 +157,14 @@ describe('Inicio del cliente', () => {
     expect(screen.getByRole('button', { name: 'Cambiar de plan' })).toBeInTheDocument()
   })
 
+  it('mientras carga muestra la forma de la pantalla: la semana, la portada y la franja', async () => {
+    const base = crearRepositoriosDemo()
+    montar({ ...base, sesiones: { ...base.sesiones, historial: () => new Promise(() => {}) } })
+    const carga = (await screen.findByText('Cargando tu semana')).closest('[role="status"]')!
+    expect(carga.querySelector('[data-esqueleto="portada"]')).toBeInTheDocument()
+    expect(carga.querySelector('[data-esqueleto="semana"]')).toBeInTheDocument()
+  })
+
   it('la foto de la portada sigue la preferencia de fotos', async () => {
     elDia(new Date(2026, 11, 3, 12))
     window.localStorage.setItem(`ition.preferencia-fotos.${PERFIL_DEMO.usuarioId}`, 'masculina')

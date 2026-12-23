@@ -4,8 +4,8 @@ import { cn } from '@/lib/cn'
 import { Boton } from './boton'
 
 /** Bloque gris cálido que late mientras carga. */
-export function Esqueleto({ className }: { className?: string }) {
-  return <div aria-hidden className={cn('animate-pulse rounded-md bg-superficie-hundida', className)} />
+export function Esqueleto({ className, ...resto }: { className?: string; 'data-esqueleto'?: string }) {
+  return <div aria-hidden {...resto} className={cn('animate-pulse rounded-md bg-superficie-hundida', className)} />
 }
 
 export function EstadoCarga({ etiqueta = 'Cargando', children }: { etiqueta?: string; children?: React.ReactNode }) {

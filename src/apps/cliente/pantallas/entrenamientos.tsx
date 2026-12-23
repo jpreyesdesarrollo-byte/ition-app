@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { EsqueletoEntrenar } from '@/core/tacto/esqueletos'
 import { CalendarDays, Check, ChevronRight, History, Play, Search } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
@@ -74,7 +75,9 @@ export default function Entrenamientos() {
           }}
         />
       ) : cargando ? (
-        <EstadoCarga etiqueta="Cargando tus rutinas" />
+        <EstadoCarga etiqueta="Cargando tus rutinas">
+          <EsqueletoEntrenar />
+        </EstadoCarga>
       ) : (
         <div className="animate-aparecer space-y-6">
           <label className="relative block">
@@ -89,7 +92,14 @@ export default function Entrenamientos() {
             />
           </label>
           {rutina ? (
-            <TuRutina a={rutina} propia={!delProfe} sesiones={sesiones.data ?? []} hoy={hoy} hoyISO={hoyISO} alAbrirPrograma={() => navegar(rutaPrograma(rutina.id))} />
+            <TuRutina
+              a={rutina}
+              propia={!delProfe}
+              sesiones={sesiones.data ?? []}
+              hoy={hoy}
+              hoyISO={hoyISO}
+              alAbrirPrograma={() => navegar(rutaPrograma(rutina.id))}
+            />
           ) : (
             <CuantosDias />
           )}
@@ -130,8 +140,12 @@ export default function Entrenamientos() {
                   <li key={s.id} className="shrink-0">
                     <Link to={rutaSuelto(s.id, hoyISO)} className="block active:opacity-80">
                       <TarjetaFoto claveFoto={fotoDeSuelto(s)} className="h-[200px] w-[160px]">
-                        <span data-varias-lineas className="line-clamp-2 block text-[15.5px] leading-tight font-semibold">{s.nombre}</span>
-                        <span className="mt-0.5 block text-[12.5px] text-white/85">{[s.minutos ? `${s.minutos} min` : null, textoNivel(s.nivel)].filter(Boolean).join(' · ')}</span>
+                        <span data-varias-lineas className="line-clamp-2 block text-[15.5px] leading-tight font-semibold">
+                          {s.nombre}
+                        </span>
+                        <span className="mt-0.5 block text-[12.5px] text-white/85">
+                          {[s.minutos ? `${s.minutos} min` : null, textoNivel(s.nivel)].filter(Boolean).join(' · ')}
+                        </span>
                       </TarjetaFoto>
                     </Link>
                   </li>
@@ -158,7 +172,12 @@ export default function Entrenamientos() {
                 {club.map((s) => (
                   <li key={s.id}>
                     <Link to={rutaSuelto(s.id, hoyISO)} className="flex min-h-[72px] items-center gap-3 py-2.5 active:opacity-70">
-                      <MiniaturaEjercicio claveFoto={fotoDeSuelto(s)} nombre={s.nombre} soloIcono className="size-14 shrink-0 rounded-[12px]" />
+                      <MiniaturaEjercicio
+                        claveFoto={fotoDeSuelto(s)}
+                        nombre={s.nombre}
+                        soloIcono
+                        className="size-14 shrink-0 rounded-[12px]"
+                      />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[16px] font-medium">{s.nombre}</span>
                         <span className="mt-0.5 block truncate text-[13.5px] text-tinta-suave">{datosSuelto(s)}</span>
@@ -199,7 +218,8 @@ function TuRutina({
   const dias = a.plantilla.dias.map((d, i) => ({ d, i }))
   const primero = dias.findIndex(({ d }) => d.id === toca.diaId)
   const orden = primero > 0 ? [dias[primero]!, ...dias.filter((_, k) => k !== primero)] : dias
-  const textoToca = toca.fecha === null ? 'Te sigue' : toca.fecha === hoyISO ? 'Te toca hoy' : `Te toca el ${nombreDia(desdeFechaISO(toca.fecha), 'long')}`
+  const textoToca =
+    toca.fecha === null ? 'Te sigue' : toca.fecha === hoyISO ? 'Te toca hoy' : `Te toca el ${nombreDia(desdeFechaISO(toca.fecha), 'long')}`
 
   return (
     <section aria-labelledby="titulo-tu-rutina">
@@ -216,7 +236,11 @@ function TuRutina({
           {fijos ? 'Con días fijos' : 'En orden, cuando vengas'}
           {ciclo && hechos > 0 ? ` · ${hechos} de ${ciclo.length} hechos` : ''}
         </p>
-        <button type="button" onClick={alAbrirPrograma} className="-my-2 inline-flex h-11 shrink-0 items-center gap-1.5 text-[14px] text-tinta-suave">
+        <button
+          type="button"
+          onClick={alAbrirPrograma}
+          className="-my-2 inline-flex h-11 shrink-0 items-center gap-1.5 text-[14px] text-tinta-suave"
+        >
           <CalendarDays aria-hidden className="size-4" /> Ver
         </button>
       </div>
@@ -224,7 +248,10 @@ function TuRutina({
         {orden.map(({ d, i }) => {
           const esPrimero = d.id === toca.diaId
           const hecho = !esPrimero && ciclo?.[i]?.estado === 'hecho'
-          const diaSemana = a.calendario.filter((c) => c.diaId === d.id).map((c) => NOMBRE_DIA[c.diaSemana]).join(' y ')
+          const diaSemana = a.calendario
+            .filter((c) => c.diaId === d.id)
+            .map((c) => NOMBRE_DIA[c.diaSemana])
+            .join(' y ')
           const cuando = fijos ? diaSemana || `Día ${i + 1}` : `Día ${i + 1}`
           const estado = esPrimero ? textoToca : hecho ? 'Hecho' : null
           const foto = d.ejercicios.find((e) => e.ejercicio.claveFoto)?.ejercicio.claveFoto ?? null
@@ -247,7 +274,15 @@ function TuRutina({
                     </span>
                   }
                 >
-                  <span data-varias-lineas className={cn('line-clamp-2 block font-display leading-[1.05] font-light break-words', esPrimero ? 'text-[28px]' : 'text-[22px]')}>{d.nombre}</span>
+                  <span
+                    data-varias-lineas
+                    className={cn(
+                      'line-clamp-2 block font-display leading-[1.05] font-light break-words',
+                      esPrimero ? 'text-[28px]' : 'text-[22px]',
+                    )}
+                  >
+                    {d.nombre}
+                  </span>
                   {esPrimero && (
                     <span className="mt-2.5 inline-flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[14.5px] font-medium text-tinta">
                       <Play aria-hidden className="size-3.5 fill-current" /> Empezar
@@ -273,7 +308,16 @@ function CirculoZona({ claveFoto, elegida }: { claveFoto: string | null; elegida
         elegida ? 'border-marca-elegido' : 'border-superficie shadow-[0_0_0_1px_var(--color-linea)]',
       )}
     >
-      {foto && <img src={foto.tamanos[0]?.src ?? foto.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: foto.encuadre }} className="size-full object-cover" />}
+      {foto && (
+        <img
+          src={foto.tamanos[0]?.src ?? foto.src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          style={{ objectPosition: foto.encuadre }}
+          className="size-full object-cover"
+        />
+      )}
     </span>
   )
 }
@@ -284,7 +328,9 @@ function fotoDeSuelto(s: ItemCatalogo): string | null {
 }
 
 function datosSuelto(s: ItemCatalogo): string {
-  return [s.minutos ? `${s.minutos} min` : null, textoNivel(s.nivel), `${s.dias[0]?.items.length ?? 0} ejercicios`].filter(Boolean).join(' · ')
+  return [s.minutos ? `${s.minutos} min` : null, textoNivel(s.nivel), `${s.dias[0]?.items.length ?? 0} ejercicios`]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 /**

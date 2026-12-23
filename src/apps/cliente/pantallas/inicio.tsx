@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { EsqueletoInicio } from '@/core/tacto/esqueletos'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
@@ -99,7 +100,12 @@ export default function InicioCliente() {
   if (cliente.isSuccess && !cliente.data) {
     return <EstadoVacio titulo="Tu cuenta todavía no está vinculada" texto="Pedile a tu entrenador que te sume como cliente." />
   }
-  if (cargando || !hero || !cifras) return <EstadoCarga etiqueta="Cargando tu semana" />
+  if (cargando || !hero || !cifras)
+    return (
+      <EstadoCarga etiqueta="Cargando tu semana">
+        <EsqueletoInicio />
+      </EstadoCarga>
+    )
 
   const contenido = textosDeHero(hero, asignaciones.data ?? [], hoyISO, navegar, socio.data?.entrenador ?? null)
   const sinRutina = hero.tipo === 'sin_rutina'
@@ -117,7 +123,9 @@ export default function InicioCliente() {
       {sinRutina ? (
         <FranjaAzul titulo="Elegí tu entrenamiento de hoy" texto="Cuánto tiempo tenés, la zona y listo." a={rutaEntrenarHoy()} />
       ) : (
-        hero.tipo !== 'curso' && <FranjaAzul titulo="¿Hoy otra cosa?" texto="Elegí tiempo y zona; tu rutina no se mueve." a={rutaEntrenarHoy()} />
+        hero.tipo !== 'curso' && (
+          <FranjaAzul titulo="¿Hoy otra cosa?" texto="Elegí tiempo y zona; tu rutina no se mueve." a={rutaEntrenarHoy()} />
+        )
       )}
       {sinRutina && <HojaProfe />}
       {sinRutina && (
@@ -215,7 +223,12 @@ export function textosDeHero(
           categoria: f.categoria,
           fotoPropia: f.foto,
         },
-        fila: p ? { texto: `Próximo: ${p.dia.nombre}`, alTocar: () => navegar(rutaDetalleRutina(p.asignacion.id, p.dia.id, p.fecha ?? undefined)) } : null,
+        fila: p
+          ? {
+              texto: `Próximo: ${p.dia.nombre}`,
+              alTocar: () => navegar(rutaDetalleRutina(p.asignacion.id, p.dia.id, p.fecha ?? undefined)),
+            }
+          : null,
         nota: null,
       }
     }
@@ -237,9 +250,19 @@ export function textosDeHero(
     case 'toca': {
       const { asignacion: a, dia } = hero
       const ejercicios = cantidadEjercicios(dia)
-      const datos = [tipoDeEntrenamiento(dia), `${estimarDuracionMinutos(dia)} min`, `${ejercicios} ${ejercicios === 1 ? 'ejercicio' : 'ejercicios'}`]
+      const datos = [
+        tipoDeEntrenamiento(dia),
+        `${estimarDuracionMinutos(dia)} min`,
+        `${ejercicios} ${ejercicios === 1 ? 'ejercicio' : 'ejercicios'}`,
+      ]
       // S6 (23/12): con profe, su nombre va en la pastilla.
-      const donde = hero.propio ? 'Tu plan' : entrenador ? `Rutina de ${entrenador}` : !hero.enOrden ? 'Entrenamiento de hoy' : 'Te sigue en tu rutina'
+      const donde = hero.propio
+        ? 'Tu plan'
+        : entrenador
+          ? `Rutina de ${entrenador}`
+          : !hero.enOrden
+            ? 'Entrenamiento de hoy'
+            : 'Te sigue en tu rutina'
       return {
         portada: {
           antetitulo: `${donde} · día ${hero.numero} de ${hero.total}`,

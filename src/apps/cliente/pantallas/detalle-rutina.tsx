@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { EsqueletoDetalle } from '@/core/tacto/esqueletos'
 import { CalendarClock, Check, Play } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
@@ -98,7 +99,9 @@ function Contenido() {
   if (cliente.isPending || asignaciones.isPending || (fecha && (completadas.isPending || enCurso.isPending))) {
     return (
       <div className="pt-4">
-        <EstadoCarga etiqueta="Cargando la rutina" />
+        <EstadoCarga etiqueta="Cargando la rutina">
+          <EsqueletoDetalle />
+        </EstadoCarga>
       </div>
     )
   }
@@ -160,7 +163,9 @@ function Contenido() {
         <EncabezadoRutina
           nombre={dia.nombre}
           antetitulo={antetitulo}
-          subtitulo={[tipoDeEntrenamiento(dia) || (delClub ? '' : asignacion.plantilla.nombre), fecha ? cuandoEs(fecha, hoyISO) : null].filter(Boolean).join(' · ')}
+          subtitulo={[tipoDeEntrenamiento(dia) || (delClub ? '' : asignacion.plantilla.nombre), fecha ? cuandoEs(fecha, hoyISO) : null]
+            .filter(Boolean)
+            .join(' · ')}
           cifras={[
             [String(estimarDuracionMinutos(dia)), 'min'],
             [String(cantidad), cantidad === 1 ? 'ejercicio' : 'ejercicios'],
@@ -181,7 +186,10 @@ function Contenido() {
                       replace
                       data-tacto="seleccion"
                       aria-current={d.id === dia.id ? 'page' : undefined}
-                      className={cn('flex min-h-11 flex-col justify-center rounded-[14px] px-2.5 py-1.5', d.id === dia.id ? 'bg-white text-marca' : VIDRIO)}
+                      className={cn(
+                        'flex min-h-11 flex-col justify-center rounded-[14px] px-2.5 py-1.5',
+                        d.id === dia.id ? 'bg-white text-marca' : VIDRIO,
+                      )}
                     >
                       <span className={cn('text-[11px]', d.id === dia.id ? 'text-marca' : 'text-white/75')}>Día {i + 1}</span>
                       <span className={cn('truncate text-[13.5px]', d.id === dia.id ? 'font-semibold' : 'text-white')}>{d.nombre}</span>
@@ -235,7 +243,10 @@ function Contenido() {
       {ejercicio && (
         <FichaEjercicio
           ejercicios={ordenDelDia(dia.ejercicios)}
-          inicial={Math.max(0, ordenDelDia(dia.ejercicios).findIndex((x) => x.id === ejercicio.id))}
+          inicial={Math.max(
+            0,
+            ordenDelDia(dia.ejercicios).findIndex((x) => x.id === ejercicio.id),
+          )}
           alCerrar={cerrarFicha}
           aFicha={rutaEjercicio}
           titulo={dia.nombre}
@@ -255,7 +266,8 @@ const ordenDelDia = (ejercicios: EjercicioAsignado[]) => [...ejercicios].sort((a
 
 function EstadoSesion({ estado, conFecha }: { estado: EstadoSesionDelDia; conFecha: boolean }) {
   if (!conFecha) return null
-  const texto = estado === 'completado' ? 'Completado' : estado === 'en_curso' ? 'En curso' : estado === 'no_realizado' ? 'Sin registro' : 'Pendiente'
+  const texto =
+    estado === 'completado' ? 'Completado' : estado === 'en_curso' ? 'En curso' : estado === 'no_realizado' ? 'Sin registro' : 'Pendiente'
   return (
     <span className="inline-flex shrink-0 items-center gap-1 text-white/90">
       <span aria-hidden>·</span>

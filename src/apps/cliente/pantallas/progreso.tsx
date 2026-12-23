@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { EsqueletoProgreso } from '@/core/tacto/esqueletos'
 import { useSearchParams } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
 import { EstadoCarga, EstadoError } from '@/core/ui/estados'
@@ -68,7 +69,11 @@ export default function Progreso() {
       />
     )
   } else if (cliente.isPending || (cliente.data && (asignaciones.isPending || historial.isPending))) {
-    contenido = <EstadoCarga etiqueta="Calculando tu progreso" />
+    contenido = (
+      <EstadoCarga etiqueta="Calculando tu progreso">
+        <EsqueletoProgreso />
+      </EstadoCarga>
+    )
   } else {
     const sesiones = historial.data ?? []
     const plan = asignaciones.data ?? []
@@ -105,10 +110,17 @@ export default function Progreso() {
   }
 
   const sesionesListas = historial.data ?? []
-  const conPortada = !!cliente.data && !asignaciones.isPending && historial.isSuccess && sesionesListas.some((x) => x.estado === 'completada')
+  const conPortada =
+    !!cliente.data && !asignaciones.isPending && historial.isSuccess && sesionesListas.some((x) => x.estado === 'completada')
 
   const selector = (
-    <SelectorPastilla etiqueta="Período" valor={periodo} opciones={PERIODOS} alCambiar={(p) => cambiar({ periodo: p })} className="shrink-0" />
+    <SelectorPastilla
+      etiqueta="Período"
+      valor={periodo}
+      opciones={PERIODOS}
+      alCambiar={(p) => cambiar({ periodo: p })}
+      className="shrink-0"
+    />
   )
   const panel = (
     <>
