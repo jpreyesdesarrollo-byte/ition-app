@@ -108,6 +108,7 @@ export function PaginaIngreso({ destino }: { destino: string }) {
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 pattern="[0-9]*"
+                data-campo-grande
                 value={codigo}
                 onChange={(e) => setCodigo(limpiarCodigo(e.target.value))}
                 className={`${claseCampoVidrio} h-14 text-center font-display text-[28px] tracking-[0.3em] tabular-nums`}

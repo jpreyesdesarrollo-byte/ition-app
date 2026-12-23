@@ -2,6 +2,7 @@ import type * as React from 'react'
 import { MARCA } from '@/core/theme/marca'
 import { Monograma } from '@/core/theme/monograma'
 import { cn } from '@/lib/cn'
+import { useEspacioTeclado } from '@/lib/teclado'
 import { useBarraDeEstado } from '@/lib/use-nativo'
 
 /**
@@ -12,18 +13,23 @@ import { useBarraDeEstado } from '@/lib/use-nativo'
 export function FondoIngreso({ children }: { children: React.ReactNode }) {
   useBarraDeEstado('clara')
   const foto = MARCA.fotoIngreso
+  // El formulario va abajo: con el teclado abierto, sube para quedar arriba de él.
+  const teclado = useEspacioTeclado()
   return (
     <div className="relative min-h-dvh bg-[#05242d] text-white">
       <div aria-hidden className="fixed inset-0 overflow-hidden">
         <img src={foto.src} alt="" className="size-full scale-110 object-cover blur-[6px] saturate-90" style={{ objectPosition: foto.encuadre }} />
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,86,109,.55)_0%,rgba(6,58,73,.78)_45%,rgba(5,36,45,.94)_100%)]" />
       </div>
-      <div className="relative mx-auto flex min-h-dvh max-w-[480px] flex-col px-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)]">
+      <div
+        className="relative mx-auto flex min-h-dvh max-w-[480px] flex-col px-6 pt-[calc(env(safe-area-inset-top)+1.5rem)]"
+        style={{ paddingBottom: teclado > 0 ? teclado + 16 : 'calc(env(safe-area-inset-bottom) + 2rem)' }}
+      >
         <div className="flex items-center gap-3">
           <Monograma alto={34} />
           <span className="font-display text-[22px] font-light tracking-[0.32em]">ITION</span>
         </div>
-        <div className="mt-auto pt-16">{children}</div>
+        <div className={teclado > 0 ? 'mt-auto pt-6' : 'mt-auto pt-16'}>{children}</div>
       </div>
     </div>
   )
