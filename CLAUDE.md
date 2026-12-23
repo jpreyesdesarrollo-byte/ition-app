@@ -321,3 +321,7 @@ Bundle ID `com.app.itiongym` (el de «Ition Gym», ID de Apple 6758112741) en `c
   firmar; a mano («Run workflow», «Subir a TestFlight») la firma con la clave de la API de App Store
   Connect y la sube a TestFlight. Secretos que carga Juan Pablo: `APP_STORE_KEY_ID`,
   `APP_STORE_ISSUER_ID`, `APP_STORE_KEY_P8`. Subir a TestFlight no la publica para los socios.
+  Se archiva sin firmar y la firma de distribución la pone la exportación (la cuenta de ITION no tiene
+  iPhones registrados: firmar al archivar pide un perfil de desarrollo). Si las Mac Apple Silicon de
+  GitHub están sin lugar, «Run workflow» con la Mac `macos-26-intel`. Primera subida: 23/12/2026,
+  versión 12.0, compilación 14. Apple avisa que desde abril de 2027 hay que compilar con Xcode 27.
