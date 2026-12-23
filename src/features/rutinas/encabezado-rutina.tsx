@@ -1,56 +1,52 @@
 import type * as React from 'react'
 import { ChevronLeft } from 'lucide-react'
-import type { CategoriaEntrenamiento } from '@/domain/modelos'
-import { FotoDeEntrenamiento } from '@/features/imagenes/foto-de-entrenamiento'
+import { VIDRIO } from '@/features/imagenes/fondo-foto'
+import { cn } from '@/lib/cn'
 
 interface Props {
   nombre: string
-  /** «Día 2 de 3», «Del club»… arriba del nombre, en mayúsculas finas y turquesa. */
+  /** «Día 2 de 3», «Del club»… arriba a la derecha, en una pastilla de vidrio. */
   antetitulo: string
-  /** «40 min · 5 ejercicios · 17 series». */
-  datos: string
-  categoria: CategoriaEntrenamiento | null | undefined
-  fotoPropia: string | null
-  /** La línea chica al lado de volver: la rutina y cuándo («Fuerza · hoy»). */
-  contexto: string
-  /** Lo que va a la derecha de esa línea (el estado de la sesión). */
+  /** Debajo del nombre: qué trabaja o la rutina y cuándo («Fuerza · hoy»). */
+  subtitulo: string
+  /** Las tres cifras en vidrio: [valor, etiqueta] («40», «min»). */
+  cifras: [string, string][]
+  /** El estado de la sesión, si viene de una fecha. */
   estado?: React.ReactNode
   alVolver: () => void
 }
 
 /**
- * Detalle de la rutina (lienzo A2 compacta, 06/12/2026): volver con la línea de contexto y una
- * tarjeta de resumen como la de Inicio, con la foto chica. Sin foto a todo el ancho.
+ * Detalle de la rutina (lienzo V3, 23/12/2026): sobre la foto desenfocada, volver y el antetítulo
+ * en vidrio, el nombre grande y las cifras en tres cuadros de vidrio.
  */
-export function EncabezadoRutina({ nombre, antetitulo, datos, categoria, fotoPropia, contexto, estado, alVolver }: Props) {
+export function EncabezadoRutina({ nombre, antetitulo, subtitulo, cifras, estado, alVolver }: Props) {
   return (
-    <div className="pt-[calc(env(safe-area-inset-top)+8px)]">
-      <div className="flex items-center gap-3">
+    <section className="pt-[calc(env(safe-area-inset-top)+10px)]">
+      <div className="flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={alVolver}
           aria-label="Volver"
-          className="flex size-11 shrink-0 items-center justify-center rounded-full border border-linea bg-tarjeta text-tinta transition-transform active:scale-95"
+          className={cn('flex size-11 shrink-0 items-center justify-center rounded-full text-white transition-transform active:scale-95', VIDRIO)}
         >
           <ChevronLeft className="size-5" strokeWidth={2} />
         </button>
-        <p className="flex min-w-0 flex-1 items-center justify-between gap-3 text-[13px] text-tinta-suave">
-          <span className="truncate">{contexto}</span>
+        <span className={cn('inline-flex min-w-0 items-center gap-2 truncate rounded-full px-3 py-1 text-[12.5px]', VIDRIO)}>
+          <span className="truncate">{antetitulo}</span>
           {estado}
-        </p>
-      </div>
-      <section className="mt-3 flex items-center gap-3 rounded-[20px] border border-linea bg-tarjeta px-3.5 py-3">
-        <span data-foto-resumen className="block size-14 shrink-0 overflow-hidden rounded-[14px]">
-          <FotoDeEntrenamiento categoria={categoria} fotoPropia={fotoPropia} alt="" decorativa sizes="56px" prioridad className="size-14" />
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[11.5px] font-semibold tracking-[0.1em] text-marca-elegido uppercase">{antetitulo}</p>
-          <h1 className="font-display text-[27px] leading-[1.08] font-light tracking-[-0.01em] break-words [text-wrap:balance]">{nombre}</h1>
-          <p data-testid="datos-rutina" className="truncate text-[13px] text-tinta-suave">
-            {datos}
-          </p>
-        </div>
-      </section>
-    </div>
+      </div>
+      <h1 className="mt-8 font-display text-[42px] leading-[1.02] font-light tracking-[-0.01em] break-words [text-wrap:balance]">{nombre}</h1>
+      {subtitulo && <p className="mt-2 text-[15px] text-white/85">{subtitulo}</p>}
+      <ul aria-label="Datos de la rutina" data-testid="datos-rutina" className="mt-5 grid grid-cols-3 gap-2">
+        {cifras.map(([valor, etiqueta]) => (
+          <li key={etiqueta} className={cn('flex h-[58px] flex-col justify-center rounded-2xl px-3', VIDRIO)}>
+            <span className="font-display text-[22px] leading-none font-light tabular-nums">{valor}</span>
+            <span className="mt-1 text-[11.5px] text-white/80">{etiqueta}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

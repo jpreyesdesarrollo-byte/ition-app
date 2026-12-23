@@ -109,7 +109,7 @@ describe('Detalle de rutina', () => {
     expect(botones[0]).toHaveAttribute('aria-current', 'true')
     expect(within(vista).getByRole('button', { name: 'Ejercicio anterior' })).toBeDisabled()
     const datos = within(vista).getByRole('list', { name: 'Datos del ejercicio' })
-    expect(within(datos).getAllByRole('listitem').map((li) => li.firstChild?.textContent)).toEqual(['Series', 'Repeticiones', 'Descanso', 'Carga'])
+    expect(within(datos).getAllByRole('listitem').map((li) => li.firstChild?.textContent)).toEqual(['Series', 'Reps', 'Descanso', 'Carga'])
     expect(within(vista).getByRole('list', { name: 'Cómo se hace' })).toBeInTheDocument()
     expect(within(vista).getAllByRole('button', { name: 'Cerrar' })).toHaveLength(1)
 
@@ -151,6 +151,22 @@ describe('Detalle de rutina', () => {
     }
   })
 
+  it('V3: arriba la rutina con «Ejercicio 1 de N» entre las flechas, y el video se puede ver a pantalla completa', async () => {
+    const usuario = userEvent.setup()
+    montarCliente(crearRepositoriosDemo(), rutaDetalleRutina(fuerza.id, torso.id, manana))
+    const filas = within(await screen.findByRole('list', { name: 'Ejercicios' })).getAllByRole('button')
+    await usuario.click(filas[0]!)
+    const vista = await screen.findByRole('dialog')
+    expect(within(vista).getByText(`Ejercicio 1 de ${torso.ejercicios.length}`)).toBeInTheDocument()
+    expect(within(vista).getByText('Torso')).toBeInTheDocument()
+    const video = vista.querySelector('video')
+    expect(video).not.toBeNull()
+    const pedir = vi.fn(() => Promise.resolve())
+    video!.requestFullscreen = pedir
+    await usuario.click(within(vista).getByRole('button', { name: 'Ver el video en pantalla completa' }))
+    expect(pedir).toHaveBeenCalledOnce()
+  })
+
   it('volver lleva al inicio aunque se haya entrado directo', async () => {
     const usuario = userEvent.setup()
     const { router } = montarCliente(crearRepositoriosDemo(), rutaDetalleRutina(fuerza.id, torso.id, manana))
@@ -163,16 +179,16 @@ describe('Detalle de rutina', () => {
     expect(await screen.findByText('No encontramos esta rutina')).toBeInTheDocument()
   })
 
-  it('A2 compacta: una tarjeta de resumen con foto chica y los días en tarjetas que llevan a ese día', async () => {
+  it('V3: sobre la foto, el nombre grande, las cifras en vidrio y los días que llevan a ese día', async () => {
     const usuario = userEvent.setup()
     montarCliente(crearRepositoriosDemo({ sinHistorial: true }), rutaDetalleRutina(fuerza.id, torso.id, hoy))
     const titulo = await screen.findByRole('heading', { level: 1, name: 'Torso' })
     const n = fuerza.plantilla.dias.indexOf(torso) + 1
-    const resumen = titulo.closest('section')!
-    expect(within(resumen).getByText(`Día ${n} de ${fuerza.plantilla.dias.length}`)).toBeInTheDocument()
-    expect(within(resumen).getByTestId('datos-rutina')).toHaveTextContent(/\d+ min · \d+ ejercicios · \d+ series$/)
-    // La foto es chica, adentro de la tarjeta: ya no ocupa todo el ancho.
-    expect(resumen.querySelector('[data-foto-resumen]')).toBeInTheDocument()
+    const encabezado = titulo.closest('section')!
+    expect(within(encabezado).getByText(`Día ${n} de ${fuerza.plantilla.dias.length}`)).toBeInTheDocument()
+    const cifras = within(encabezado).getByTestId('datos-rutina')
+    expect(cifras).toHaveTextContent(/^\d+min\d+ejercicios?\d+series?$/)
+    expect(screen.getByRole('button', { name: 'Volver' })).toBeInTheDocument()
     const dias = screen.getByRole('navigation', { name: 'Días de la rutina' })
     const tarjetas = within(dias).getAllByRole('link')
     expect(tarjetas.map((p) => p.textContent)).toEqual(fuerza.plantilla.dias.map((d, i) => `Día ${i + 1}${d.nombre}`))

@@ -9,13 +9,13 @@ import { aFechaISO } from '@/lib/fechas'
 import { textoEquipo, textoZona } from './modelos'
 
 /** «Qué trabaja» de una rutina del club: zonas y equipo, del catálogo. */
-export function QueTrabaja({ asignacion }: { asignacion: AsignacionRutina }) {
+export function QueTrabaja({ asignacion, clara = false }: { asignacion: AsignacionRutina; clara?: boolean }) {
   const catalogo = useCatalogo()
   const item = catalogo.data?.sueltos.find((s) => `suelto:${s.id}` === asignacion.id)
   if (!item?.zonas?.length) return null
   return (
     <section aria-labelledby="titulo-que-trabaja" className="mt-4">
-      <h2 id="titulo-que-trabaja" className="text-[13.5px] font-medium text-tinta-suave">
+      <h2 id="titulo-que-trabaja" className={clara ? 'text-[13.5px] font-medium text-white/70' : 'text-[13.5px] font-medium text-tinta-suave'}>
         Qué trabaja
       </h2>
       <p className="mt-0.5 text-[15px]">
