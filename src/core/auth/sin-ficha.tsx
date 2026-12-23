@@ -1,7 +1,6 @@
 import * as React from 'react'
-import { MARCA } from '@/core/theme/marca'
-import { Boton } from '@/core/ui/boton'
 import { useSesion } from './contexto'
+import { BotonBlanco, FondoIngreso } from './fondo-ingreso'
 
 const TEXTOS: Record<string, { titulo: string; texto: (email: string) => string }> = {
   no_encontrado: {
@@ -33,19 +32,18 @@ export function SinFicha() {
   const t = TEXTOS[sesion?.motivoSinFicha ?? ''] ?? TEXTOS.no_encontrado!
   const sinConexion = sesion?.motivoSinFicha === 'sin_conexion'
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6">
-      <p className="text-[13px] tracking-[0.14em] text-tinta-suave uppercase">{MARCA.nombreCompleto}</p>
-      <h1 className="mt-2 font-display text-[30px] leading-tight font-normal tracking-[-0.01em]">{t.titulo}</h1>
-      <p className="mt-3 text-[15px] text-tinta-suave">{t.texto(sesion?.email ?? 'que usaste')}</p>
-      <div className="mt-8 flex gap-3">
+    <FondoIngreso>
+      <h1 className="font-display text-[34px] leading-[1.1] font-light tracking-[-0.01em]">{t.titulo}</h1>
+      <p className="mt-3.5 text-[15px] leading-relaxed text-white/80">{t.texto(sesion?.email ?? 'que usaste')}</p>
+      <div className="mt-7 flex gap-3">
         {sinConexion && (
-          <Boton className="h-12 flex-1" onClick={() => window.location.reload()}>
+          <BotonBlanco className="flex-1" onClick={() => window.location.reload()}>
             Reintentar
-          </Boton>
+          </BotonBlanco>
         )}
-        <Boton
-          variante={sinConexion ? 'secundario' : 'primario'}
-          className="h-12 flex-1"
+        <button
+          type="button"
+          className={`flex h-[52px] flex-1 items-center justify-center rounded-full text-[16px] font-semibold transition-transform active:scale-[.98] disabled:opacity-70 ${sinConexion ? 'border border-white/50 text-white' : 'bg-white text-marca'}`}
           disabled={saliendo}
           onClick={async () => {
             setSaliendo(true)
@@ -53,8 +51,8 @@ export function SinFicha() {
           }}
         >
           {sinConexion ? 'Salir' : 'Entrar con otro mail'}
-        </Boton>
+        </button>
       </div>
-    </main>
+    </FondoIngreso>
   )
 }

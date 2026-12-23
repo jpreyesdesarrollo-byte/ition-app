@@ -1,9 +1,8 @@
 import * as React from 'react'
 import * as z from 'zod/mini'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { MARCA } from '@/core/theme/marca'
-import { Boton } from '@/core/ui/boton'
 import { useSesion } from './contexto'
+import { AvisoIngreso, BotonBlanco, claseCampoVidrio, FondoIngreso } from './fondo-ingreso'
 import { limpiarCodigo } from './textos-ingreso'
 
 const esquemaEmail = z.email('Escribí un mail válido.')
@@ -65,45 +64,44 @@ export function PaginaIngreso({ destino }: { destino: string }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
-      <p className="text-[13px] tracking-[0.14em] text-tinta-suave uppercase">{MARCA.nombreCompleto}</p>
+    <FondoIngreso>
       {paso === 'mail' ? (
         <>
-          <h1 className="mt-2 font-display text-[32px] leading-tight font-normal tracking-[-0.01em]">Entrá a tu cuenta</h1>
-          <p className="mt-3 text-[15px] text-tinta-suave">Usá el mail que tenés registrado en el club. Te mandamos un código para entrar.</p>
-          <form onSubmit={mandar} className="mt-8 space-y-6" noValidate>
+          <h1 className="font-display text-[38px] leading-[1.08] font-light tracking-[-0.01em]">
+            Tu rutina, tu QR
+            <br />y tu progreso.
+          </h1>
+          <p className="mt-3.5 text-[15px] leading-relaxed text-white/80">Entrá con el mail que tenés registrado en el club. Te mandamos un código.</p>
+          <form onSubmit={mandar} className="mt-7 space-y-4" noValidate>
             <label className="block">
-              <span className="text-[13px] text-tinta-suave">Mail</span>
+              <span className="text-[13px] text-white/75">Mail</span>
               <input
                 name="email"
                 type="email"
                 inputMode="email"
                 autoComplete="email"
                 autoCapitalize="none"
+                placeholder="tu@mail.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-2 block h-12 w-full rounded-[12px] border border-linea-fuerte bg-superficie px-4 text-[16px] outline-none focus:border-marca-elegido"
+                className={claseCampoVidrio}
               />
             </label>
-            {error && (
-              <p role="alert" className="text-[14px] text-peligro">
-                {error}
-              </p>
-            )}
-            <Boton type="submit" ancho disabled={enviando} className="h-12">
+            {error && <AvisoIngreso>{error}</AvisoIngreso>}
+            <BotonBlanco type="submit" disabled={enviando}>
               {enviando ? 'Mandando…' : 'Mandame el código'}
-            </Boton>
+            </BotonBlanco>
           </form>
         </>
       ) : (
         <>
-          <h1 className="mt-2 font-display text-[32px] leading-tight font-normal tracking-[-0.01em]">Revisá tu mail</h1>
-          <p className="mt-3 text-[15px] text-tinta-suave">
-            Te mandamos un código de 6 números a <span className="font-medium text-tinta">{email.trim()}</span>. Si no aparece, mirá en correo no deseado.
+          <h1 className="font-display text-[38px] leading-[1.08] font-light tracking-[-0.01em]">Revisá tu mail</h1>
+          <p className="mt-3.5 text-[15px] leading-relaxed text-white/80">
+            Te mandamos un código de 6 números a <span className="font-medium text-white">{email.trim()}</span>. Si no aparece, mirá en correo no deseado.
           </p>
-          <form onSubmit={entrar} className="mt-8 space-y-6" noValidate>
+          <form onSubmit={entrar} className="mt-7 space-y-4" noValidate>
             <label className="block">
-              <span className="text-[13px] text-tinta-suave">Código</span>
+              <span className="text-[13px] text-white/75">Código</span>
               <input
                 ref={campoCodigo}
                 name="codigo"
@@ -112,22 +110,18 @@ export function PaginaIngreso({ destino }: { destino: string }) {
                 pattern="[0-9]*"
                 value={codigo}
                 onChange={(e) => setCodigo(limpiarCodigo(e.target.value))}
-                className="mt-2 block h-14 w-full rounded-[12px] border border-linea-fuerte bg-superficie px-4 text-center font-display text-[28px] tracking-[0.3em] tabular-nums outline-none focus:border-marca-elegido"
+                className={`${claseCampoVidrio} h-14 text-center font-display text-[28px] tracking-[0.3em] tabular-nums`}
               />
             </label>
-            {error && (
-              <p role="alert" className="text-[14px] text-peligro">
-                {error}
-              </p>
-            )}
-            <Boton type="submit" ancho disabled={enviando} className="h-12">
+            {error && <AvisoIngreso>{error}</AvisoIngreso>}
+            <BotonBlanco type="submit" disabled={enviando}>
               {enviando ? 'Entrando…' : 'Entrar'}
-            </Boton>
+            </BotonBlanco>
           </form>
-          <div className="mt-6 flex items-center justify-between text-[14px]">
+          <div className="mt-4 flex items-center justify-between text-[14px]">
             <button
               type="button"
-              className="min-h-11 text-tinta-suave underline-offset-4 hover:underline"
+              className="min-h-11 text-white/75 underline-offset-4 hover:underline"
               onClick={() => {
                 setPaso('mail')
                 setError(null)
@@ -135,12 +129,12 @@ export function PaginaIngreso({ destino }: { destino: string }) {
             >
               Cambiar el mail
             </button>
-            <button type="button" className="min-h-11 text-marca-elegido underline-offset-4 hover:underline disabled:text-tinta-tenue disabled:no-underline" disabled={espera > 0 || enviando} onClick={() => void mandar()}>
+            <button type="button" className="min-h-11 font-medium text-white underline-offset-4 hover:underline disabled:font-normal disabled:text-white/55 disabled:no-underline" disabled={espera > 0 || enviando} onClick={() => void mandar()}>
               {espera > 0 ? `Pedir otro en ${espera} s` : 'Pedir otro código'}
             </button>
           </div>
         </>
       )}
-    </main>
+    </FondoIngreso>
   )
 }

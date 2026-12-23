@@ -49,7 +49,10 @@ ITION (`VITE_APP_MODO=supabase`, el mismo proyecto de Supabase que el panel; 005
 panel, 23/12/2026). La app del iPhone (`npm run build:ios`, `.env.ition`) va conectada;
 la clave publicable la pone la variable `SUPABASE_PUBLISHABLE_KEY` del repo en GitHub
 (`build:ios:demo` arma la demostración).
-- *Ingreso:* mail y código de 6 números (`signInWithOtp` / `verifyOtp`, sin contraseña).
+- *Ingreso:* mail y código de 6 números (`signInWithOtp` / `verifyOtp`, sin contraseña). Diseño G1
+  (lienzo «App · Pantalla de ingreso», 23/12): `FondoIngreso` (`core/auth/fondo-ingreso.tsx`) con la foto de
+  `MARCA.fotoIngreso` desenfocada y el velo de la marca, el «iT» (`core/theme/monograma.tsx`) con «ITION»,
+  el campo de vidrio y la pastilla blanca; «Tu rutina, tu QR y tu progreso.». La de sin ficha va igual.
   `vincular_mi_socio()` vincula la cuenta con su ficha por el mail; si no puede, `SinFicha`
   (`core/auth/sin-ficha.tsx`) dice por qué y qué hacer. `textos-ingreso.ts`: los errores en castellano.
 - *Lectura* (`features/datos-supabase/`): todo sale de `mi_app()` (se reusa 30 s) y

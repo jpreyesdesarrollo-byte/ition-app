@@ -10,4 +10,6 @@ export const MARCA = {
   colorTema: '#ffffff',
   /** Foto genérica para cuando una rutina todavía no tiene la suya. */
   fotoRespaldo: recurso('/media/respaldo.webp'),
+  /** Foto de fondo del ingreso (G1): la de tren superior de la biblioteca, desenfocada. */
+  fotoIngreso: { src: recurso('/images/training/upper-body-female-720.webp'), encuadre: '50% 40%' },
 } as const
