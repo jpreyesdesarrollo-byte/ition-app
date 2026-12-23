@@ -1,5 +1,6 @@
 import * as React from 'react'
 import { tocar } from '@/core/tacto/vibrar'
+import { useSinGestoVolver } from '@/core/tacto/gesto-volver'
 import * as z from 'zod/mini'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { useSesion } from './contexto'
@@ -15,6 +16,7 @@ const ESPERA_REENVIO = 60
  * con su ficha del club por el mail.
  */
 export function PaginaIngreso({ destino }: { destino: string }) {
+  useSinGestoVolver()
   const { sesion, pedirCodigo, verificarCodigo } = useSesion()
   const navegar = useNavigate()
   const ubicacion = useLocation()

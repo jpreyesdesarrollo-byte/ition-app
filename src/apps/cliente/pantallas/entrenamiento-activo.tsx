@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useSinGestoVolver } from '@/core/tacto/gesto-volver'
 import { ChevronLeft, Clock, Ellipsis, List, Pause, Play } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useSesion } from '@/core/auth/contexto'
@@ -31,6 +32,8 @@ import { rutaDetalleRutina, rutaResumen } from '../rutas'
  * de cada acción. Llega con la asignación, el día y la fecha de la sesión.
  */
 export default function EntrenamientoActivo() {
+  // Mientras entrena, volver deslizando no lo saca de la sesión sin querer.
+  useSinGestoVolver()
   const enLinea = useEnLinea()
   const { pathname } = useLocation()
 
