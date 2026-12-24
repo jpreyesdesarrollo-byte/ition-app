@@ -1,0 +1,1 @@
+import{Pt as e,c as t,kt as n}from"./index-hPLC7Zzq.js";var r={datos:()=>[`socio`,`datos`],qr:()=>[`socio`,`qr`]};function i(){let{socio:e}=t();return n({queryKey:r.datos(),queryFn:()=>e.datos()})}function a(i){let{socio:a}=t();return n({queryKey:[...r.qr(),i],queryFn:()=>a.codigoQr(),placeholderData:e,staleTime:25e3,retry:2})}export{i as n,a as t};

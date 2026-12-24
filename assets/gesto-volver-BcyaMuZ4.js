@@ -1,0 +1,1 @@
+import{i as e,n as t}from"./jsx-runtime-DyZJNswf.js";import{r as n,t as r}from"./dist-CkZjv7av.js";var i=e(t(),1),a=n(`GestoVolver`);async function o(e){if(r.isNativePlatform())try{await a.permitir({activo:e})}catch{}}function s(){i.useEffect(()=>(o(!1),()=>void o(!0)),[])}export{s as t};

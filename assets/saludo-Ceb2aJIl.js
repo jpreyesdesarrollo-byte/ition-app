@@ -1,0 +1,1 @@
+function e(e){return e.trim().split(/\s+/)[0]??``}function t(e){let t=e.trim().split(/\s+/).filter(Boolean);return((t[0]?.[0]??``)+(t.length>1?t.at(-1)?.[0]??``:``)).toUpperCase()}export{e as n,t};
