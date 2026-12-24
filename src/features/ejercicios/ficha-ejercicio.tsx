@@ -9,6 +9,7 @@ import { textoZona } from '@/features/biblioteca/modelos'
 import { useEjercicios } from '@/features/catalogo/usar-catalogo'
 import type { FotoEntrenamiento } from '@/features/imagenes/biblioteca'
 import { FondoFoto, VIDRIO } from '@/features/imagenes/fondo-foto'
+import { aplicarVelocidad, pantallaCompleta } from '@/lib/pantalla-completa'
 import { useFotoDeEjercicio } from '@/features/imagenes/preferencia'
 import { cn } from '@/lib/cn'
 import { textoCarga, textoDescanso, textoRepeticiones } from './formato'
@@ -366,21 +367,3 @@ function Detalle({ ejercicio: e, aFicha }: { ejercicio: EjercicioAsignado; aFich
 /** Los botones sobre el video: oscuros, para que se vean sobre un fondo claro. */
 const SOBRE_VIDEO = 'border border-white/50 bg-black/35 backdrop-blur-sm'
 
-/** El video a pantalla completa: en el iPhone, el reproductor del sistema; en la compu, la pantalla entera. */
-function pantallaCompleta(v: HTMLVideoElement | null) {
-  if (!v) return
-  const conIos = v as HTMLVideoElement & { webkitEnterFullscreen?: () => void }
-  try {
-    if (v.requestFullscreen) void v.requestFullscreen().catch(() => conIos.webkitEnterFullscreen?.())
-    else conIos.webkitEnterFullscreen?.()
-  } catch {
-    // Si el celular no deja, el video sigue en la tarjeta.
-  }
-}
-
-/** Algunos videos se reproducen más lentos para que la técnica se vea con calma. */
-function aplicarVelocidad(el: HTMLVideoElement, velocidad: number | undefined) {
-  if (!velocidad || velocidad === 1) return
-  el.defaultPlaybackRate = velocidad
-  el.playbackRate = velocidad
-}

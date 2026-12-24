@@ -60,8 +60,8 @@ describe('Entrenamiento activo', () => {
     expect(serie(2)).toHaveAccessibleName('Serie 2, pendiente')
     expect(within(serie(1)).getByRole('textbox', { name: /Repeticiones/ })).toHaveValue('12')
     expect(within(serie(1)).getByRole('textbox', { name: /Carga/ })).toHaveValue('60')
-    // Con video: reproducir queda habilitado.
-    expect(screen.getByRole('button', { name: 'Reproducir video de Press de banca' })).toBeEnabled()
+    // E1: el video va en una tarjeta que se puede ver a pantalla completa.
+    expect(screen.getByRole('button', { name: 'Ver el video de Press de banca en pantalla completa' })).toBeEnabled()
     // Ninguna serie aparece como hecha y no hay descanso.
     expect(screen.queryByText('Completada')).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Descanso' })).not.toBeInTheDocument()
@@ -97,6 +97,21 @@ describe('Entrenamiento activo', () => {
     await usuario.click(screen.getByRole('button', { name: 'Hice la serie 1' }))
     expect(serie(1)).toHaveAccessibleName('Serie 1, completada')
     expect(screen.getByRole('button', { name: 'Hice la serie 2' })).toBeInTheDocument()
+  })
+
+  it('E1: la serie de ahora late (en curso) y las demás no', async () => {
+    await abrir()
+    expect(serie(1)).toHaveAttribute('data-latido')
+    expect(serie(2)).not.toHaveAttribute('data-latido')
+  })
+
+  it('E1: tocar la tarjeta del video lo pide a pantalla completa', async () => {
+    const { usuario } = await abrir()
+    const video = document.querySelector<HTMLVideoElement>('[data-tarjeta-video] video')!
+    const pedir = vi.fn(() => Promise.resolve())
+    video.requestFullscreen = pedir
+    await usuario.click(screen.getByRole('button', { name: 'Ver el video de Press de banca en pantalla completa' }))
+    expect(pedir).toHaveBeenCalledOnce()
   })
 
   it('sin historial no hay vez pasada', async () => {

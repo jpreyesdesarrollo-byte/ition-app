@@ -14,7 +14,10 @@ import { progreso, sesionDisponible, type AccionSesion, type EjercicioSesion, ty
 import { useAsignacionesParaEntrenar } from '@/features/catalogo/usar-catalogo'
 import { useClienteDelPerfil } from '@/features/clientes/usar-cliente'
 import { FichaEjercicio } from '@/features/ejercicios/ficha-ejercicio'
-import { DemostracionEjercicio } from '@/features/sesiones/entrenamiento/demostracion'
+import { TarjetaVideo } from '@/features/sesiones/entrenamiento/tarjeta-video'
+import { FondoFoto, VIDRIO } from '@/features/imagenes/fondo-foto'
+import { useFotoDeEjercicio } from '@/features/imagenes/preferencia'
+import { cn } from '@/lib/cn'
 import { TarjetaDescanso } from '@/features/sesiones/entrenamiento/descanso'
 import { vibrar } from '@/lib/nativo'
 import { useAvisoDescanso, useBarraDeEstado, usePantallaPrendida } from '@/lib/use-nativo'
@@ -47,8 +50,8 @@ export default function EntrenamientoActivo() {
   }, [])
 
   return (
-    <div className="min-h-dvh bg-tarjeta">
-      <div className="mx-auto max-w-[480px] px-4">
+    <div className="min-h-dvh bg-[#05242d]">
+      <div className="relative mx-auto max-w-[480px] px-4">
         {!enLinea && <AvisoSinConexion />}
         <LimiteErrores clave={pathname}>
           <Datos />
@@ -260,39 +263,29 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
 
   return (
     <>
-      <div className="pb-[calc(env(safe-area-inset-bottom)+6rem)]">
-        <DemostracionEjercicio
-          key={ejercicio.ejercicioAsignadoId}
-          claveFoto={ejercicio.claveFoto}
-          nombre={ejercicio.nombre}
-          portada={{
-            barra: <Barra sesion={sesion} alVolver={volver} alPausa={() => accion({ tipo: 'pausa.alternar' })} alOpciones={() => setHoja('opciones')} />,
-            encima: (
-              <>
-                <p aria-label={`Ejercicio ${actual + 1} de ${total}`} className="text-[13px] text-white/85">
-                  {sesion.rutina} · ejercicio {actual + 1} de {total}
-                </p>
-                <h1 className="mt-0.5 font-display text-[32px] leading-[1.05] font-normal tracking-[-0.01em]">{ejercicio.nombre}</h1>
-                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[14px] text-white/85">
-                  <Objetivo ejercicio={ejercicio} />
-                  <span aria-hidden>·</span>
-                  <button
-                    type="button"
-                    disabled={!asignado}
-                    onClick={() => asignado && setHoja({ tecnica: asignado })}
-                    className="pointer-events-auto underline underline-offset-4"
-                  >
-                    Técnica
-                  </button>
-                </div>
-              </>
-            ),
-          }}
-        />
+      <FondoDelEjercicio claveFoto={ejercicio.claveFoto} />
+      <div className="relative pt-[calc(env(safe-area-inset-top)+12px)] pb-[calc(env(safe-area-inset-bottom)+6rem)] text-white">
+        <Barra sesion={sesion} alVolver={volver} alPausa={() => accion({ tipo: 'pausa.alternar' })} alOpciones={() => setHoja('opciones')} />
+        <div className="mt-5">
+          <p aria-label={`Ejercicio ${actual + 1} de ${total}`} className="text-[13px] text-white/80">
+            {sesion.rutina} · ejercicio {actual + 1} de {total}
+          </p>
+          <h1 className="mt-0.5 font-display text-[30px] leading-[1.05] font-light tracking-[-0.01em]">{ejercicio.nombre}</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[13.5px] text-white/80">
+            <Objetivo ejercicio={ejercicio} />
+            <span aria-hidden>·</span>
+            <button type="button" disabled={!asignado} onClick={() => asignado && setHoja({ tecnica: asignado })} className="underline underline-offset-4">
+              Técnica
+            </button>
+          </div>
+        </div>
+        <div className="mt-3.5">
+          <TarjetaVideo key={ejercicio.ejercicioAsignadoId} claveFoto={ejercicio.claveFoto} nombre={ejercicio.nombre} />
+        </div>
 
-        <div className="relative -mx-4 -mt-7 min-h-[50dvh] rounded-t-[28px] bg-tarjeta px-4 pt-4">
+        <div className="mt-2">
           {sesion.pausada && (
-            <p role="status" className="mb-2 flex items-center justify-center gap-2 rounded-[12px] bg-fondo py-2 text-[13.5px] font-medium">
+            <p role="status" className={cn('mt-2 flex items-center justify-center gap-2 rounded-[14px] py-2 text-[13.5px] font-medium', VIDRIO)}>
               <Pause aria-hidden className="size-3.5 fill-current" />
               Entrenamiento en pausa
             </p>
@@ -302,6 +295,7 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
             {ejercicio.series.map((s) => {
               const estadoFila: EstadoFila = s.estado === 'completada' ? 'completada' : s.numero === enCurso ? 'en_curso' : 'pendiente'
               const comunes = {
+                vidrio: true,
                 ejercicio,
                 serie: s,
                 estado: estadoFila,
@@ -335,7 +329,7 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
           ) : (
             quedanEnEste &&
             ejercicio.descansoSegundos > 0 && (
-              <p className="mt-3 flex h-11 items-center justify-center gap-2 rounded-full bg-[#E4F0F2] text-[14px] text-marca">
+              <p className="mt-2 flex h-11 items-center justify-center gap-2 text-[14px] text-white/85">
                 <Clock aria-hidden className="size-4" strokeWidth={1.9} />
                 Después, <b className="font-semibold">{ejercicio.descansoSegundos} s</b> de descanso
               </p>
@@ -345,7 +339,7 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
             <button
               type="button"
               onClick={() => accion({ tipo: 'ejercicio.ir', indice: actual + 1 })}
-              className="mt-1 h-11 text-[14px] text-tinta-suave underline underline-offset-4"
+              className="mt-1 h-11 text-[14px] text-white/75 underline underline-offset-4"
             >
               Pasar al siguiente ejercicio
             </button>
@@ -429,7 +423,7 @@ function Sesion({ clienteId, asignacion, dia, fecha }: PropsSesion) {
 
 function Barra({ sesion, alVolver, alPausa, alOpciones }: { sesion: SesionActiva; alVolver: () => void; alPausa: () => void; alOpciones: () => void }) {
   const { completadas, total: series } = progreso(sesion)
-  const redondo = 'flex size-11 shrink-0 items-center justify-center rounded-full border border-white/50 text-white'
+  const redondo = cn('flex size-11 shrink-0 items-center justify-center rounded-full text-white', VIDRIO)
   return (
     <div className="flex items-center gap-2">
       <button type="button" onClick={alVolver} aria-label="Volver" className={redondo}>
@@ -469,6 +463,12 @@ function Barra({ sesion, alVolver, alPausa, alOpciones }: { sesion: SesionActiva
   )
 }
 
+/** De fondo, la foto del ejercicio desenfocada con el velo de la marca (lienzo E1). */
+function FondoDelEjercicio({ claveFoto }: { claveFoto: string | null | undefined }) {
+  const foto = useFotoDeEjercicio(claveFoto ?? null)
+  return <FondoFoto src={foto?.tamanos[0]?.src ?? foto?.src ?? null} encuadre={foto?.encuadre} categoria="fuerza-cuerpo-completo" />
+}
+
 /** «4 series · 8–12 repeticiones · 90 s de descanso». */
 function Objetivo({ ejercicio: e }: { ejercicio: EjercicioSesion }) {
   const lado = e.porLado ? ' por lado' : ''
@@ -494,14 +494,14 @@ function BarraAcciones({ alEjercicios, principal }: { alEjercicios: () => void; 
     <nav
       aria-label="Acciones del entrenamiento"
       data-ocultar-con-teclado
-      className="fixed inset-x-0 bottom-0 z-40 bg-tarjeta pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
+      className="fixed inset-x-0 bottom-0 z-40 bg-gradient-to-b from-[#05242d]/0 to-[#05242d] to-40% pt-8 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]"
     >
       <div className="mx-auto flex max-w-[480px] items-center gap-2.5 px-4">
         <button
           type="button"
           onClick={alEjercicios}
           aria-label="Ejercicios"
-          className="flex size-12 shrink-0 items-center justify-center rounded-full border border-linea-fuerte text-tinta"
+          className={cn('flex size-12 shrink-0 items-center justify-center rounded-full text-white', VIDRIO)}
         >
           <List aria-hidden className="size-5" strokeWidth={2} />
         </button>
@@ -509,7 +509,7 @@ function BarraAcciones({ alEjercicios, principal }: { alEjercicios: () => void; 
           type="button"
           onClick={principal.alTocar}
           disabled={principal.deshabilitado}
-          className="flex h-12 flex-1 items-center justify-center rounded-full bg-marca text-[16px] font-medium text-white disabled:opacity-50"
+          className="flex h-12 flex-1 items-center justify-center rounded-full bg-tarjeta text-[16px] font-semibold text-marca disabled:opacity-50"
         >
           {principal.texto}
         </button>

@@ -373,3 +373,18 @@ en `src/core/tacto/` (más un Swift), sin nada de ITION, y se copia tal cual a u
 - *App nueva:* copiar `src/core/tacto/`, el bloque «Tacto de iPhone» de `estilos.css` (keyframes
   `entrar-*` y la capa base), `VistaTacto.swift` (y usarla en `CapacitorView.swift` y en el proyecto de
   Xcode), llamar `instalarTacto()` en `main.tsx` y envolver el layout con `PantallaAnimada`.
+
+## Entrenar sobre la foto (E1, 24/12/2026)
+
+Lienzo «App · Entrenar, la serie de ahora»: Juan Pablo eligió la E1 (vidrio sobre la foto, como el detalle y la
+ficha V3). Reemplaza la portada a todo el ancho del 04/12.
+- *Fondo:* la foto del ejercicio desenfocada con el velo (`FondoFoto`); arriba, la `Barra` con botones de vidrio,
+  «rutina · ejercicio N de M», el nombre y el objetivo con «Técnica».
+- *Video:* `TarjetaVideo` (`features/sesiones/entrenamiento/tarjeta-video.tsx`): 16:9 con bordes redondeados, en
+  bucle y sin sonido; «Demostración» lo pausa y tocarlo lo abre a pantalla completa (`lib/pantalla-completa.ts`,
+  que comparte con la ficha).
+- *Series:* `SerieAbierta`/`SerieCerrada` con `vidrio`: la de ahora en una hoja blanca que late (`animate-latido`,
+  `data-latido`) con un punto que parpadea (`animate-punto`); las demás en filas de vidrio. «Reducir movimiento» las
+  deja quietas.
+- *Abajo:* la lista en vidrio y «Hice la serie N» en una pastilla blanca, sobre un degradé oscuro.
+- *Títulos bajo la hora:* Acceso y Progreso (sin historial) también dejan el espacio del área segura arriba.

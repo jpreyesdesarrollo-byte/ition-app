@@ -23,10 +23,12 @@ interface Comunes {
   bloqueada: boolean
   alConfirmar: () => void
   alDesmarcar: () => void
+  /** Sobre la foto (lienzo E1): las cerradas en filas de vidrio con texto blanco. */
+  vidrio?: boolean
 }
 
 /** Botón redondo de la derecha: confirmar (círculo) o volver a dejarla pendiente (tilde). */
-function Marca({ serie: s, estado, bloqueada, alConfirmar, alDesmarcar }: Omit<Comunes, 'ejercicio'>) {
+function Marca({ serie: s, estado, bloqueada, alConfirmar, alDesmarcar, vidrio = false }: Omit<Comunes, 'ejercicio'>) {
   return estado === 'completada' ? (
     <button
       type="button"
@@ -47,7 +49,7 @@ function Marca({ serie: s, estado, bloqueada, alConfirmar, alDesmarcar }: Omit<C
       aria-label={`Confirmar serie ${s.numero}`}
       className="flex size-11 shrink-0 items-center justify-center rounded-full disabled:opacity-40"
     >
-      <span aria-hidden className={cn('size-9 rounded-full border-[1.5px]', estado === 'en_curso' ? 'border-marca' : 'border-linea-fuerte')} />
+      <span aria-hidden className={cn('size-9 rounded-full border-[1.5px]', estado === 'en_curso' ? 'border-marca' : vidrio ? 'border-white/55' : 'border-linea-fuerte')} />
     </button>
   )
 }
@@ -59,10 +61,15 @@ export function SerieCerrada(p: Comunes & { alAbrir: () => void }) {
     <li
       aria-label={`Serie ${s.numero}, ${ETIQUETA[estado].toLowerCase()}`}
       data-estado={estado}
-      className={cn('flex min-h-[56px] items-center gap-2 px-1', estado === 'completada' ? 'my-1 rounded-[14px] bg-fondo px-3' : 'border-b border-linea')}
+      className={cn(
+        'flex min-h-[56px] items-center gap-2',
+        p.vidrio
+          ? cn('my-2 rounded-[16px] border px-3 text-white backdrop-blur-md', estado === 'completada' ? 'border-white/25 bg-white/25' : 'border-white/40 bg-white/12')
+          : cn('px-1', estado === 'completada' ? 'my-1 rounded-[14px] bg-fondo px-3' : 'border-b border-linea'),
+      )}
     >
       <button type="button" onClick={p.alAbrir} aria-label={`Abrir serie ${s.numero}`} className="flex min-h-11 flex-1 items-center gap-3 text-left">
-        <span className="w-[60px] shrink-0 text-[13px] text-tinta-suave">Serie {s.numero}</span>
+        <span className={cn('w-[60px] shrink-0 text-[13px]', p.vidrio ? 'text-white/80' : 'text-tinta-suave')}>Serie {s.numero}</span>
         <span className="flex-1 text-[16px] font-medium tabular-nums">{textoSerie(e, s)}</span>
         <span className="sr-only">{ETIQUETA[estado]}</span>
       </button>
@@ -83,16 +90,21 @@ export function SerieAbierta(p: Comunes & { vezPasada: ValorVezPasada | undefine
       aria-label={`Serie ${s.numero}, ${ETIQUETA[estado].toLowerCase()}`}
       data-estado={estado}
       data-abierta
-      className="my-2 rounded-[18px] border-[1.5px] border-marca-elegido bg-[#E4F0F2] p-3.5"
+      data-latido={p.vidrio && estado === 'en_curso' ? '' : undefined}
+      className={cn(
+        'my-2 rounded-[18px] p-3.5',
+        p.vidrio ? cn('bg-tarjeta text-tinta', estado === 'en_curso' && 'animate-latido') : 'border-[1.5px] border-marca-elegido bg-[#E4F0F2]',
+      )}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[14px] font-semibold text-marca">
+        <p className="flex items-center gap-2 text-[14px] font-semibold text-marca">
+          {p.vidrio && estado === 'en_curso' && <i aria-hidden className="size-2 animate-punto rounded-full bg-[#3FC6D6]" />}
           Serie {s.numero} · {AHORA[estado]}
           <span className="sr-only"> ({ETIQUETA[estado]})</span>
         </p>
         <div className="flex items-center gap-1">
           {p.vezPasada && <p className="text-[13px] text-tinta-suave tabular-nums">La vez pasada: {textoSerie(e, p.vezPasada)}</p>}
-          <Marca {...p} />
+          <Marca {...p} vidrio={false} />
         </div>
       </div>
       <div className="mt-2 flex gap-2">

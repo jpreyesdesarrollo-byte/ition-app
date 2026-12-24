@@ -48,7 +48,7 @@ export default function Acceso() {
 
   return (
     <div className="animate-aparecer">
-      <header className="pt-2">
+      <header className="pt-[calc(env(safe-area-inset-top)+8px)]">
         <p className="text-[13px] text-tinta-suave">{MARCA.nombreCompleto}</p>
         <h1 className="font-display text-[30px] leading-tight font-normal tracking-[-0.01em]">Acceso</h1>
       </header>

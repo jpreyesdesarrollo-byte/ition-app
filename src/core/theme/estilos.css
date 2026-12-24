@@ -131,6 +131,9 @@
   --animate-aparecer: aparecer 520ms var(--curva) both;
   --animate-deslizar: deslizar 360ms var(--curva) both;
   /* Tacto de iPhone: cómo entra cada pantalla (necesita `position: relative`, ver PantallaAnimada). */
+  /* E1 (24/12): la serie de ahora late y su punto parpadea, para que se note que el entrenamiento sigue. */
+  --animate-latido: latido 1.8s ease-out infinite;
+  --animate-punto: punto 1.4s ease-in-out infinite;
   --animate-entrar-adelante: entrar-adelante 300ms var(--curva) backwards;
   --animate-entrar-atras: entrar-fundido 200ms ease-out backwards;
   --animate-entrar-fundido: entrar-fundido 180ms ease-out backwards;
@@ -183,6 +186,26 @@
     from {
       opacity: 0;
       left: 28px;
+    }
+  }
+  @keyframes latido {
+    0% {
+      box-shadow: 0 0 0 0 rgb(63 198 214 / 0.55);
+    }
+    70% {
+      box-shadow: 0 0 0 14px rgb(63 198 214 / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(63 198 214 / 0);
+    }
+  }
+  @keyframes punto {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.3;
     }
   }
   @keyframes entrar-fundido {

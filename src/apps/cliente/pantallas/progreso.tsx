@@ -150,7 +150,7 @@ export default function Progreso() {
 
   return (
     <div className="space-y-4 pb-2">
-      <header className="pt-1">
+      <header className="pt-[calc(env(safe-area-inset-top)+8px)]">
         <div className="flex items-center justify-between gap-3">
           <h1 className="animate-aparecer font-display text-[30px] leading-none font-normal">Progreso</h1>
           {selector}
